@@ -7,7 +7,7 @@ from collections import OrderedDict
 from copy import deepcopy
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Final, cast
+from typing import Any, ClassVar, Final, cast
 
 import boto3
 import botocore.model
@@ -649,6 +649,11 @@ class ModelGenerator(AbstractGenerator):
 
     """
 
+    #: The value stored in :py:attr:`classes` for a model whose fields are still
+    #: being generated.  It is not valid class source, so a reservation that
+    #: survives generation cannot be mistaken for code.
+    RESERVED: ClassVar[str] = "<reserved>"
+
     def __init__(self, service_generator: "ServiceGenerator") -> None:
         """
         Initialize the model generator and its field formatters.
@@ -827,6 +832,25 @@ class ModelGenerator(AbstractGenerator):
         # methods but not in the service model shape
         fields = self.add_extra_fields_from_output_shape(model_name, fields)
         return fields  # noqa: RET504
+
+    def assert_no_reservations(self) -> None:
+        """
+        Check that no model is still reserved in :py:attr:`classes`.
+
+        A reservation left behind would be written to the service module as
+        :py:attr:`RESERVED` instead of class source.
+
+        Raises:
+            RuntimeError: if any model in :py:attr:`classes` is still reserved.
+
+        """
+        leaked = [name for name, code in self.classes.items() if code == self.RESERVED]
+        if leaked:
+            msg = (
+                f"Models still reserved after generation: {', '.join(leaked)}.  "
+                "This is a bug in the model generator."
+            )
+            raise RuntimeError(msg)
 
     def generate_all_service_models(self) -> None:
         """
@@ -1240,7 +1264,11 @@ class ModelGenerator(AbstractGenerator):
 
         Side Effects:
             This may add new models to :py:attr:`classes` and new imports to
-            :py:attr:`imports`.
+            :py:attr:`imports`.  While this model's fields are generated its
+            entry in :py:attr:`classes` is :py:attr:`RESERVED`, so a model that
+            refers back to itself, directly or through other models, finds it
+            already known.  The finished code replaces the reservation at the
+            end of :py:attr:`classes`.
 
         Returns:
             The name of the model class that was generated.
@@ -1268,6 +1296,12 @@ class ModelGenerator(AbstractGenerator):
         # botocore model name.
         if model_def.alternate_name:
             model_name = model_def.alternate_name
+        # The early return above tests the botocore name, but ``classes`` is
+        # keyed by the final name.  Test the final name too, and reserve it
+        # before any field is formatted so a cycle back to this model ends.
+        if model_name in self.classes:
+            return model_name
+        self.classes[model_name] = self.RESERVED
         # Get the base class for this model
         base_class = cast("str", model_def.base_class)
 
@@ -1346,7 +1380,9 @@ class ModelGenerator(AbstractGenerator):
         if not field_code and not properties:
             code += "    pass"
         # Add the class to the list so we only generate it once and can
-        # write it out to the file later.
+        # write it out to the file later.  Drop the reservation first so the
+        # class lands after the models its fields needed.
+        self.classes.pop(model_name, None)
         self.classes[model_name] = code
         assert code, (
             f"Model {model_name} has no fields or properties defined.  This is "
@@ -1683,6 +1719,9 @@ class ServiceGenerator:
         }
         self.manager_classes = deepcopy(self.manager_generator.classes)
         self.imports.update(self.manager_generator.imports)
+        # The manager phase adds models to ``model_generator.classes`` after
+        # ``model_classes`` was copied, so check here and not earlier.
+        self.model_generator.assert_no_reservations()
         self.model_generator.clear()
         self.manager_generator.clear()
 
