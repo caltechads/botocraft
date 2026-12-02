@@ -1,17 +1,17 @@
-# Graph Report - botocraft  (2026-11-19)
+# Graph Report - botocraft  (2026-12-02)
 
 ## Corpus Check
-- 399 files · ~1,084,232 words
+- 404 files · ~1,101,220 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 14 file(s) not represented in the graph (top: (none) 6, .css 2, .leave 1)
 
 ## Summary
-- 16805 nodes · 30765 edges · 1061 communities (397 shown, 664 thin omitted)
-- Extraction: 94% EXTRACTED · 6% INFERRED · 0% AMBIGUOUS · INFERRED: 1703 edges (avg confidence: 0.92)
+- 17735 nodes · 31954 edges · 1059 communities (437 shown, 622 thin omitted)
+- Extraction: 95% EXTRACTED · 5% INFERRED · 0% AMBIGUOUS · INFERRED: 1733 edges (avg confidence: 0.92)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `f39d6c6a`
+- Built from commit: `5df9956e`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -21,335 +21,335 @@
 - Boto3Model
 - ElasticsearchNotificationDetail
 - services/bedrock_runtime.py
-- cli
+- amplify_stamp_app_id
 - VpnGatewayManager
-- test_amplify.py
+- Job
 - services/ecs.py
 - DataSyncWorkspace
 - services/inspector2.py
-- wrapper
-- services/codebuild.py
-- TestBedrockRelations
+- TaskDefinitionManager
+- SourceCredentialsManager
+- test_bedrock.py
 - test_ecs.py
-- PipelineManager
+- test_bedrock_runtime.py
 - secondary
 - test_datasync.py
-- IAMRoleManager
-- services/codepipeline.py
-- DocDBClusterManager
+- .serialize
+- PipelineManager
+- fields
 - EC2VpcEndpointManager
 - services/cloudwatch.py
-- mixins/sqs.py
-- AutomatedReasoningPolicyManager
-- QueueManager
+- services/grafana.py
+- 0
+- mixins/amplify.py
 - ManagedGrafanaWorkspaceManager
 - EC2 examples (verified)
-- ECRImageManager
+- mapping
 - services/bedrock_agentcore_control.py
 - SESTemplate
-- ServiceSphinxDocBuilder
+- resolve_list_forward_ref_shadowing
 - eventbridge/elasticache.py
+- services/iam.py
 - Task
 - _SESManagerProtocol
 - SecretManager
 - ManagerMethodGenerator
-- PrimaryBoto3ModelQuerySet
-- ServiceGenerator
-- TaskDefinitionManager
-- IAMAccessKeyManager
+- Daemon
+- BotocraftInterface
+- ecr/__init__.py
+- CapacityProvider
 - test_cloudtrail.py
 - ProvisionedModelThroughput
-- SyncBlockerContext
+- ElastiCacheUser
 - ConversationManager
-- mixins/sesv2.py
-- CapacityProvider
+- secondary
+- single_docdb_cluster_include_tags
 - event_summary
-- LaunchTemplateVersion
+- ManagedGrafanaServiceAccount
 - fields
 - ProjectManager
-- Botocraft Manager Advanced
-- ecr/__init__.py
+- FoundationModel
+- primary
 - WrongConverterError
 - EventBridgeServiceExporter
 - test_ses.py
 - ACMCertificateManager
 - .sessionize
-- patch
+- test_ecs.py
 - EC2TagsManagerMixin
 - task_state_change.py
 - Boto3ModelManagerFilter
-- ContainerInstance
+- ECSTaskStateChangeEvent
 - DataSyncLocationCatalog
 - scan_resource_change.py
-- DocDBClusterParameterGroup
-- FakeShardClient
-- ModelGenerator
-- BuildBatch
-- amplify_stamp_app_id
+- Host
+- test_kinesis.py
+- ModelAttributeDefinition
+- mixins/inspector2.py
+- AutomatedReasoningPolicyBuildWorkflowManager
 - AMIManager
 - secondary
-- FoundationModel
-- LogGroupManager
+- botocraft/datasync.py
+- QueryDefinition
 - elasticache/__init__.py
 - check_napoleon_gate.py
-- event_summary
+- EventBridgeEvent
 - TestValuesAndValuesList
-- test_datasync_workflow.py
+- botocraft/datasync.py
 - patch
 - ACMCertificateEvent
 - methods
-- mixins/kinesis.py
+- IAMPolicyManager
 - eventbridge/ecr.py
 - IAMGroup
 - mixins/bedrock_runtime.py
-- FilterCriteria
-- test_sesv2.py
-- .serialize
+- IAMUser
+- TestEmailIdentityManager
+- AutoScalingGroupManager
 - EventFactory
-- AutomatedReasoningPolicyTestCaseManager
-- Boto3ModelManagerFilter
+- mapping
 - SESCustomVerificationEmailTemplate
 - secondary
 - acm/__init__.py
 - BedrockEventStream
-- FileSystem
-- Boto3ModelManager
+- test_inspector2_coverage.py
+- mixins/kinesis.py
 - ServiceManager
-- NetworkInterfaceManager
+- InstanceManager
 - SnapshotManager
 - codepipeline/__init__.py
 - FlowLogManager
-- LoadBalancer
+- LoadBalancerManager
+- mixins/grafana.py
 - methods
 - extra_fields
 - MetricAlarmManager
-- botocraft/datasync.py
-- LogGroupField
+- AmplifyBranchManager
+- services/logs.py
 - CodeDocstringFormatter
 - TestPrimaryBoto3ModelQuerySet
 - 0
 - BucketManager
 - test_s3_object.py
-- MountTarget
-- Daemon
+- convert_log_group_tags
+- DaemonManagerMixin
 - unittest_mock
 - test_bedrock_agentcore_control.py
-- IAMGroupManager
+- mixins/iam.py
 - single_docdb_instance_include_tags
 - Inspector2FilterManager
-- mixins/inspector2.py
-- ReplicationConfiguration
+- LoadBalancer
+- ModelManagerMethodGenerator
 - CacheParameterGroupManager
 - ClassicELBManager
-- IAMUserManager
+- copy
 - CodeConnectionsResponseHelper
 - EmailTemplate
 - object_create_return_model
-- MultiRegionEndpoint
-- ContactList
+- TaskSetManager
+- KinesisResponseHelper
 - InstanceProfileManager
 - BucketManagerMixin
 - mapping
-- CacheClusterManager
-- ReplicationGroupManager
+- test_eventbridge.py
+- KinesisStream
 - botocore.py
 - CloudWatchDashboardManager
 - mapping
-- authoring.py
-- services/logs.py
+- test_grafana.py
+- LogGroup
 - CompositeAlarmManager
-- DedicatedIpPoolManager
-- KinesisResponseHelper
-- KinesisStream
-- Build
+- ContactList
+- mixins/kinesis.py
+- IAMPolicy
+- ECSContainerInstanceStateChangeEvent
 - NetworkAclManager
 - TestRelationshipTraversal
-- IAMUser
+- LaunchTemplate
 - ModelPropertyGenerator
-- RepositoryManager
-- ecs_service_deployments_only
+- ECRImageManager
+- Connection
 - EventBus
 - .render
 - mixins/ses.py
 - 0
 - ._get_bucket_logging_configuration
 - MarketplaceModelEndpointManager
-- ReportGroupManager
-- TestRelationshipValuesAndValuesList
+- services/codebuild.py
+- EvaluationJobManager
 - add_attributes_for_list
 - SESConfigurationSet
 - .start_execution
 - AutomatedReasoningPolicy
-- ModelRelationGenerator
+- ManagedGrafanaServiceAccountTokenManager
 - test_abstract_filter.py
 - InstanceModelMixin
-- RecursionError workarounds
-- ModelCopyJob
+- AgentCoreEventManager
+- MarketplaceModelEndpoint
 - secondary
-- services/grafana.py
-- test_eventbridge.py
+- DataSyncLocationFsxOpenZfs
+- Image
 - ec2_instance_only
 - TagsDict
 - ImportedModel
 - test_cloudwatch.py
-- KinesisStream
+- .list
 - CodeBuildTestCase
-- EventBridgeEvent
+- eventbridge/common.py
 - Object
-- ServiceRevisionManager
+- DataSyncLocationHdfs
 - CacheSecurityGroupManager
-- AccessPoint
+- _check_file
 - registry_response_to_registry
-- InstanceManager
-- IAMPolicyVersionManager
-- FileSystemManager
-- FoundationModelManager
+- ManagedGrafanaWorkspace
+- Subnet
+- test_efs.py
+- AutomatedReasoningPolicyManager
 - AgentCoreGatewayRule
-- PolicyEngine
+- test_model_reservation.py
 - DataSyncLocationNfs
-- DataSyncLocationObjectStorage
+- amplify_sync_tags
 - secondary
 - Parameter
-- test_abstract_queryset.py
-- DataSyncLocationSmb
+- LogGroupManager
+- scalable_target_only
 - mixins/datasync.py
-- SchemaManager
-- discoverer_response_to_discoverer
-- ._hydrate_resource_tags
+- DataSyncLocationObjectStorage
+- test_schemas.py
+- Schema
 - Listener
 - primary
 - ClassicELBManagerMixin
 - CloudWatchInsightRuleManager
 - LaunchTemplate
-- test_bedrock_runtime.py
+- TestBedrockRuntimeMixins
 - import_path
-- BotocraftError
+- security_groups
 - DataSyncLocationEfs
 - DeregisterEndPointsOutput
 - AppManager
 - AgentCoreGatewayTarget
 - DBInstance
-- EvaluationJobManager
-- InstanceProfile
+- DataSyncLocationSmb
+- mixins/codepipeline.py
 - TaskDefinition
-- SESReceiptFilter
+- mixins/ses.py
 - Route53CidrCollection
-- test_manager_session.py
+- Boto3ModelManager
 - DiscovererManager
-- VulnerabilityManagerMixin
+- ECRImageMixin
+- tags
 - GuardrailManager
 - ScheduledActionManager
 - AgentCoreHarnessManager
 - services/datasync.py
-- DataSyncLocationFsxOntap
-- DataSyncLocationFsxOpenZfs
+- test_codeconnections.py
+- services/docdb.py
 - LaunchTemplateManager
 - TargetGroup
 - CloudWatchMetricStreamManager
 - Inspector2Filter
 - RelatedModel
 - DBSubnetGroup
-- .set_session
+- extra_fields
 - CognitoUserManager
 - CodeInterpreterSummary
-- DataSyncLocationFsxWindows
+- InternetGatewayManager
 - MetricAlarm
 - PolicyEngine
 - OTelEnrichmentStatusManager
 - CidrBlockSummary
 - HostedZone
 - Route53QueryLoggingConfig
-- ElastiCacheUser
+- PlacementGroup
 - CloudWatchAnomalyDetectorManager
-- Global model-name collisions
-- ssm/__init__.py
+- OpenSearchPackageManager
+- _check_function_doc
 - ResponseStream
-- ElastiCacheUserGroup
-- EventBusManager
-- Tenant
-- AutoScalingGroupManager
+- SecurityGroup
+- instances
+- TenantManager
+- ManagerGenerator
 - AgentCoreAgentRuntimeManager
 - Prompt: Audit botocraft/mixins for shared patterns
 - AgentCoreCodeInterpreter
-- PlacementGroup
+- Snapshot
 - AgentCoreAgentRuntimeEndpoint
-- FleetManager
+- ConverseStreamOutput
 - ec2_command_status_change_notification.py
-- ScalableTarget
+- TagsDictMixin
 - SESReceiptRuleSet
-- PolicyManager
-- AgentCoreGatewayManager
-- AgentCoreMemoryManager
-- AgentCoreOauth2CredentialProviderManager
+- BotocraftSettings
+- AgentCoreGateway
+- CacheClusterManager
+- AgentCoreOauth2CredentialProvider
 - AMI
 - SourceCredentials
-- ModelCustomizationJobManager
-- ec2_automation_step_status_change_notification.py
+- methods
+- DomainStatus
 - AgentCoreHarnessEndpointManager
 - Memory
 - NetworkInterface
 - ExpressGatewayService
-- ScalableTargetManager
-- Rule
+- secondary
+- Botocraft Manager Advanced
 - _model_arn
-- ec2_command_invocation_status_change_notification.py
-- ec2_state_manager_instance_association_state_change.py
-- maintenance_window_task_execution_state_change_notification.py
+- ECSAWSAPICallViaCloudTrailEvent
+- services/test_codepipeline.py
+- DataSyncLocationFsxOntap
 - AgentCorePaymentCredentialProviderManager
-- .get
+- IAMLoginProfileManager
 - PolicyGeneration
 - PrimaryBoto3Model
-- service.py
-- ConverseStreamOutput
+- ServiceSphinxDocBuilder
 - bytes
-- Secret
-- ListenerManager
+- ReplicationGroupManager
+- Repository
 - Bucket
-- maintenance_window_task_target_invocation_state_change_notification.py
+- CognitoIdentityProviderManager
 - NetworkAcl
 - IAMAccessKey
 - CallerIdentity
-- RuleManager
-- FindingsReportManager
+- DataSyncLocationAzureBlobManager
+- CognitoResourceServerManager
 - SSMChangeRequestStatusUpdateEvent
 - SSMConfigurationComplianceStateChangeEvent
 - SSMEC2AutomationExecutionStatusChangeNotificationEvent
-- opsitem_create.py
+- SchemaManagerProtocol
 - SuppressedDestinationManager
-- ec2_state_manager_association_state_change.py
-- opsitem_update.py
+- ssm/__init__.py
+- ECSServiceActionEvent
 - SSMMaintenanceWindowExecutionStateChangeNotificationEvent
 - SSMMaintenanceWindowStateChangeNotificationEvent
 - fields
 - OmitEmptyContainersMixin
-- ListLocationsResponse
-- Schema
-- parameter_store_change.py
-- ECRImageMixin
+- OpenSearchVpcEndpointManager
+- DataSyncExecutionFacade
+- ListenerManager
+- RuleManager
 - AgentCoreAgentRuntime
 - AgentCoreApiKeyCredentialProvider
-- CustomModelManager
+- ECSServiceDeploymentStateChangeEvent
 - DhcpOptionsManager
 - PlacementGroupManager
-- LaunchTemplateVersion
 - methods
-- RevokeSecurityGroupIngressResult
+- ConfigurationSetManager
 - DescribeLoadBalancerPoliciesOutput
-- CisScanConfigurationManager
-- DelegatedAdminAccountManager
-- AgentCoreGateway
-- ProbeManager
+- .list
+- DedicatedIpPoolManager
+- Any
+- primary
 - AgentCoreGatewayTargetManager
-- AgentCoreGatewayRule
+- disable
 - AgentCorePolicyGeneration
-- AgentCoreMemoryRecordManager
-- Policy
+- CacheParameterGroup
+- ScalingPolicyManager
 - CognitoUserPool
 - test_acm_update.py
 - extra_fields
 - EventTarget
 - AddAvailabilityZonesOutput
-- AmplifyBranchManagerMixin
+- AmplifyAppManagerMixin
 - AttachLoadBalancerToSubnetsOutput
 - DescribeClassicELBAttributesResponse
 - DescribeTagsOutput
@@ -357,113 +357,112 @@
 - RemoveAvailabilityZonesOutput
 - DescribeEndPointStateOutput
 - ModifyLoadBalancerAttributesOutput
-- .list
-- ScalingPolicy
-- InferenceProfileManager
-- PrimaryBoto3ModelQuerySet
+- AmplifyAppManagerMixin
+- TunnelHostLocator
+- DelegatedAdminAccount
+- wrapper
 - Botocraft Service Authoring
-- ConfigurationSetManager
+- services/sesv2.py
 - PromptRouterManager
 - 1
-- InternetGateway
-- Botocraft Manager Authoring
+- primary
+- KinesisShard
 - EnforcedGuardrailsConfigurationManager
 - CognitoIdentity
-- .list
+- sync_configuration_response_to_sync_configuration
 - release.sh
 - DBInstance
-- mixins/ecr.py
-- data.py
+- list
+- VpcEndpoint
 - AgentCoreHarness
 - AgentCoreMemory
-- CompositeAlarm
+- ActionType
 - ModelCopyJob
 - PaymentCredentialProviderItem
-- SchemaManagerProtocol
-- mixins/schemas.py
-- patch
-- AgentCorePaymentCredentialProvider
+- update_comment
+- VpcPeeringConnection
+- FindingManager
+- Instance
 - CodeBuildEnvironmentPlatform
 - pytest
 - AGENTS.md
 - secondary
-- LaunchTemplateVersionManager
-- CognitoUserPoolManager
-- Report
+- Vpc
+- Route53CidrCollectionManager
+- PrimaryBoto3ModelQuerySet
 - Botocraft Model Advanced
 - Botocraft Model Authoring
 - Relation Discovery Workflow
-- DedicatedIp
-- SuppressedDestination
+- Route53QueryLoggingConfigManager
+- Policy
 - botocraft
 - get
-- .update_attributes
+- methods
 - CognitoResourceServer
 - S3ObjectManager
 - CodeCoverage
 - AgentCoreHarnessEndpoint
 - CognitoUserPoolClient
 - DBClusterParameterGroup
-- DhcpOptions
-- VpnGateway
-- .batch_delete
+- ModelInvocationLoggingConfigurationManager
+- LaunchTemplateVersionManager
+- Filter
 - Model Collisions And Tags
-- NatGateway
+- HostedZone
 - [0.12.3] - 2025-05-01
 - create
 - Finding
 - Botocraft Service Verification
-- CisScanConfiguration
+- Add AWS Managed Grafana Support
 - [0.17.10] - 2025-08-06
 - RouteTable
-- PolicyGenerationAsset
+- ElastiCacheUserGroupManager
 - IAMLoginProfile
 - IAMPolicyVersion
-- test_schemas.py
+- TestBotocraftSettings
 - Relations, Properties, And Bespoke Models
 - Route53ResourceRecordSet
 - SecretVersion
-- AssumeRole
 - TargetSummary
 - DBCluster
-- ScheduledAction
+- MultiRegionEndpoint
 - ApplyGuardrailResponse
-- Elbv2AWSAPICallViaCloudTrailEvent
+- DedicatedIp
 - reboot
-- SessionLabelManager
+- SuppressedDestination
 - AssumeRoleResponse
-- ApplicationAutoscalingSuspendedState
-- Content
+- QueryDefinitionManagerMixin
+- FoundationModelAgreementManager
 - create
-- CognitoUserPoolClientManager
+- test_connectivity.py
 - DBInstance
-- ECSServiceActionEvent
+- ScalableTarget
 - ConversationManagerMixin
-- .list
 - DescribeLoadBalancerPolicyTypesOutput
 - RegisterEndPointsOutput
 - Changelog
-- PredictiveScalingMetric
+- LaunchConfigurationManager
 - ECRAttribute
-- CacheParameter
+- AgentCoreAgentRuntimeEndpoint
 - CognitoIdentityPool
-- CognitoGroupManager
-- ClassicELB
-- CognitoIdentityProviderManager
-- CognitoResourceServerManager
-- IAMSSHPublicKeyManager
+- ECRScanResourceChangeEvent
+- PolicyAttribute
+- CompositeAlarm
+- arns
+- methods
+- InstanceProfile
 - IAMSSHPublicKey
 - ApplySecurityGroupsToLoadBalancerOutput
-- AgentCoreOauth2CredentialProvider
-- StreamShortcutManager
-- GetCallerIdentityResponse
-- OpenSearchVpcEndpointManager
-- AMIManagerMixin
-- Task 2: `save()` and `delete()` use the model's session
-- AutoScalingAcceleratorCountRequest
-- InvokeModelWithResponseStreamResponse
-- Registry
+- ElastiCacheUserGroup
 - SESReceiptFilterManager
+- GetCallerIdentityResponse
+- services/codepipeline.py
+- IAMSSHPublicKeyManager
+- AgentCoreApiKeyCredentialProvider
+- ResourceRecordSet
+- InvokeModelWithResponseStreamResponse
+- .list
+- VpnConnection
 - AgentRuntimeEndpoint
 - inputSchema
 - Botocraft Service Discovery
@@ -473,73 +472,73 @@
 - methods
 - list
 - Tags
-- EventRule_purge_CreatedBy_attribute
-- DBInstanceManager
-- [0.17.2] - 2025-06-02
+- EventRuleManager
+- methods
 - Delete Previous AMG Service Account Token During Rotation
 - botocraft
-- Message
-- .test_open_tunnel_passes_literal_ip_to_ssm
-- File map
-- ECRImageManagerMixin
-- ._list_resource_tags
+- mixins/sqs.py
+- records
+- Elbv2AWSAPICallViaCloudTrailEvent
+- AmplifyBranch
 - classproperty
-- streams_include_tags
-- FoundationModelAgreement
+- CognitoUserPoolDomainManager
+- ResourcePolicy
 - AgentRuntime
 - ApiKeyCredentialProviderItem
-- Quick reference
+- AgentCoreMemoryRecordManager
 - fields
 - import_path
 - maintenance_window_target_registration_notification.py
-- ECSContainerInstanceModelMixin
-- .create
-- .create
+- CoveredResource
+- CreatePaymentInstrumentResponse
+- Botocraft Manager Authoring
 - OpenSearchDomainManager
-- parameter_update_writes_tags
-- name
 - .list
+- AgentCoreGateway
+- name
+- CisScanConfiguration
 - AgentCoreEvent
-- TagSpecification
+- CidrCollection
 - AgentCoreMemoryRecord
 - AutoScalingActivity
-- RepositoryMixin
+- ec2_state_manager_association_state_change.py
 - AgentCorePaymentInstrument
 - AgentCorePaymentSession
 - schema
-- .list
+- PolicyGenerationAsset
 - ECSAttachment
 - NetworkConfiguration
-- MountTargetManagerMixin
+- AgentCoreGatewayRule
 - Bucket
 - put_lifecycle
-- CopyImageResult
+- ECSContainerInstanceModelMixin
+- .get
 - CognitoGroup
-- CognitoUser
+- AgentCoreOauth2CredentialProvider
 - [0.12.0] - 2024-11-12
 - [0.16.0] - 2025-05-23
-- LoadBalancerManager
-- TargetGroupManager
+- SyncBlockerManager
 - put_bucket_policy
 - [0.17.3] - 2025-06-03
 - [0.17.9] - 2025-08-06
 - CognitoUserPoolDomain
 - [0.31.0] - 2026-08-07
 - [0.5.3] - 2024-10-04
-- KinesisStreamManager
+- CognitoIdentityProvider
 - [0.5.4] - 2024-10-15
 - [0.6.0] - 2024-10-15
 - put_public_access_block
-- .list
+- DBInstanceManager
 - [0.8.0] - 2024-10-28
 - mapping
 - [0.9.0] - 2024-10-29
+- inspector2/managers.yml
 - Route53VPC
-- FakePaginator
 - Botocraft
-- KinesisShard
-- .create
-- .delete
+- services/kinesis.py
+- FindingsReport
+- Service Gaps And Exceptions
+- GetPaymentInstrumentResponse
 - Audience
 - ConverseStreamResponse
 - NameQualifier
@@ -549,519 +548,538 @@
 - CSVInput
 - SubjectType
 - GetObjectOutputMixin
-- .disable_deregistration_protection
-- .enable_deregistration_protection
-- AmplifyWebhookManager
+- CreateGroupResponse
+- GetPaymentSessionResponse
+- CreateRoleResponse
+- CreateUserResponse
 - [0.10.0] - 2024-10-31
-- CreateSecurityGroupResult
+- Marker
 - schema
 - list
-- DeleteSecurityGroupResult
+- .list_policies
 - start
-- .get
+- Content
 - delete_public_access_block
-- [0.13.0] - 2025-05-02
+- mixins
 - Tag
-- .list
+- packageManager
 - [0.15.0] - 2025-05-16
-- .list
-- [0.17.11] - 2025-09-03
-- .get
-- .list
-- [0.17.4] - 2025-06-10
+- .list_attached_policies
+- StartPipelineExecutionOutput
+- CreatePaymentSessionResponse
+- Task 2: `save()` and `delete()` use the model's session
+- .list_policies
 - [0.17.7] - 2025-08-06
-- .list
-- [0.20.0] - 2025-09-18
+- CognitoListIdentitiesResponse
+- test_amplify.py
 - [0.20.1] - 2025-10-02
 - [0.20.3] - 2025-10-03
 - [0.21.0] - 2025-10-08
 - [0.21.3] - 2025-11-11
 - [0.21.6] - 2026-01-20
-- [0.24.1] - 2026-04-06
+- .list_attached_policies
 - [0.25.1] - 2026-04-22
 - [0.26.0] - 2026-05-14
-- [0.27.0] - 2026-05-18
 - [0.30.2] - 2026-06-11
-- .list
-- PollerStreamManager
-- [0.35.2] - 2026-10-20
+- FakePaginator
+- ListUserPoolsResponse
 - [0.7.0] - 2024-10-18
-- ACMRenewalSummary
-- ACMUpdateSummary
-- ExtendedKeyUsage
-- Backend
-- CacheConfig
-- JobConfig
-- JobSummary
-- ProductionBranch
-- SubDomain
-- Alarm
-- ApplicationAutoscalingPredefinedMetricSpecification
-- ApplicationAutoscalingPredictiveScalingPolicyConfiguration
-- ApplicationAutoscalingScalableTargetAction
-- .assume_with_saml
-- ApplicationAutoscalingStepScalingPolicyConfiguration
-- PredictiveScalingMetricDimension
-- PredictiveScalingPredefinedMetricPairSpecification
-- TargetTrackingMetricStat
-- OpenSearchPackageManager
-- EC2InstanceType
-- StepAdjustment
+- TransformMixin
+- RevokeSecurityGroupIngressResult
+- [0.14.0] - 2025-05-14
+- [0.17.11] - 2025-09-03
+- [0.17.4] - 2025-06-10
+- create_log_group_extended
+- AuthorizeSecurityGroupIngressResult
+- ScalingPolicy
+- [0.20.0] - 2025-09-18
+- ScheduledAction
+- AgentCorePaymentCredentialProvider
+- [0.27.0] - 2026-05-18
+- DhcpOptions
+- InternetGateway
+- NatGateway
+- VpnGateway
+- AutoTuneOptions
+- TestInstanceModelMixinTunnel
+- [0.30.1] - 2026-06-09
 - put_acl
 - put_retention
 - select_content
 - update
-- AutoScalingAvailabilityZoneImpairmentPolicy
+- AWSDomainInformation
 - CORSRule
 - LoggingEnabled
 - Owner
-- .change
-- AutoScalingCapacityReservationSpecification
-- AutoScalingCpuPerformanceFactorRequest
+- ACMResourceRecord
+- .deploy_zip
+- ChangeProgressDetails
 - [0.17.6] - 2025-08-06
 - [0.22.0] - 2026-02-06
-- AutoScalingInstanceReusePolicy
-- AutoScalingLaunchTemplate
+- ClusterConfig
+- CognitoOptions
 - VideoSource
-- AutoScalingMixedInstancesPolicy
-- Filters
-- AutoScalingNetworkInterfaceCountRequest
+- ColdStorageOptions
+- ConnectionProperties
+- DataSourceType
 - WebsiteConfiguration
 - .send
-- AutoScalingOperator
-- .assume_with_web_identity
-- AutoScalingTagDescription
-- AutoScalingTotalLocalStorageGBRequest
+- DeploymentStrategyOptions
+- ACMUpdateSummary
+- [0.24.1] - 2026-04-06
+- DomainConfig
+- ec2_automation_step_status_change_notification.py
 - MemoryGiBPerVCpuRequest
-- Amount
-- ApplicationAutoscalingCustomizedMetricSpecification
-- AuthorizeSecurityGroupIngressResult
-- [0.24.0] - 2026-04-03
+- DomainEndpointOptions
+- DryRunProgressStatus
+- ec2_command_invocation_status_change_notification.py
+- DryRunResults
+- Duration
+- EncryptionAtRestOptions
+- Endpoint
+- InstanceCountLimits
+- KeyStoreAccessOption
+- Limit
+- [0.30.4] - 2026-07-28
+- NodeConfig
+- PackageConfiguration
+- PackageVendingOptions
+- PluginProperties
+- ec2_state_manager_instance_association_state_change.py
+- RollbackServiceSoftwareOptions
+- S3VectorsEngine
+- ScheduledAction
+- ServiceOptions
+- ServiceSoftwareOptions
+- CertificateOptions
+- SnapshotOptions
+- SoftwareUpdateOptions
+- maintenance_window_task_execution_state_change_notification.py
+- VPCDerivedInfo
+- VPCOptions
+- WindowStartTime
+- maintenance_window_task_target_invocation_state_change_notification.py
+- opsitem_create.py
+- KeyUsage
+- opsitem_update.py
+- parameter_store_change.py
+- CertificateSummary
+- AmplifyCertificate
+- AmplifyWafConfiguration
+- Backend
+- CacheConfig
+- JobConfig
+- AutoScalingInstanceMaintenancePolicy
+- ProductionBranch
+- SubDomainSetting
+- PredictiveScalingMetricStat
+- TargetTrackingMetricDataQuery
+- DistributionSegment
+- PredictiveScalingCustomizedMetricSpecification
+- TargetTrackingMetricStat
+- CognitoUser
+- AutoScalingAvailabilityZoneDistribution
+- AutoScalingBlockDeviceMapping
+- ClassicELBInstance
+- AutoScalingAvailabilityZoneImpairmentPolicy
+- .get
+- AutoScalingCapacityReservationSpecification
+- AutoScalingInstanceLifecyclePolicy
+- ClassicELBListener
+- AutoScalingInstanceRequirements
+- AutoScalingMemoryMiBRequest
+- AutoScalingInstanceMonitoring
+- AutoScalingOperator
+- EnabledMetric
+- LaunchTemplateOverrides
+- SuspendedProcess
+- AutoScalingMixedInstancesPolicy
 - Branch
-- BranchFilter
-- MetricDimension
-- PredictiveScalingMetricDataQuery
-- AgentCoreNetworkConfiguration
-- ApiGatewayToolFilter
-- AutoScalingCapacityReservationTarget
-- CedarPolicy
-- ConfigurationBundleReference
-- AutoScalingInstanceReference
-- IKEVersionsListValue
-- CustomTransformConfiguration
-- AutoScalingLaunchTemplateSpecification
-- FilesystemConfiguration
-- AutoScalingWarmPoolConfiguration
-- GatewayPolicyEngineConfiguration
-- IssuerConfigurationType
-- GithubOauth2ProviderConfigOutput
-- HarnessHookTarget
-- AvailableLimits
-- HarnessInlineFunctionConfig
-- HarnessMemoryConfiguration
-- IamPrincipal
-- InterceptorPayloadFilter
-- KinesisResource
-- McpTargetConfiguration
-- MessageBasedTrigger
-- OnBehalfOfTokenExchangeConfigType
-- EmbeddedCryptoWallet
-- PolicySummary
-- LinkedAccountEmail
-- PrivateKeySource
-- ProtocolConfiguration
-- AudioSource
-- NetworkCardInfo
-- GuardrailAutomatedReasoningLogicWarning
-- GuardrailAutomatedReasoningNoTranslationsFinding
-- GuardrailAutomatedReasoningTranslationOption
-- GuardrailManagedWord
-- ImageSource
-- InternalServerException
-- OutputFormat
-- GuardrailConverseImageBlock
-- ReasoningContentBlock
-- ToolSpecification
-- TimeBasedTriggerInput
-- UpdatedHarnessMemoryConfiguration
-- UpdatedDescription
-- SummaryMemoryStrategyInput
 - DeletePaymentSessionResponse
-- VpcPeeringConnection
+- EbsMapping
+- TrafficSourceIdentifier
+- LinkedAccountEmail
+- Amount
+- MemoryRecordCreateInput
+- DeletePaymentInstrumentResponse
+- MemoryRecordMetadataValue
 - EventMetadataFilterExpression
-- ExtractionJob
-- ExtractionJobFilterInput
-- LeftExpression
-- LinkedAccount
-- LinkedAccountOAuth2
-- LinkedAccountSms
-- MemoryContent
-- MemoryJsonData
-- MemoryRecordOutput
-- MemoryRecordUpdateInput
-- MessageMetadata
-- PaymentInstrumentDetails
-- PaymentSessionSummary
-- UserAttributeUpdateSettingsType
-- TokenValidityUnitsType
-- AccountRecoverySettingType
-- AcrLevelConfigType
-- AdminGetUserResponse
 - AnalyticsConfigurationType
-- CustomSMSLambdaVersionConfigType
+- ExtractionJob
 - FailoverType
-- KeyConfigurationType
-- LambdaConfigType
-- DeleteLoadBalancerPolicyOutput
-- ListenerDescription
-- DnsEntry
-- MessageTemplateType
-- NumberAttributeConstraintsType
+- MetadataValue
+- PayloadType
+- LinkedAccountSms
+- PaymentInstrumentDetails
+- MemoryJsonData
+- MemoryMetadataFilterExpression
+- PaymentInstrumentSummary
 - DescribeSecurityGroupsResult
-- PasswordPolicyType
-- HttpHeaderConditionConfig
-- ProviderDescription
-- DBClusterMember
-- SignInPolicyType
-- UserPoolAddOnsType
-- UsernameConfigurationType
-- ResourceServerScopeType
-- UserPoolDescriptionType
-- UserPoolClientDescription
-- DBClusterRole
-- EbsBlockDevice
-- DocDBPendingModifiedValues
-- AcceleratorCountRequest
-- CapacityReservationSpecification
-- AttachedPermissionsBoundary
-- CapacityReservationSpecificationResponse
-- EC2PrivateDnsNameOptionsOnLaunch
-- CpuPerformanceFactor
-- DeleteLaunchTemplateVersionsResponseSuccessItem
-- InstanceIpv4Prefix
+- SessionLimits
+- [0.13.0] - 2025-05-02
+- RightExpression
+- ContentBlock
+- ConverseStreamMetadataEvent
+- [0.24.0] - 2026-04-03
+- [0.35.2] - 2026-10-20
+- DocumentChunkLocation
+- GuardrailConverseImageBlock
+- GuardrailConverseTextBlock
+- GuardrailTextBlock
+- GuardrailWordPolicyAssessment
+- ACMHttpRedirect
+- MessageStopEvent
+- ToolUseBlockStart
+- ToolResultBlockStart
+- Tool
+- BatchRestrictions
+- ActionTypeIdentifier
+- DebugSession
+- JobSummary
 - services/s3.py
-- DnsOptionsSpecification
-- EC2BlockDeviceMapping
-- InstanceMetadataOptionsResponse
-- EC2BlockPublicAccessStates
-- EC2CpuOptions
-- EC2EbsOptimizedInfo
-- EC2EfaInfo
-- EC2FpgaInfo
+- DockerServer
+- EnvironmentImage
+- EnvironmentLanguage
+- FleetStatus
+- LogsConfig
+- PredictiveScalingMetricDimension
+- LogsLocation
+- AutoScalingAcceleratorCountRequest
+- AutoScalingAcceleratorTotalMemoryMiBRequest
+- PhaseContext
+- ProjectArtifacts
+- ProjectBadge
+- ProjectCache
+- StopExecutionTrigger
+- AutoScalingNetworkInterfaceCountRequest
+- AutoScalingPerformanceFactorReferenceRequest
+- StageDeclaration
+- CustomDomainConfigType
+- ProjectFileSystemLocation
+- ProjectSource
+- ProjectSourceVersion
+- VerificationMessageTemplateType
+- RoutingType
+- PullRequestBuildPolicy
+- RegistryCredential
+- S3LogsConfig
+- ResolvedArtifact
+- ScalingConfigurationOutput
+- ReportExportConfig
+- ConnectionTrackingSpecificationResponse
+- SandboxSession
+- SSMSession
+- TestCaseFilter
+- SyncBlockerContext
 - EC2IamInstanceProfile
-- InstancePrivateIpAddress
-- EC2NetworkInfo
-- Ipv4PrefixSpecificationResponse
-- EC2NeuronInfo
-- Ipv6Range
-- EC2PlacementGroupInfo
-- EC2ProcessorInfo
-- EC2ProvisionedBandwidth
+- ActionDeclaration
 - EC2ResponseError
-- ReplicationStatusType
-- ImageWatermark
-- InstanceAcceleratorCount
-- InstanceAcceleratorTotalMemoryMiB
-- DeleteMessageBatchResultEntry
-- LaunchTemplateInstanceMetadataOptions
-- ParameterMetadata
-- InstanceBlockDeviceMapping
-- InstanceBlockDeviceMappingSpecification
-- InstanceMaintenanceOptionsRequest
-- InstanceNetworkInterfaceAssociation
-- LaunchTemplateNetworkPerformanceOptionsRequest
-- InstanceNetworkInterfaceAttachment
-- InstanceNetworkPerformanceOptions
-- InstanceSecondaryInterfacePrivateIpAddress
-- InstanceTypeItem
-- InternetGatewayAttachment
-- Ipv4PrefixSpecificationRequest
-- LaunchTemplateBlockDeviceMapping
-- LaunchTemplateCpuOptions
-- LaunchTemplateEnaSrdUdpSpecification
-- LaunchTemplateHibernationOptions
-- NetworkInterfaceAssociation
-- LaunchTemplateIamInstanceProfileSpecificationRequest
-- Route53DelegationSet
-- NetworkInterfacePrivateIpAddress
-- Phase1DHGroupNumbersListValue
-- LaunchTemplateInstanceRequirements
+- ActionTypeDeclaration
+- ActionTypeProperty
+- ArtifactStore
+- BlockerDeclaration
+- CreatePipelineOutput
+- GitBranchFilterCriteria
+- GitPullRequestFilter
+- GitTagFilterCriteria
+- DocDBCertificateDetails
 - 0003-amplify-manual-deploy-uploads-the-zip.md
-- LaunchTemplateInstanceSecondaryInterfaceSpecificationRequest
-- LaunchTemplatePrivateDnsNameOptions
-- ProductCode
-- NetworkInterfacePermission
-- OperatorResponse
-- PeeringConnectionOptions
-- Phase2DHGroupNumbersListValue
-- Phase2DHGroupNumbersRequestListValue
-- Phase2EncryptionAlgorithmsListValue
+- stubbed
+- InstanceNetworkInterfaceCount
+- InputArtifact
+- LambdaExecutorConfiguration
+- ServerlessV2ScalingConfigurationInfo
+- ListPipelinesOutput
+- InstanceTotalLocalStorageGB
+- PipelineVariableDeclaration
+- UnprocessedIdentityId
+- AdminDisableUserResponse
 - Phase2EncryptionAlgorithmsRequestListValue
-- RouteTableAssociation
+- AdminEnableUserResponse
 - ImageTagMutabilityExclusionFilter
 - DeleteReceiptFilterResponse
-- ListImagesFilter
-- FileSystemSize
-- AddTagsOutput
-- ClassicELBAccessLog
-- VpcPeeringConnectionOptionsDescription
-- VpcPeeringConnectionStateReason
-- SecurityGroupIdentifier
-- VpnTunnelLogOptions
-- CreateLoadBalancerListenerOutput
-- SpotMarketOptions
-- SubnetConfiguration
-- PolicyDescription
-- VpnAdditionalKeyExchangeRequest
-- VpcEncryptionControlExclusions
-- JwtValidationActionAdditionalClaim
-- JwtValidationActionConfig
+- LaunchTemplateBlockDeviceMapping
+- IssuerConfigurationType
+- KeyConfigurationType
+- DocumentPageLocation
+- MessageTemplateType
+- StringAttributeConstraintsType
+- SmsConfigurationType
+- UsernameConfigurationType
+- LaunchTemplateInstanceSecondaryInterfaceSpecification
+- RecoveryOptionType
+- LaunchTemplateSecondaryInterfaceIpv6Address
+- ResourceServerScopeType
+- UserPoolClientDescription
+- DBClusterRole
+- NetworkInterfaceCountRequest
+- DocDBPendingModifiedValues
 - EnhancedImageScanFinding
-- DestinationToCreate
-- EFSPosixUser
-- EventsNetworkConfiguration
-- EventsRetryPolicy
+- ServerlessV2ScalingConfiguration
+- AttachmentEnaSrdSpecification
+- CpuPerformanceFactorRequest
+- EC2CloudWatchLogOptions
+- EC2InstanceTypeSpecification
+- VpcPeeringConnectionVpcInfo
+- TunnelOption
+- EC2ConnectionTrackingConfiguration
+- EC2ConnectionTrackingSpecification
+- EC2CpuOptions
+- EC2EnclaveOptions
+- RequestLaunchTemplateData
+- EC2NeuronInfo
+- EC2PrivateDnsNameOptionsOnLaunch
+- EC2ProvisionedBandwidth
+- ImageFailure
+- ElasticGpuSpecification
+- ElasticInferenceAccelerator
+- FpgaDeviceMemoryInfo
+- GpuDeviceMemoryInfo
 - EFSRootDirectory
-- ModifyAdditionalStorageVolume
-- CloudWatchLogsDestinationDetails
+- AuthenticationMode
+- ArtifactDetails
+- CacheSecurityGroupMembership
+- InstanceAcceleratorTotalMemoryMiB
+- LogDeliveryConfigurationRequest
+- NodeGroupConfiguration
+- InstanceAttachmentEnaSrdSpecification
+- LoadBalancerAddress
+- UserGroupPendingChanges
+- LBCookieStickinessPolicy
+- ListenerDescription
+- InstanceMaintenanceOptions
+- InstanceMetadataOptionsResponse
+- PolicyTypeDescription
+- InstanceNetworkInterfaceAssociation
+- ClientCertificateIdentityFilter
+- HostHeaderConditionConfig
+- LoadBalancerAttribute
+- InstanceSecondaryInterfaceIpv6Address
+- Ipv6CidrBlock
+- LaunchTemplateBlockDeviceMappingRequest
+- LaunchTemplateCpuOptions
+- LaunchTemplateCpuOptionsRequest
+- RewriteConfig
+- TargetDescription
+- LaunchTemplateEbsBlockDeviceRequest
+- LaunchTemplateElasticInferenceAccelerator
+- EventsCapacityProviderStrategyItem
+- PipelineTriggerDeclaration
+- LaunchTemplateEnclaveOptionsRequest
+- SucceededInStageFilter
+- LaunchTemplateHibernationOptions
+- EventsPlacementStrategy
+- PutEventsRequestEntry
+- LaunchTemplateLicenseConfigurationRequest
+- LaunchTemplatePrivateDnsNameOptionsRequest
+- LaunchTemplateSpotMarketOptions
+- LaunchTemplateTagSpecification
+- AdminResetUserPasswordResponse
+- LockedSnapshotsInfo
+- MediaDeviceInfo
+- NetworkCardInfo
+- CustomSMSLambdaVersionConfigType
+- NetworkInterfaceAssociation
+- NetworkInterfaceAttachment
+- NetworkInterfaceAttachmentChanges
+- NetworkInterfacePermission
+- NetworkInterfacePermissionState
+- NewDhcpConfiguration
+- Phase1DHGroupNumbersRequestListValue
+- PrefixListId
+- RouteTableAssociation
+- JWTOptionsOutput
+- NaturalLanguageQueryGenerationOptionsInput
+- VpcPeeringConnectionOptionsDescription
+- NodeOption
+- VpnTunnelLogOptions
+- PrivateDnsNameOptionsResponse
+- VpnAdditionalKeyExchange
+- RunInstancesMonitoringEnabled
+- UnsuccessfulItem
+- OpenSearchErrorDetails
+- SchemaAttributeType
+- VpcEncryptionControlExclusions
+- UserIdGroupPair
+- OpenSearchServiceSoftwareOptions
+- ImageScanFinding
+- S3TablesEncryptionConfiguration
+- ListImagesFilter
+- DBSecurityGroupMembership
+- Outpost
+- HostedZoneOwner
+- Route53AliasTarget
 - EC2SecurityGroup
 - ElastiCacheAuthentication
-- ElastiCacheDestinationDetails
 - ElastiCacheEndpoint
-- CrossAccountPrimaryType
-- CrossAccountReplicaEntry
-- ElastiCacheScaleConfig
-- NodeGroupConfiguration
-- ReplicationGroupPendingModifiedValues
-- STSTrustedIdentityPropagationContext
+- ParameterNameValue
+- UserGroupsUpdateStatus
+- AppCookieStickinessPolicy
 - BackendServerDescription
-- ClassicELBHealthCheck
+- SendMessageBatchRequestEntry
+- ParameterInlinePolicy
 - ClassicELBInstanceState
+- STSTransactionContext
+- [0.12.1] - 2025-04-03
+- ClassicELBPolicies
+- CreateLoadBalancerListenerOutput
 - DeleteAccessPointOutput
-- PolicyAttributeDescription
-- PolicyAttributeTypeDescription
+- PolicyDescription
 - RemoveTagsOutput
-- SetLoadBalancerPoliciesOfListenerOutput
-- ElbV2IpamPools
-- ElbV2TargetGroupStickinessConfig
-- HostHeaderConditionConfig
-- LoadBalancerAddress
-- PathPatternConditionConfig
-- TargetGroupTuple
-- SourceIpConditionConfig
+- EngineModeStatus
+- SetLoadBalancerListenerSSLCertificateOutput
+- [0.5.5] - 2024-10-15
+- IPAddressTypeStatus
+- ElbV2AdministrativeOverride
+- HttpHeaderConditionConfig
+- JwtValidationActionAdditionalClaim
 - ResponseCodeMatcher
+- TargetHealthInfo
 - EventsAppSyncParameters
-- HostedZoneSummary
-- EventsAwsVpcConfiguration
 - EventsHttpParameters
 - EventsKinesisParameters
-- EventsLogConfig
-- EventsPlacementConstraint
-- EventsSqsParameters
-- PutEventsRequestEntry
-- PutEventsResultEntry
-- RemoveTargetsResultEntry
-- RunCommandTarget
-- AuthenticationSummary
-- AwsSsoAuthentication
-- NetworkAccessConfiguration
-- PermissionEntry
-- SamlAuthentication
-- UpdateError
-- VpcConfiguration
-- PolicyRole
-- PolicyUser
-- SSHPublicKeyMetadata
-- AccountAggregation
-- AccountAggregationResponse
-- AggregationResponse
-- AmiAggregation
-- AwsEcrContainerAggregationResponse
-- AwsLambdaFunctionDetails
-- CisaData
-- CodeFilePath
-- CodeRepositoryAggregationResponse
-- CodeVulnerabilityDetails
-- ContainerImageAggregationResponse
-- Cvss2
-- Cvss3
-- CvssScore
-- CvssScoreAdjustment
-- CvssScoreDetails
-- Ec2InstanceAggregation
-- Ec2InstanceAggregationResponse
-- Epss
-- Evidence
-- ExploitObserved
-- FindingDetail
-- FindingDetailsError
-- FindingTypeAggregationResponse
-- ImageLayerAggregation
-- Inspector2Resource
-- LambdaFunctionAggregation
-- LambdaFunctionAggregationResponse
-- LambdaLayerAggregationResponse
-- LambdaVpcConfig
-- MachineImageDetails
-- NetworkPath
-- NetworkReachabilityDetails
-- PackageAggregation
-- PackageAggregationResponse
-- PortRange
-- PortRangeFilter
-- ServerlessFunction
-- VulnerablePackage
-- TitleAggregation
-- VmInstanceAggregation
-- RepositoryAggregationResponse
-- KinesisWarmThroughput
-- StreamDescriptionSummary
-- SequenceNumberRange
-- KeyListEntry
-- KMSMultiRegionConfiguration
-- AdvancedSecurityOptionsStatus
-- AIMLOptionsInput
-- AutomatedSnapshotPauseOptionsStatus
-- AutomatedSnapshotPauseRequestOptions
+- EventsRetryPolicy
+- services/sesv2.py
+- EventsSageMakerPipelineParameters
 - AutoTuneOptionsStatus
-- ClusterConfigStatus
+- CatalogOptions
+- OpenSearchCognitoOptions
+- EnaSrdUdpSpecificationRequest
+- CognitoOptionsStatus
+- GpuDeviceInfo
 - DeploymentStrategyOptionsStatus
 - DescribePackagesFilter
-- EncryptionAtRestOptionsStatus
-- EngineModeStatus
-- Route53Coordinates
 - IdentityCenterOptionsStatus
-- IPAddressTypeStatus
-- JWTOptionsInput
-- LogPublishingOption
-- NaturalLanguageQueryGenerationOptionsInput
-- NaturalLanguageQueryGenerationOptionsOutput
-- NodeOption
+- LogPublishingOptionsStatus
 - NodeToNodeEncryptionOptionsStatus
-- OffPeakWindowOptionsStatus
-- OpenSearchAdvancedSecurityOptions
 - OpenSearchAutomatedSnapshotPauseOptions
-- services/sesv2.py
-- OpenSearchAutoTuneOptions
 - OpenSearchChangeProgressDetails
-- OpenSearchClusterConfig
-- OpenSearchCognitoOptions
-- OpenSearchColdStorageOptions
-- OpenSearchDeploymentStrategyOptions
-- OpenSearchDomainConfig
-- OpenSearchDryRunProgressStatus
+- InstanceCreditSpecification
 - OpenSearchDryRunResults
-- OpenSearchDuration
-- OpenSearchEBSOptions
-- OpenSearchErrorDetails
-- OpenSearchIdentityCenterOptions
 - OpenSearchMasterUserOptions
-- OpenSearchNodeConfig
+- OpenSearchModifyingProperties
+- OpenSearchOffPeakWindowOptions
+- OpenSearchPackageConfiguration
 - OpenSearchPackageVendingOptions
-- OpenSearchServiceSoftwareOptions
-- OpenSearchSnapshotOptions
+- OpenSearchS3VectorsEngine
+- OpenSearchServerlessVectorAcceleration
 - OpenSearchSoftwareUpdateOptions
+- EventsDeadLetterConfig
 - OpenSearchVPCDerivedInfo
-- OpenSearchVpcEndpointSummary
 - OpenSearchZoneAwarenessConfig
-- VersionStatus
-- VPCDerivedInfoStatus
+- PackageSource
+- SnapshotOptionsStatus
 - SoftwareUpdateOptionsStatus
 - UseCaseStatus
 - ValidationFailure
-- AdditionalStorageVolume
+- ServiceManagedS3TablesCatalog
+- LaunchTemplateInstanceMarketOptions
+- SAMLOptionsOutput
+- AdditionalStorageVolumeOutput
+- DBInstanceRole
 - DBParameterGroupStatus
-- [0.5.2] - 2024-10-04
-- DBSecurityGroupMembership
 - DomainMembership
-- Outpost
-- RDSCertificateDetails
-- RDSAvailabilityZone
+- ModifyAdditionalStorageVolume
+- OptionGroupMembership
 - RDSPrimaryEndpoint
-- RDSPendingModifiedValues
-- Change
-- ChangeBatch
+- AZAffinity
+- ChangeHistoryFeature
+- ChangeInfo
 - CidrCollectionChange
+- CreateVPCAssociationAuthorizationResponse
+- DeleteHostedZoneResponse
+- DeleteVPCAssociationAuthorizationResponse
+- GetHostedZoneCountResponse
+- GetHostedZoneResponse
 - HostedZoneFeatures
-- ResourceRecord
-- Route53AliasTarget
-- Route53CidrRoutingConfig
-- Route53GeoProximityLocation
-- ReplicaRegionType
-- SecretsFilter
-- DeleteReceiptRuleSetResponse
+- Route53GeoLocation
+- CrossAccountPrimaryType
 - EventDestination
 - GetCustomVerificationEmailTemplateResponse
+- ReceiptIpFilter
+- SESKinesisFirehoseDestination
 - SESCloudWatchDestination
-- SESSNSDestination
 - SESTrackingOptions
-- SESDeliveryOptions
-- SESReputationOptions
-- SESWorkmailAction
+- SESLambdaAction
 - SESStopAction
-- SESAddHeaderAction
-- SESSNSAction
-- ReceiptAction
-- ReceiptRule
-- SESDeleteConfigurationSetResponse
+- SESConnectAction
+- BatchResultErrorEntry
 - ChangeMessageVisibilityBatchRequestEntry
 - DeleteMessageBatchRequestEntry
-- MessageSystemAttributeValue
-- STSAssumedRoleUser
-- [0.17.1] - 2025-05-28
-- [0.19.1] - 2025-09-05
-- [0.21.7] - 2026-01-20
-- [0.23.0] - 2026-02-06
-- [0.24.2] - 2026-04-07
+- ParameterMetadata
+- [0.23.1] - 2026-03-23
 - [0.28.0] - 2026-05-26
-- [0.2.1] - 2024-06-12
+- [0.29.0] - 2026-05-26
+- [0.2.3] - 2024-08-02
 - [0.32.0] - 2026-08-28
+- [0.35.0] - 2026-09-29
+- IAMFederationOptionsOutput
 - [0.34.0] - 2026-09-29
 - [0.5.1] - 2024-09-13
-- EventsSageMakerPipelineParameters
+- ImageScanStatus
+- ScoreDetails
+- EFSCreationInfo
+- EFSDestination
+- ReshardingStatus
+- OpenSearchPackageEncryptionOptions
+- OpenSearchPluginProperties
+- CreateLoadBalancerPolicyOutput
+- DeleteLoadBalancerListenerOutput
+- SetLoadBalancerPoliciesForBackendServerOutput
+- AuthenticateCognitoActionConfig
+- [0.28.1] - 2026-05-26
+- [0.33.0] - 2026-08-31
 - monolith-snapshot.md
+- EventsNetworkConfiguration
+- EBSOptionsStatus
+- OpenSearchAutoTuneOptions
+- OpenSearchEBSOptions
+- OpenSearchVpcEndpointSummary
+- VersionStatus
+- DeleteMessageBatchResultEntry
+- STSCredentials
 
 ## God Nodes (most connected - your core abstractions)
-1. `Boto3Model` - 2986 edges
+1. `Boto3Model` - 3053 edges
 2. `PrimaryBoto3ModelQuerySet` - 597 edges
 3. `Boto3ModelManager` - 277 edges
 4. `PrimaryBoto3Model` - 256 edges
-5. `TagsDictMixin` - 153 edges
+5. `TagsDictMixin` - 154 edges
 6. `Changelog` - 90 edges
-7. `EventBridgeEvent` - 82 edges
-8. `ReadonlyPrimaryBoto3Model` - 82 edges
-9. `ReadonlyBoto3ModelManager` - 68 edges
+7. `ReadonlyPrimaryBoto3Model` - 83 edges
+8. `EventBridgeEvent` - 82 edges
+9. `ReadonlyBoto3ModelManager` - 69 edges
 10. `TestBedrockRelations` - 65 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `Added` --references--> `Secret`  [INFERRED]
-  CHANGELOG.md → botocraft/services/secretsmanager.py
 - `Added` --references--> `TaskDefinitionManager`  [INFERRED]
   CHANGELOG.md → botocraft/services/ecs.py
-- `Manager naming` --references--> `OpenSearchDomainManager`  [INFERRED]
-  .skills/botocraft-manager-authoring/SKILL.md → botocraft/services/opensearch.py
-- `Manager naming` --references--> `OpenSearchDomainManager`  [INFERRED]
-  .skills/botocraft-service-discovery/SKILL.md → botocraft/services/opensearch.py
-- `Diagnosing which kind you have` --references--> `StructureShapeConverter`  [INFERRED]
-  .skills/botocraft-service-authoring/references/generator-yaml-pitfalls.md → botocraft/sync/shapes.py
+- `Security Checks` --references--> `ManagedGrafanaServiceAccountTokenWithKey`  [INFERRED]
+  docs/plans/0001-aws-managed-grafana-support.md → botocraft/services/grafana.py
+- `Service Account Token Manager` --references--> `ManagedGrafanaServiceAccountTokenWithKey`  [INFERRED]
+  docs/plans/0001-aws-managed-grafana-support.md → botocraft/services/grafana.py
+- `Added` --references--> `Secret`  [INFERRED]
+  CHANGELOG.md → botocraft/services/secretsmanager.py
+- `Added` --references--> `QueryDefinition`  [INFERRED]
+  CHANGELOG.md → botocraft/services/logs.py
 
 ## Import Cycles
 - 3-file cycle: `botocraft/eventbridge/__init__.py -> botocraft/eventbridge/factory.py -> botocraft/eventbridge/codepipeline.py -> botocraft/eventbridge/__init__.py`
 - 3-file cycle: `botocraft/eventbridge/__init__.py -> botocraft/eventbridge/factory.py -> botocraft/eventbridge/ssm.py -> botocraft/eventbridge/__init__.py`
 
-## Communities (1061 total, 664 thin omitted)
+## Communities (1059 total, 622 thin omitted)
 
 ### Community 0 - "services/ec2.py"
 Cohesion: 0.00
-Nodes (213): AcceleratorTotalMemoryMiBRequest, AdditionalKeyExchangeMethodsListValue, AdditionalKeyExchangeMethodsRequestListValue, AssignedPrivateIpAddress, AssociatedKmsKey, AttachmentEnaSrdSpecification, AttachmentEnaSrdUdpSpecification, AvailabilityZoneAddress (+205 more)
+Nodes (223): AcceleratorCountRequest, AcceleratorTotalMemoryMiBRequest, AdditionalKeyExchangeMethodsListValue, AdditionalKeyExchangeMethodsRequestListValue, AssignedPrivateIpAddress, AssociatedKmsKey, AttachmentEnaSrdUdpSpecification, AvailabilityZoneAddress (+215 more)
 
 ### Community 1 - "services/bedrock.py"
 Cohesion: 0.01
-Nodes (198): AccountEnforcedGuardrailInferenceInputConfiguration, AgreementAvailability, AutomatedReasoningCheckFinding, AutomatedReasoningCheckImpossibleFinding, AutomatedReasoningCheckInputTextReference, AutomatedReasoningCheckInvalidFinding, AutomatedReasoningCheckLogicWarning, AutomatedReasoningCheckNoTranslationsFinding (+190 more)
+Nodes (196): AccountEnforcedGuardrailInferenceInputConfiguration, AgreementAvailability, AutomatedReasoningCheckFinding, AutomatedReasoningCheckImpossibleFinding, AutomatedReasoningCheckInputTextReference, AutomatedReasoningCheckInvalidFinding, AutomatedReasoningCheckLogicWarning, AutomatedReasoningCheckNoTranslationsFinding (+188 more)
 
 ### Community 2 - "Boto3Model"
 Cohesion: 0.00
-Nodes (286): Boto3Model, ACMDomainValidationMethodUpdateSummary, ACMHttpRedirect, ACMResourceRecord, CertificateOptions, CertificateSummary, DomainValidation, DomainValidationOption (+278 more)
+Nodes (336): Boto3Model, ACMDomainValidationMethodUpdateSummary, ACMRenewalSummary, DomainValidation, DomainValidationOption, ExtendedKeyUsage, Filters, AutoBranchCreationConfig (+328 more)
 
 ### Community 3 - "ElasticsearchNotificationDetail"
 Cohesion: 0.09
@@ -1069,51 +1087,51 @@ Nodes (11): ElasticsearchAutoTuneNotificationEvent, ElasticsearchAWSAPICallViaCl
 
 ### Community 4 - "services/bedrock_runtime.py"
 Cohesion: 0.01
-Nodes (105): AnyToolChoice, AppliedGuardrailDetails, AudioBlock, AutoToolChoice, CacheDetail, CachePointBlock, Citation, CitationGeneratedContent (+97 more)
+Nodes (104): AnyToolChoice, AppliedGuardrailDetails, AudioBlock, AudioSource, AutoToolChoice, CacheDetail, CachePointBlock, Citation (+96 more)
 
-### Community 5 - "cli"
-Cohesion: 0.14
-Nodes (3): cli(), shell_command(), main()
+### Community 5 - "amplify_stamp_app_id"
+Cohesion: 0.07
+Nodes (8): amplify_stamp_app_id(), DeleteBackendEnvironmentResult, DeleteDomainAssociationResult, GetBackendEnvironmentResult, GetDomainAssociationResult, ListDomainAssociationsResult, UpdateDomainAssociationResult, test_stamp_app_id_from_positional_arg()
 
 ### Community 6 - "VpnGatewayManager"
-Cohesion: 0.03
-Nodes (22): EC2TagsManagerMixin, AttachVpnGatewayResult, CreateCustomerGatewayResult, CreateInternetGatewayResult, CreateVpnGatewayResult, CustomerGateway, CustomerGatewayManager, DeleteKeyPairResult (+14 more)
+Cohesion: 0.04
+Nodes (17): AttachVpnGatewayResult, CreateCustomerGatewayResult, CreateVpnGatewayResult, CustomerGateway, CustomerGatewayManager, DeleteKeyPairResult, DescribeCustomerGatewaysResult, DescribeKeyPairsResult (+9 more)
 
-### Community 7 - "test_amplify.py"
-Cohesion: 0.02
-Nodes (55): wrapper(), amplify_stamp_job_scope(), wrapper(), amplify_sync_tags(), AmplifyAppManagerMixin, AmplifyArtifactManagerMixin, AmplifyBackendEnvironmentManagerMixin, AmplifyDomainAssociationManagerMixin (+47 more)
+### Community 7 - "Job"
+Cohesion: 0.08
+Nodes (12): AmplifyJobManagerMixin, GetJobResult, Job, JobManager, _job_payload(), test_job_list_hydrates_steps(), test_job_log_text_requires_a_url(), test_step_log_text_requires_url() (+4 more)
 
 ### Community 8 - "services/ecs.py"
 Cohesion: 0.01
-Nodes (167): AdvancedConfiguration, Attribute, AutoRepairConfiguration, AutoScalingGroupProvider, AutoScalingGroupProviderUpdate, AwsVpcConfiguration, CanaryConfiguration, CapacityProviderStrategyItem (+159 more)
+Nodes (169): AdvancedConfiguration, Attribute, AutoRepairConfiguration, AutoScalingGroupProvider, AutoScalingGroupProviderUpdate, AwsVpcConfiguration, CanaryConfiguration, CapacityProviderStrategyItem (+161 more)
 
 ### Community 9 - "DataSyncWorkspace"
 Cohesion: 0.03
-Nodes (8): _bind_manager_session(), DataSyncAgentFacade, DataSyncExecutionFacade, DataSyncTaskFacade, DataSyncWorkspace, _model_arn(), DataSyncTask, DataSyncTaskManager
+Nodes (16): DataSyncAgentFacade, DataSyncCrossAccountSpec, DataSyncJobDefinition, DataSyncTaskFacade, DataSyncWorkspace, _model_arn(), DataSyncLocationS3, DataSyncManifestConfig (+8 more)
 
 ### Community 10 - "services/inspector2.py"
-Cohesion: 0.03
-Nodes (44): AggregationRequest, AmiAggregationResponse, AtigData, AwsEc2InstanceDetails, AwsEcrContainerAggregation, AwsEcrContainerImageDetails, CisTargets, CodeRepositoryAggregation (+36 more)
-
-### Community 11 - "wrapper"
-Cohesion: 0.04
-Nodes (23): DaemonTaskDefinitionManagerMixin, ecs_clusters_only(), wrapper(), ecs_container_instances_only(), wrapper(), ecs_services_only(), wrapper(), ecs_task_populate_taskDefinition() (+15 more)
-
-### Community 12 - "services/codebuild.py"
 Cohesion: 0.01
-Nodes (87): AutoRetryConfig, BatchGetCommandExecutionsOutput, BatchGetSandboxesOutput, BatchRestrictions, BuildArtifacts, BuildBatchFilter, BuildBatchPhase, BuildGroup (+79 more)
+Nodes (130): convert_delegated_admin(), wrapper(), list_augment_delegated_admin_accounts(), wrapper(), VulnerabilityManagerMixin, AccountAggregation, AccountAggregationResponse, AggregationRequest (+122 more)
 
-### Community 13 - "TestBedrockRelations"
+### Community 11 - "TaskDefinitionManager"
+Cohesion: 0.06
+Nodes (14): ecs_task_definition_delete_all(), wrapper(), ecs_task_definition_include_tags(), ecs_task_definitions_only(), wrapper(), TaskDefinitionManagerMixin, DeleteTaskDefinitionsResponse, DeregisterTaskDefinitionResponse (+6 more)
+
+### Community 12 - "SourceCredentialsManager"
+Cohesion: 0.22
+Nodes (3): ImportSourceCredentialsOutput, ListSourceCredentialsOutput, SourceCredentialsManager
+
+### Community 13 - "test_bedrock.py"
 Cohesion: 0.02
-Nodes (12): AutomatedReasoningPolicyModelMixin, AutomatedReasoningPolicyAnnotations, AutomatedReasoningPolicyAnnotationsManager, AutomatedReasoningPolicyBuildWorkflow, AutomatedReasoningPolicyBuildWorkflowManager, AutomatedReasoningPolicyBuildWorkflowResultAssets, AutomatedReasoningPolicyBuildWorkflowResultAssetsManager, AutomatedReasoningPolicyNextScenario (+4 more)
+Nodes (23): AutomatedReasoningPolicyModelMixin, _get_nested_value(), InferenceProfileModelMixin, ModelInvocationLoggingConfigurationModelMixin, _resolve_model_arn(), AutomatedReasoningPolicyAnnotations, AutomatedReasoningPolicyBuildWorkflowResultAssets, AutomatedReasoningPolicyBuildWorkflowResultAssetsManager (+15 more)
 
 ### Community 14 - "test_ecs.py"
-Cohesion: 0.02
-Nodes (9): Cluster, ContainerInstance, DaemonRevision, Service, ServiceDeployment, ServiceRevision, TaskSet, _manager_proxy() (+1 more)
+Cohesion: 0.03
+Nodes (7): Cluster, ContainerInstance, Service, ServiceDeployment, ServiceRevision, _manager_proxy(), TestECSRelations
 
-### Community 15 - "PipelineManager"
-Cohesion: 0.08
-Nodes (8): GetPipelineOutput, ListPipelinesOutput, PipelineManager, StartPipelineExecutionOutput, StopPipelineExecutionOutput, UpdatePipelineOutput, FakePaginator, TestPipelineManager
+### Community 15 - "test_bedrock_runtime.py"
+Cohesion: 0.06
+Nodes (11): _guardrail_identifier_and_version(), GuardrailRuntimeMixin, Guardrail, GuardrailApplication, GuardrailApplicationManager, GuardrailContentBlock, JsonSchemaDefinition, ToolInputSchema (+3 more)
 
 ### Community 16 - "secondary"
 Cohesion: 0.03
@@ -1121,19 +1139,15 @@ Nodes (59): alternate_name, force_create, alternate_name, alternate_name, altern
 
 ### Community 17 - "test_datasync.py"
 Cohesion: 0.04
-Nodes (16): CreateLocationAzureBlobResponse, CreateLocationS3Response, DataSyncAgent, DataSyncLocationAzureBlobManager, DataSyncLocationS3Manager, DataSyncTaskExecution, UpdateLocationAzureBlobResponse, UpdateLocationS3Response (+8 more)
+Nodes (18): datasync_task_execution_from_start(), wrapper(), CreateTaskResponse, DataSyncAgent, DataSyncTaskExecution, DataSyncTaskExecutionManager, DataSyncTaskManager, StartTaskExecutionResponse (+10 more)
 
-### Community 18 - "IAMRoleManager"
+### Community 18 - ".serialize"
+Cohesion: 0.01
+Nodes (27): DescribeScalableTargetsResponse, RegisterScalableTargetResponse, ScalableTargetManager, AgentCorePaymentInstrumentManager, AgentCorePaymentSessionManager, AgentCoreCodeInterpreterManager, AgentCoreMemoryManager, CreateCodeInterpreterResponse (+19 more)
+
+### Community 20 - "fields"
 Cohesion: 0.04
-Nodes (10): CreateRoleResponse, CreateServiceLinkedRoleResponse, DeleteServiceLinkedRoleResponse, GetRolePolicyResponse, GetRoleResponse, IAMRoleManager, ListAttachedRolePoliciesResponse, ListRolePoliciesResponse (+2 more)
-
-### Community 19 - "services/codepipeline.py"
-Cohesion: 0.02
-Nodes (69): action_type_declaration_response_to_action_type(), wrapper(), action_type_response_to_action_type(), wrapper(), _flatten_pipeline_payload(), pipeline_execution_list_add_pipeline_name(), wrapper(), pipeline_execution_response_to_pipeline_execution() (+61 more)
-
-### Community 20 - "DocDBClusterManager"
-Cohesion: 0.07
-Nodes (9): CreateDBClusterResult, DeleteDBClusterResult, DocDBClusterManager, DocDBClusterMessage, FailoverDBClusterResult, ModifyDBClusterResult, RestoreDBClusterToPointInTimeResult, StartDBClusterResult (+1 more)
+Nodes (45): readonly, readonly, readonly, BootMode, DeprecationTime, EnaSupport, ImageId, ImageOwnerAlias (+37 more)
 
 ### Community 21 - "EC2VpcEndpointManager"
 Cohesion: 0.09
@@ -1141,99 +1155,107 @@ Nodes (10): CreateVpcEndpointResult, DeleteVpcEndpointsResult, DescribeVpcEndpoi
 
 ### Community 22 - "services/cloudwatch.py"
 Cohesion: 0.02
-Nodes (62): CloudWatchAnomalyDetectorManagerMixin, CloudWatchInsightRuleManagerMixin, CloudWatchMetricManagerMixin, CloudWatchMetricModelMixin, _metric_identity(), _metrics_match(), _normalize_payload(), AlarmHistoryItem (+54 more)
+Nodes (55): CloudWatchMetricManagerMixin, CloudWatchMetricModelMixin, AlarmHistoryItem, CloudWatchActionConfiguration, CloudWatchAlarmMuteRule, CloudWatchAlarmMuteSchedule, CloudWatchAlarmMuteTargets, CloudWatchAlarmPromQLCriteria (+47 more)
 
-### Community 23 - "mixins/sqs.py"
-Cohesion: 0.08
-Nodes (5): queue_list_urls_to_queues(), wrapper(), FindingsReport, Queue, Bespoke model rule
+### Community 23 - "services/grafana.py"
+Cohesion: 0.05
+Nodes (19): AssertionAttributes, AuthenticationDescription, AuthenticationSummary, AwsSsoAuthentication, CreateWorkspaceResponse, DeleteWorkspaceServiceAccountResponse, DeleteWorkspaceServiceAccountTokenResponse, DescribeWorkspaceResponse (+11 more)
 
-### Community 24 - "AutomatedReasoningPolicyManager"
-Cohesion: 0.09
-Nodes (8): AutomatedReasoningPolicyManager, CreateAutomatedReasoningPolicyResponse, CreateAutomatedReasoningPolicyVersionResponse, ExportAutomatedReasoningPolicyVersionResponse, ListAutomatedReasoningPoliciesResponse, StartAutomatedReasoningPolicyBuildWorkflowResponse, UpdateAutomatedReasoningPolicyResponse, TestAutomatedReasoningPolicyVersionMethods
+### Community 24 - "0"
+Cohesion: 0.07
+Nodes (42): name, value, 0, args, docstring, manager_method, user_keyword_args, args (+34 more)
 
-### Community 25 - "QueueManager"
-Cohesion: 0.06
-Nodes (6): ChangeMessageVisibilityBatchResult, CreateQueueResult, DeleteMessageBatchResult, ListQueuesResult, QueueManager, SendMessageBatchResult
+### Community 25 - "mixins/amplify.py"
+Cohesion: 0.02
+Nodes (21): AmplifyArtifactManagerMixin, AmplifyBackendEnvironmentManagerMixin, AmplifyDomainAssociationManagerMixin, AmplifyJobModelMixin, AmplifyStepModelMixin, AmplifyWebhookManagerMixin, _page(), AmplifyStep (+13 more)
 
 ### Community 26 - "ManagedGrafanaWorkspaceManager"
-Cohesion: 0.05
-Nodes (15): ManagedGrafanaWorkspaceManagerMixin, AssociateLicenseResponse, CreateWorkspaceResponse, DeleteWorkspaceResponse, DescribeWorkspaceAuthenticationResponse, DescribeWorkspaceConfigurationResponse, DescribeWorkspaceResponse, DisassociateLicenseResponse (+7 more)
+Cohesion: 0.06
+Nodes (13): AssociateLicenseResponse, DeleteWorkspaceResponse, DescribeWorkspaceAuthenticationResponse, DescribeWorkspaceConfigurationResponse, DisassociateLicenseResponse, ListPermissionsResponse, ListVersionsResponse, ManagedGrafanaWorkspaceManager (+5 more)
 
 ### Community 27 - "EC2 examples (verified)"
 Cohesion: 0.03
-Nodes (37): AssociateRouteTableResult, AuthorizeSecurityGroupEgressResult, CreateRouteResult, CreateRouteTableResult, DescribeRouteTablesResult, DescribeVolumesResult, EC2VolumeModification, IpPermission (+29 more)
+Nodes (39): AssociateRouteTableResult, AuthorizeSecurityGroupEgressResult, CreateRouteResult, CreateRouteTableResult, DescribeRouteTablesResult, DescribeVolumesResult, EC2VolumeModification, IpPermission (+31 more)
 
-### Community 28 - "ECRImageManager"
-Cohesion: 0.14
-Nodes (5): BatchDeleteImageResponse, BatchGetImageResponse, DescribeImageReplicationStatusResponse, DescribeImageScanFindingsResponse, ECRImageManager
+### Community 28 - "mapping"
+Cohesion: 0.06
+Nodes (39): docstring, primary_model_name, transformer, relations, docstring, primary_model_name, transformer, docstring (+31 more)
 
 ### Community 29 - "services/bedrock_agentcore_control.py"
 Cohesion: 0.00
-Nodes (294): AgentCoreCodeInterpreterCertificate, AgentCoreDeletePolicyResponse, AgentCoreGatewayRuleAction, AgentCoreGetPolicyResponse, AgentCorePortRange, AgentRuntimeArtifact, AllowedPort, AllowedWorkloadConfiguration (+286 more)
+Nodes (340): AgentCoreCodeInterpreterCertificate, AgentCoreDeletePolicyResponse, AgentCoreGatewayRuleAction, AgentCoreGetPolicyResponse, AgentCoreNetworkConfiguration, AgentCorePolicyGenerationResource, AgentCorePortRange, AgentRuntimeArtifact (+332 more)
 
 ### Community 30 - "SESTemplate"
 Cohesion: 0.08
-Nodes (8): GetTemplateResponse, ListTemplatesResponse, SESBulkEmailDestination, SESDestination, SESMessageTag, SESTemplate, SESTemplateManager, TestTemplateManager
+Nodes (7): GetTemplateResponse, ListTemplatesResponse, SESBulkEmailDestination, SESDestination, SESTemplate, SESTemplateManager, TestTemplateManager
+
+### Community 31 - "resolve_list_forward_ref_shadowing"
+Cohesion: 0.09
+Nodes (7): IgwFirewall, ExtraFieldsFormatter, resolve_list_forward_ref_shadowing(), Consequences, Considered Options, Reserve a Model in `classes` Before Generating Its Fields, TestResolveListForwardRefShadowing
 
 ### Community 32 - "eventbridge/elasticache.py"
 Cohesion: 0.04
-Nodes (19): ElastiCacheAWSAPICallViaCloudTrailEvent, ElastiCacheCacheCreatedEvent, ElastiCacheCacheCreationFailedEvent, ElastiCacheCacheDeletedEvent, ElastiCacheCacheLimitApproachingEvent, ElastiCacheCacheUpdatedEvent, ElastiCacheCacheUpdateFailedEvent, ElastiCacheNotificationEvent (+11 more)
+Nodes (12): ElastiCacheCacheCreatedEvent, ElastiCacheCacheCreationFailedEvent, ElastiCacheCacheDeletedEvent, ElastiCacheCacheLimitApproachingEvent, ElastiCacheCacheUpdatedEvent, ElastiCacheCacheUpdateFailedEvent, ElastiCacheNotificationEvent, ElastiCacheSnapshotCopyFailedEvent (+4 more)
+
+### Community 33 - "services/iam.py"
+Cohesion: 0.03
+Nodes (32): AccessKeyMetadata, AttachedPermissionsBoundary, CreateAccessKeyResponse, CreateInstanceProfileResponse, CreatePolicyVersionResponse, GetAccessKeyLastUsedResponse, GetGroupPolicyResponse, GetGroupResponse (+24 more)
 
 ### Community 34 - "Task"
 Cohesion: 0.03
 Nodes (16): build_sigint_handler(), _cluster_name_from_arn(), ecs_container_instances_tasks_only(), wrapper(), ECSExecMixin, NoRunningTasks, ECSServiceModelMixin, ECSTaskModelMixin (+8 more)
-
-### Community 35 - "_SESManagerProtocol"
-Cohesion: 0.08
-Nodes (3): _infer_identity_type(), SESIdentityManagerMixin, _SESManagerProtocol
 
 ### Community 36 - "SecretManager"
 Cohesion: 0.04
 Nodes (15): CancelRotateSecretResponse, CreateSecretResponse, DeleteResourcePolicyResponse, DeleteSecretResponse, GetRandomPasswordResponse, GetResourcePolicyResponse, GetSecretValueResponse, ListSecretsResponse (+7 more)
 
 ### Community 37 - "ManagerMethodGenerator"
-Cohesion: 0.04
-Nodes (11): ManagerMethodGenerator, CreateMethodGenerator, DeleteMethodGenerator, GeneralMethodGenerator, GetMethodGenerator, GetManyMethodGenerator, PartialUpdateMethodGenerator, UpdateMethodGenerator (+3 more)
-
-### Community 38 - "PrimaryBoto3ModelQuerySet"
 Cohesion: 0.03
-Nodes (53): build_batch_ids_to_build_batches(), build_batch_ids_to_build_batches_with_project(), wrapper(), wrapper(), build_ids_to_builds(), build_ids_to_builds_with_project(), wrapper(), wrapper() (+45 more)
+Nodes (10): ManagerMethodGenerator, CreateMethodGenerator, DeleteMethodGenerator, GeneralMethodGenerator, GetManyMethodGenerator, ListMethodGenerator, PartialUpdateMethodGenerator, UpdateMethodGenerator (+2 more)
 
-### Community 39 - "ServiceGenerator"
-Cohesion: 0.05
-Nodes (12): models_sync(), ListMethodGenerator, BotocraftInterface, ServiceGenerator, build_get_method_generator(), test_get_response_class_keeps_primary_model_when_explicit_type_matches(), test_get_response_class_uses_explicit_wrapper_model(), build_list_method_generator() (+4 more)
-
-### Community 40 - "TaskDefinitionManager"
+### Community 38 - "Daemon"
 Cohesion: 0.06
-Nodes (14): ecs_task_definition_delete_all(), wrapper(), ecs_task_definition_include_tags(), ecs_task_definitions_only(), wrapper(), TaskDefinitionManagerMixin, DeleteTaskDefinitionsResponse, DeregisterTaskDefinitionResponse (+6 more)
+Nodes (3): Daemon, DaemonDeployment, DaemonRevision
 
-### Community 41 - "IAMAccessKeyManager"
-Cohesion: 0.12
-Nodes (4): CreateAccessKeyResponse, GetAccessKeyLastUsedResponse, IAMAccessKeyManager, ListAccessKeysResponse
+### Community 39 - "BotocraftInterface"
+Cohesion: 0.03
+Nodes (36): DocumentationFormatter, GetMethodGenerator, AttributeTransformerDefinition, BotocraftInterface, CodeTransformerDefinition, Importable, ManagerDefinition, ManagerMethodDefinition (+28 more)
+
+### Community 40 - "ecr/__init__.py"
+Cohesion: 0.07
+Nodes (13): ECRAWSAPICallViaCloudTrail, ECRAWSAPICallViaCloudTrailEvent, ECRImageAction, ECRImageActionEvent, ECRImageScan, ECRImageScanEvent, FindingSeverityCounts, ECRPullThroughCacheAction (+5 more)
+
+### Community 41 - "CapacityProvider"
+Cohesion: 0.07
+Nodes (8): CapacityProviderManagerMixin, CapacityProvider, CapacityProviderManager, CreateCapacityProviderResponse, DeleteCapacityProviderResponse, DescribeCapacityProvidersResponse, UpdateCapacityProviderResponse, TestCapacityProviderManager
 
 ### Community 42 - "test_cloudtrail.py"
-Cohesion: 0.04
-Nodes (34): ACMAWSAPICallViaCloudTrailEvent, _botocore_session(), _cloudtrail_field_alias(), CloudTrailApiCallMixin, _CloudTrailShapeModelBuilder, request_model_for_operation(), service_name_from_event_source(), OpenSearchAWSAPICallViaCloudTrailEvent (+26 more)
+Cohesion: 0.05
+Nodes (24): ACMAWSAPICallViaCloudTrailEvent, _botocore_session(), _cloudtrail_field_alias(), CloudTrailApiCallMixin, _CloudTrailShapeModelBuilder, request_model_for_operation(), AWS API Call via CloudTrail — raw model rules, AWS API Call via CloudTrail — wrapper rules (+16 more)
 
 ### Community 43 - "ProvisionedModelThroughput"
-Cohesion: 0.09
-Nodes (4): CreateProvisionedModelThroughputResponse, ListProvisionedModelThroughputsResponse, ProvisionedModelThroughput, ProvisionedModelThroughputManager
+Cohesion: 0.15
+Nodes (3): CreateProvisionedModelThroughputResponse, ListProvisionedModelThroughputsResponse, ProvisionedModelThroughputManager
 
 ### Community 45 - "ConversationManager"
 Cohesion: 0.07
 Nodes (7): ConversationManager, GetAsyncInvokeResponse, InvokeModelResponse, InvokeModelWithResponseStreamResponse, ListAsyncInvokesResponse, FakeEventStream, TestConversationManager
 
-### Community 46 - "mixins/sesv2.py"
+### Community 46 - "secondary"
 Cohesion: 0.05
-Nodes (27): _as_payload(), configuration_set_names_to_models(), wrapper(), deliverability_test_report_response_to_model(), wrapper(), email_identity_response_to_model(), wrapper(), email_identity_summaries_to_models() (+19 more)
+Nodes (39): alternate_name, alternate_name, alternate_name, alternate_name, alternate_name, alternate_name, alternate_name, alternate_name (+31 more)
 
-### Community 47 - "CapacityProvider"
+### Community 47 - "single_docdb_cluster_include_tags"
 Cohesion: 0.07
-Nodes (8): CapacityProviderManagerMixin, CapacityProvider, CapacityProviderManager, CreateCapacityProviderResponse, DeleteCapacityProviderResponse, DescribeCapacityProvidersResponse, UpdateCapacityProviderResponse, TestCapacityProviderManager
+Nodes (9): CreateDBClusterResult, DeleteDBClusterResult, DocDBClusterManager, DocDBClusterMessage, FailoverDBClusterResult, ModifyDBClusterResult, RestoreDBClusterToPointInTimeResult, StartDBClusterResult (+1 more)
 
 ### Community 48 - "event_summary"
 Cohesion: 0.03
 Nodes (3): event_summary(), EventSummaryProtocol, test_event_summary_accepts_event_and_event_name_details()
+
+### Community 49 - "ManagedGrafanaServiceAccount"
+Cohesion: 0.09
+Nodes (4): ManagedGrafanaServiceAccount, ManagedGrafanaServiceAccountToken, TestCompositePkAndDelete, TestGrafanaShadowedFieldAliases
 
 ### Community 50 - "fields"
 Cohesion: 0.06
@@ -1241,111 +1263,115 @@ Nodes (34): default, default, readonly, fields, required, required, readonly, py
 
 ### Community 51 - "ProjectManager"
 Cohesion: 0.04
-Nodes (25): webhook_response_with_project_name(), wrapper(), BatchDeleteBuildsOutput, BatchGetBuildsOutput, BatchGetProjectsOutput, BuildManager, CreateProjectOutput, CreateWebhookOutput (+17 more)
+Nodes (21): BatchDeleteBuildsOutput, BatchGetBuildsOutput, BatchGetProjectsOutput, BuildManager, CreateProjectOutput, CreateWebhookOutput, GetResourcePolicyOutput, ListBuildsForProjectOutput (+13 more)
 
-### Community 52 - "Botocraft Manager Advanced"
-Cohesion: 0.22
-Nodes (8): Botocraft Manager Advanced, Decorator vs mixin, EC2/ECS reference, Generator pitfalls for irregular methods, Generic method discovery, Mixin gap detection, Output, Two-step lifecycle methods
+### Community 52 - "FoundationModel"
+Cohesion: 0.08
+Nodes (3): PromptRouterModelMixin, FoundationModel, PromptRouter
 
-### Community 53 - "ecr/__init__.py"
-Cohesion: 0.07
-Nodes (13): ECRAWSAPICallViaCloudTrail, ECRAWSAPICallViaCloudTrailEvent, ECRImageAction, ECRImageActionEvent, ECRImageScan, ECRImageScanEvent, FindingSeverityCounts, ECRPullThroughCacheAction (+5 more)
+### Community 53 - "primary"
+Cohesion: 0.08
+Nodes (28): required, required, fields, input_shapes, name_key, primary_key, AvailabilityZone, CidrBlock (+20 more)
 
 ### Community 54 - "WrongConverterError"
 Cohesion: 0.05
 Nodes (16): ModelHasNoMembersError, NoConverterError, NoPythonTypeError, WrongConverterError, AbstractShapeConverter, BinaryShapeConverter, BooleanShapeConverter, DoubleShapeConverter (+8 more)
 
+### Community 55 - "EventBridgeServiceExporter"
+Cohesion: 0.08
+Nodes (3): EventBridgeAuthoringError, EventBridgeServiceExporter, ExportedEventModule
+
 ### Community 56 - "test_ses.py"
-Cohesion: 0.10
-Nodes (8): ListIdentitiesResponse, SESBody, SESContent, SESIdentity, SESIdentityManager, SESMessage, SESRawMessage, TestIdentityManager
+Cohesion: 0.09
+Nodes (9): ListIdentitiesResponse, SESBody, SESContent, SESIdentity, SESIdentityManager, SESMessage, SESMessageTag, SESRawMessage (+1 more)
 
 ### Community 57 - "ACMCertificateManager"
-Cohesion: 0.07
-Nodes (9): add_certificate_tags(), wrapper(), certifictate_only(), ACMCertificateManager, DescribeCertificateResponse, ImportCertificateResponse, ListCertificatesResponse, RequestCertificateResponse (+1 more)
+Cohesion: 0.10
+Nodes (6): ACMCertificateManager, DescribeCertificateResponse, ImportCertificateResponse, ListCertificatesResponse, RequestCertificateResponse, RevokeCertificateResponse
 
 ### Community 58 - ".sessionize"
 Cohesion: 0.01
-Nodes (46): DescribeScalingPoliciesResponse, LaunchConfigurationsType, CreateEventOutput, GetAgentCardResponse, ListEventsOutput, ListMemoryExtractionJobsOutput, StartMemoryExtractionJobOutput, CancelAutomatedReasoningPolicyBuildWorkflowResponse (+38 more)
+Nodes (54): AgentCoreAgentCardManager, AgentCoreCreatePolicyResponse, AgentCorePolicyGenerationManager, AgentCoreUpdatePolicyResponse, CreatePolicyEngineResponse, ListPolicyEnginesResponse, ListPolicyGenerationSummariesResponse, ListPolicySummariesResponse (+46 more)
 
-### Community 59 - "patch"
+### Community 59 - "test_ecs.py"
 Cohesion: 0.04
-Nodes (22): TaskSetManagerMixin, ClusterManager, CreateClusterResponse, CreateTaskSetResponse, DaemonDeploymentManager, DaemonRevisionManager, DaemonTaskDefinition, DaemonTaskDefinitionManager (+14 more)
+Nodes (22): ServiceRevisionManagerMixin, ClusterManager, CreateClusterResponse, DaemonDeploymentManager, DaemonManager, DaemonRevisionManager, DaemonTaskDefinition, DaemonTaskDefinitionManager (+14 more)
 
 ### Community 60 - "EC2TagsManagerMixin"
 Cohesion: 0.04
-Nodes (22): AcceptVpcPeeringConnectionResult, AssociateNatGatewayAddressResult, CreateNatGatewayResult, CreateVpcPeeringConnectionResult, CreateVpnConnectionResult, DeleteNatGatewayResult, DeleteVpcPeeringConnectionResult, DescribeNatGatewaysResult (+14 more)
+Nodes (23): EC2TagsManagerMixin, AcceptVpcPeeringConnectionResult, AssociateNatGatewayAddressResult, CreateNatGatewayResult, CreateVpcPeeringConnectionResult, CreateVpnConnectionResult, DeleteNatGatewayResult, DeleteVpcPeeringConnectionResult (+15 more)
 
 ### Community 61 - "task_state_change.py"
 Cohesion: 0.05
 Nodes (24): ECSAWSAPICallViaCloudTrail, ECSAWSAPICallViaCloudTrailEvent, AttachmentDetails, AttributesDetails, Detail, ECSContainerInstanceStateChange, ECSContainerInstanceStateChangeEvent, ResourceDetails (+16 more)
 
-### Community 63 - "ContainerInstance"
+### Community 62 - "Boto3ModelManagerFilter"
 Cohesion: 0.03
-Nodes (6): ECSAWSAPICallViaCloudTrailEvent, ECSContainerInstanceStateChangeEvent, ECSServiceDeploymentStateChangeEvent, ECSTaskStateChangeEvent, SystemResources, TaskDefinition
+Nodes (3): Boto3ModelManagerFilter, get_field_value(), TestBoto3ModelManagerFilter
 
 ### Community 64 - "DataSyncLocationCatalog"
-Cohesion: 0.07
-Nodes (4): DataSyncLocationCatalog, _LocationFacade, DataSyncLocationAzureBlob, DataSyncLocationHdfs
+Cohesion: 0.08
+Nodes (3): DataSyncLocationCatalog, _LocationFacade, DataSyncLocationFsxWindows
 
 ### Community 65 - "scan_resource_change.py"
 Cohesion: 0.21
 Nodes (5): ECRScanResourceChangeEvent, Repository, ScanFrequency, ScanResourceChange, ScanType
 
-### Community 66 - "DocDBClusterParameterGroup"
+### Community 66 - "Host"
+Cohesion: 0.10
+Nodes (8): host_create_to_host(), wrapper(), host_update_to_host(), wrapper(), Host, HostManager, _host_payload(), TestHostManager
+
+### Community 67 - "test_kinesis.py"
+Cohesion: 0.10
+Nodes (8): FakePaginator, FakeShardClient, make_manager(), PollerStreamManager, shard_payload(), ShardRelationManager, StreamShortcutManager, TestKinesisShardManager
+
+### Community 68 - "ModelAttributeDefinition"
 Cohesion: 0.06
-Nodes (15): DocDBClusterParameterGroupManagerMixin, single_docdb_cluster_parameter_group_include_tags(), DocDBClusterParameterGroup, DocDBClusterParameterGroupManager, DocDBClusterParameterGroupNameMessage, DocDBClusterParameterGroupsMessage, DocDBCopyDBClusterParameterGroupResult, DocDBCreateDBClusterParameterGroupResult (+7 more)
+Nodes (3): ModelRelationGenerator, ModelAttributeDefinition, BotocoreFieldsFormatter
 
-### Community 67 - "FakeShardClient"
-Cohesion: 0.24
-Nodes (5): FakePaginator, FakeShardClient, make_manager(), shard_payload(), TestKinesisShardManager
+### Community 69 - "mixins/inspector2.py"
+Cohesion: 0.10
+Nodes (5): CisScanConfigurationManagerMixin, CisScanConfiguration, CisStringFilter, ListCisScanConfigurationsFilterCriteria, Vulnerability
 
-### Community 68 - "ModelGenerator"
-Cohesion: 0.05
-Nodes (11): ModelAttributeDefinition, ModelDefinition, AbstractGenerator, BotocoreFieldsFormatter, ModelGenerator, Task 5: Document the contract, build_model_generator(), test_primary_model_keeps_computed_arn_property_for_other_arn_keys() (+3 more)
-
-### Community 69 - "BuildBatch"
+### Community 70 - "AutomatedReasoningPolicyBuildWorkflowManager"
 Cohesion: 0.07
-Nodes (10): build_batch_response_to_build_batch(), wrapper(), BatchGetBuildBatchesOutput, BuildBatch, BuildBatchManager, ListBuildBatchesForProjectOutput, ListBuildBatchesOutput, RetryBuildBatchOutput (+2 more)
-
-### Community 70 - "amplify_stamp_app_id"
-Cohesion: 0.05
-Nodes (14): amplify_stamp_app_id(), BackendEnvironmentManager, DeleteBackendEnvironmentResult, DeleteBranchResult, DeleteDomainAssociationResult, DomainAssociationManager, GetBackendEnvironmentResult, GetBranchResult (+6 more)
+Nodes (9): AutomatedReasoningPolicyBuildWorkflowManager, AutomatedReasoningPolicyTestCaseManager, CancelAutomatedReasoningPolicyBuildWorkflowResponse, CreateAutomatedReasoningPolicyTestCaseResponse, GetAutomatedReasoningPolicyTestCaseResponse, ListAutomatedReasoningPolicyBuildWorkflowsResponse, ListAutomatedReasoningPolicyTestCasesResponse, StartAutomatedReasoningPolicyTestWorkflowResponse (+1 more)
 
 ### Community 71 - "AMIManager"
-Cohesion: 0.44
-Nodes (4): AMIManager, ResponseLaunchTemplateData, make_ami(), TestAMIManagerInUse
+Cohesion: 0.07
+Nodes (11): AMIManagerMixin, AMIManager, CopyImageResult, CreateImageResult, DeregisterImageResult, DescribeImagesResult, DisableImageDeregistrationProtectionResult, EnableImageDeregistrationProtectionResult (+3 more)
 
 ### Community 72 - "secondary"
 Cohesion: 0.05
 Nodes (41): alternate_name, alternate_name, alternate_name, alternate_name, alternate_name, alternate_name, alternate_name, alternate_name (+33 more)
 
-### Community 73 - "FoundationModel"
-Cohesion: 0.07
-Nodes (3): PromptRouterModelMixin, FoundationModel, PromptRouter
+### Community 73 - "botocraft/datasync.py"
+Cohesion: 0.11
+Nodes (4): CreateLocationFsxLustreResponse, DataSyncLocationFsxLustre, DataSyncLocationFsxLustreManager, UpdateLocationFsxLustreResponse
 
-### Community 74 - "LogGroupManager"
-Cohesion: 0.05
-Nodes (15): _iter_query_definitions(), wrapper(), wrapper(), QueryDefinitionManagerMixin, DescribeLogGroupsResponse, GetLogGroupFieldsResponse, LogGroupManager, PutQueryDefinitionResponse (+7 more)
+### Community 74 - "QueryDefinition"
+Cohesion: 0.12
+Nodes (5): query_definition_from_put(), PutQueryDefinitionResponse, QueryDefinition, QueryDefinitionManager, TestQueryDefinitionManager
 
 ### Community 75 - "elasticache/__init__.py"
 Cohesion: 0.06
 Nodes (22): ElasticacheAWSAPICallViaCloudTrail, ElasticacheAWSAPICallViaCloudTrailEvent, CacheCreated, ElasticacheCacheCreatedEvent, CacheCreationFailed, ElasticacheCacheCreationFailedEvent, CacheDeleted, ElasticacheCacheDeletedEvent (+14 more)
 
 ### Community 76 - "check_napoleon_gate.py"
-Cohesion: 0.08
-Nodes (19): _check_file(), _check_function_doc(), _constructor_has_args(), _first_doc_line(), _function_has_args(), _function_has_keyword_args(), _function_uses_return_or_yield(), _has_doc_comment() (+11 more)
+Cohesion: 0.16
+Nodes (8): _is_botocraft_services_path(), _is_test_path(), _iter_python_files(), _load_baseline_keys(), main(), _print_violations(), Violation, _write_baseline()
 
-### Community 77 - "event_summary"
+### Community 77 - "EventBridgeEvent"
 Cohesion: 0.03
-Nodes (14): CloudTrailApiCallDetailProtocol, first_resource(), ElastiCacheNotificationDetailProtocol, ElasticsearchAutoTuneNotificationEvent, ElasticsearchSoftwareUpdateNotificationEvent, OpenSearchAutoTuneNotificationEvent, OpenSearchClusterStatusNotificationEvent, OpenSearchDomainErrorNotificationEvent (+6 more)
+Nodes (19): EventBridgeEvent, second_resource(), SSMCalendarStateChangeEvent, SSMChangeRequestStatusUpdateEvent, SSMConfigurationComplianceStateChangeEvent, SSMEC2AutomationExecutionStatusChangeNotificationEvent, SSMEC2AutomationStepStatusChangeNotificationEvent, SSMEC2CommandInvocationStatusChangeNotificationEvent (+11 more)
 
-### Community 79 - "test_datasync_workflow.py"
-Cohesion: 0.04
-Nodes (40): DataSyncAccountContext, DataSyncCrossAccountSpec, DataSyncJobDefinition, DataSyncJobProgress, DataSyncJobRun, DataSyncFilterRule, DataSyncLocationS3, DataSyncManifestConfig (+32 more)
+### Community 79 - "botocraft/datasync.py"
+Cohesion: 0.07
+Nodes (31): _account_id_from_arn(), assume_role_account_context(), _bytes_progress_text(), DataSyncAccountContext, DataSyncJobProgress, DataSyncJobRun, DataSyncFilterRule, DataSyncOptions (+23 more)
 
 ### Community 80 - "patch"
 Cohesion: 0.12
-Nodes (4): CloudWatchMetric, _metric_payload(), TestCloudWatchMetricInstanceMethods, TestCloudWatchMetricModelHelpers
+Nodes (6): CloudWatchMetric, CloudWatchMetricManager, _metric_payload(), TestCloudWatchMetricInstanceMethods, TestCloudWatchMetricManager, TestCloudWatchMetricModelHelpers
 
 ### Community 81 - "ACMCertificateEvent"
 Cohesion: 0.05
@@ -1355,37 +1381,33 @@ Nodes (10): ACMCertificateApproachingExpirationEvent, ACMCertificateAvailableEve
 Cohesion: 0.06
 Nodes (39): BucketName, methods, required, args, boto3_name, response_attr, args, boto3_name (+31 more)
 
-### Community 83 - "mixins/kinesis.py"
-Cohesion: 0.17
-Nodes (6): consumers_include_tags(), wrapper(), stream_include_tags(), wrapper(), DescribeStreamSummaryOutput, ListStreamConsumersOutput
+### Community 83 - "IAMPolicyManager"
+Cohesion: 0.06
+Nodes (7): IAMPolicyManagerMixin, CreatePolicyResponse, GetPolicyResponse, IAMPolicyManager, ListEntitiesForPolicyResponse, ListPoliciesResponse, ListPolicyVersionsResponse
 
 ### Community 84 - "eventbridge/ecr.py"
 Cohesion: 0.03
-Nodes (11): ECRAWSAPICallViaCloudTrailEvent, ECRImageActionEvent, ECRImageScanEvent, ECRPullThroughCacheActionEvent, ECRReferrerActionEvent, ECRReplicationActionEvent, ECRScanResourceChangeEvent, ECRImage (+3 more)
+Nodes (9): ECRAWSAPICallViaCloudTrailEvent, ECRImageActionEvent, ECRImageScanEvent, ECRPullThroughCacheActionEvent, ECRReferrerActionEvent, ECRReplicationActionEvent, ECRImage, ImageIdentifier (+1 more)
 
 ### Community 86 - "mixins/bedrock_runtime.py"
-Cohesion: 0.06
-Nodes (22): FoundationModelRuntimeMixin, _guardrail_identifier_and_version(), GuardrailRuntimeMixin, Guardrail, AsyncInvokeOutputDataConfig, BedrockMessage, ConverseStreamResponse, CountTokensInput (+14 more)
+Cohesion: 0.08
+Nodes (20): ConverseStreamResponseMixin, FoundationModelRuntimeMixin, AsyncInvokeOutputDataConfig, BedrockMessage, Conversation, ConverseStreamResponse, CountTokensInput, Document (+12 more)
 
-### Community 87 - "FilterCriteria"
-Cohesion: 0.12
-Nodes (5): AMIModelMixin, SubnetModelMixin, VpcModelMixin, FilterCriteria, StringFilter
-
-### Community 88 - "test_sesv2.py"
+### Community 88 - "TestEmailIdentityManager"
 Cohesion: 0.10
 Nodes (15): BulkEmailEntryResult, DeliverabilityTestReportManager, EmailIdentityManager, SendBulkEmailResponse, SendEmailResponse, SESV2BulkEmailContent, SESV2BulkEmailEntry, SESV2Destination (+7 more)
 
-### Community 89 - ".serialize"
-Cohesion: 0.01
-Nodes (9): AgentCoreCodeInterpreterManager, CreateCodeInterpreterResponse, ListCodeInterpretersResponse, ImportedModelManager, ListImportedModelsResponse, DocDBDeleteDBInstanceResult, DescribeVpcsResult, RemoveTargetsResponse (+1 more)
+### Community 89 - "AutoScalingGroupManager"
+Cohesion: 0.10
+Nodes (4): ActivityType, AutoScalingGroupManager, AutoScalingGroupsType, AutoScalingInstancesType
 
 ### Community 90 - "EventFactory"
-Cohesion: 0.05
-Nodes (33): CodePipelineActionExecutionStateChangeEvent, CodePipelineAWSAPICallViaCloudTrailEvent, CodePipelinePipelineExecutionStateChangeEvent, CodePipelineStageExecutionStateChangeEvent, Elbv2AWSAPICallViaCloudTrailEvent, EventFactory, SSMCalendarStateChangeEvent, Pipeline (+25 more)
+Cohesion: 0.04
+Nodes (48): service_name_from_event_source(), CodePipelineActionExecutionStateChangeEvent, CodePipelineAWSAPICallViaCloudTrailEvent, CodePipelinePipelineExecutionStateChangeEvent, CodePipelineStageExecutionStateChangeEvent, ElastiCacheAWSAPICallViaCloudTrailEvent, Elbv2AWSAPICallViaCloudTrailEvent, AbstractEventFactory (+40 more)
 
-### Community 91 - "AutomatedReasoningPolicyTestCaseManager"
-Cohesion: 0.11
-Nodes (5): AutomatedReasoningPolicyTestCaseManager, CreateAutomatedReasoningPolicyTestCaseResponse, GetAutomatedReasoningPolicyTestCaseResponse, ListAutomatedReasoningPolicyTestCasesResponse, UpdateAutomatedReasoningPolicyTestCaseResponse
+### Community 91 - "mapping"
+Cohesion: 0.10
+Nodes (25): docstring, primary_model_name, transformer, relations, DomainName, GroupIds, SubnetIds, VpcId (+17 more)
 
 ### Community 93 - "SESCustomVerificationEmailTemplate"
 Cohesion: 0.09
@@ -1399,25 +1421,25 @@ Nodes (35): alternate_name, alternate_name, alternate_name, fields, alternate_na
 Cohesion: 0.08
 Nodes (16): ACMACMCertificateApproachingExpirationEvent, ACMCertificateApproachingExpiration, ACMACMCertificateAvailableEvent, ACMCertificateAvailable, ACMACMCertificateExpiredEvent, ACMCertificateExpired, ACMACMCertificateRenewalActionRequiredEvent, ACMCertificateRenewalActionRequired (+8 more)
 
-### Community 97 - "FileSystem"
-Cohesion: 0.05
-Nodes (4): EFSTagsManagerMixin, FileSystemManagerMixin, get(), FileSystem
+### Community 97 - "test_inspector2_coverage.py"
+Cohesion: 0.09
+Nodes (14): CoveredResourceManagerMixin, CoverageFilterCriteria, CoverageStringFilter, CoveredResource, CoveredResourceManager, ListCoverageResponse, ListCoverageStatisticsResponse, FakePaginator (+6 more)
 
-### Community 98 - "Boto3ModelManager"
-Cohesion: 0.02
-Nodes (83): certificates_only(), AmplifyBranchManagerMixin, ScalableTargetModelMixin, scaling_policy_only(), AccessPointManagerMixin, ClassicELBModelMixin, event_rules_only(), ManagedGrafanaServiceAccountTokenManagerMixin (+75 more)
+### Community 98 - "mixins/kinesis.py"
+Cohesion: 0.09
+Nodes (10): consumer_include_tags(), wrapper(), consumers_include_tags(), wrapper(), KinesisConsumerManagerMixin, KinesisStreamManagerMixin, KinesisTagsManagerMixin, DescribeStreamConsumerOutput (+2 more)
 
 ### Community 99 - "ServiceManager"
 Cohesion: 0.09
 Nodes (7): ECSServiceManagerMixin, CreateServiceResponse, DeleteServiceResponse, DescribeServicesResponse, ListServicesResponse, ServiceManager, UpdateServiceResponse
 
-### Community 100 - "NetworkInterfaceManager"
-Cohesion: 0.07
-Nodes (8): AssignPrivateIpAddressesResult, AttachNetworkInterfaceResult, AttributeValue, CreateNetworkInterfaceResult, DescribeNetworkInterfacePermissionsResult, DescribeNetworkInterfacesResult, NetworkInterfaceManager, TestNetworkInterfaceManagerPrivateIpsAndModify
+### Community 100 - "InstanceManager"
+Cohesion: 0.04
+Nodes (20): AssignPrivateIpAddressesResult, AttachNetworkInterfaceResult, AttributeBooleanValue, AttributeValue, CreateNetworkInterfaceResult, DescribeNetworkInterfacePermissionsResult, DescribeNetworkInterfacesResult, InstanceManager (+12 more)
 
 ### Community 101 - "SnapshotManager"
-Cohesion: 0.04
-Nodes (11): CopySnapshotResult, DescribeLockedSnapshotsResult, DescribeSnapshotsResult, DisableSnapshotBlockPublicAccessResult, EnableSnapshotBlockPublicAccessResult, GetSnapshotBlockPublicAccessStateResult, LockSnapshotResult, Snapshot (+3 more)
+Cohesion: 0.07
+Nodes (10): CopySnapshotResult, DescribeLockedSnapshotsResult, DescribeSnapshotsResult, DisableSnapshotBlockPublicAccessResult, EnableSnapshotBlockPublicAccessResult, GetSnapshotBlockPublicAccessStateResult, LockSnapshotResult, SnapshotManager (+2 more)
 
 ### Community 102 - "codepipeline/__init__.py"
 Cohesion: 0.08
@@ -1426,6 +1448,14 @@ Nodes (13): CodePipelineAWSAPICallViaCloudTrail, CodepipelineAWSAPICallViaCloudT
 ### Community 103 - "FlowLogManager"
 Cohesion: 0.10
 Nodes (9): CreateFlowLogsResult, DeleteFlowLogsResult, DescribeFlowLogsResult, FlowLog, FlowLogManager, TestFlowLogManagerUnsuccessful, TestFlowLogManagerLifecycle, FakePaginator (+1 more)
+
+### Community 104 - "LoadBalancerManager"
+Cohesion: 0.11
+Nodes (6): load_balancer_attributes_to_dict(), LoadBalancerManagerMixin, CreateLoadBalancerOutput, DescribeLoadBalancerAttributesOutput, DescribeLoadBalancersOutput, LoadBalancerManager
+
+### Community 105 - "mixins/grafana.py"
+Cohesion: 0.12
+Nodes (9): ManagedGrafanaServiceAccountTokenManagerMixin, service_account_create_to_service_account(), wrapper(), service_account_token_create_to_token_with_key(), wrapper(), service_account_tokens_add_context(), service_accounts_add_workspace_context(), ManagedGrafanaServiceAccountTokenWithKey (+1 more)
 
 ### Community 106 - "methods"
 Cohesion: 0.06
@@ -1437,14 +1467,18 @@ Nodes (34): default, docstring, python_type, extra_fields, docstring, python_typ
 
 ### Community 108 - "MetricAlarmManager"
 Cohesion: 0.11
-Nodes (3): DescribeAlarmsOutput, MetricAlarmManager, TestMetricAlarmManager
+Nodes (4): DescribeAlarmsOutput, MetricAlarmManager, _metric_alarm_payload(), TestMetricAlarmManager
 
-### Community 109 - "botocraft/datasync.py"
-Cohesion: 0.08
-Nodes (8): _account_id_from_arn(), assume_role_account_context(), _bytes_progress_text(), CreateLocationFsxLustreResponse, DataSyncLocationFsxLustre, DataSyncLocationFsxLustreManager, UpdateLocationFsxLustreResponse, test_assume_role_account_context_builds_session_from_sts_credentials()
+### Community 109 - "AmplifyBranchManager"
+Cohesion: 0.10
+Nodes (6): AmplifyBranchManager, CreateDeploymentResult, DeleteBranchResult, GetBranchResult, ListBranchesResult, StartDeploymentResult
+
+### Community 110 - "services/logs.py"
+Cohesion: 0.17
+Nodes (8): LogGroupManagerMixin, DeleteQueryDefinitionResponse, DescribeQueryDefinitionsResponse, GetQueryResultsResponse, LogGroupField, QueryParameter, QueryStatistics, ResultField
 
 ### Community 111 - "CodeDocstringFormatter"
-Cohesion: 0.11
+Cohesion: 0.15
 Nodes (12): CodeDocstringFormatter, FormatterArgs, test_code_docstring_formatter_dedents_napoleon_sections_after_summary(), test_code_docstring_formatter_falls_back_to_old_private_api(), test_code_docstring_formatter_formats_short_docstring(), test_code_docstring_formatter_formats_wrapped_docstring(), test_code_docstring_formatter_indents_existing_args_continuation_lines(), test_code_docstring_formatter_prefers_new_private_api() (+4 more)
 
 ### Community 113 - "0"
@@ -1459,73 +1493,57 @@ Nodes (6): BucketManager, GetBucketPolicyOutput, GetBucketTaggingOutput, GetBuck
 Cohesion: 0.06
 Nodes (28): S3ObjectMixin, AgentCoreDocument, AgentCoreS3Location, AgentCoreVpcConfig, BedrockS3Location, VpcConfig, GetObjectOutput, ListObjectsV2Output (+20 more)
 
-### Community 116 - "MountTarget"
-Cohesion: 0.13
-Nodes (4): DescribeMountTargetsResponse, MountTargetManager, FakePaginator, _mount_target_payload()
+### Community 116 - "convert_log_group_tags"
+Cohesion: 0.14
+Nodes (7): convert_log_group_tags(), wrapper(), convert_log_groups_tags(), wrapper(), log_groups_only(), wrapper(), DescribeLogGroupsResponse
 
-### Community 117 - "Daemon"
-Cohesion: 0.04
-Nodes (8): DaemonDeploymentManagerMixin, DaemonManagerMixin, ExpressGatewayServiceManagerMixin, Daemon, DaemonDeployment, DaemonManager, DescribeDaemonResponse, TestDaemonManager
+### Community 117 - "DaemonManagerMixin"
+Cohesion: 0.08
+Nodes (3): DaemonDeploymentManagerMixin, DaemonManagerMixin, ExpressGatewayServiceManagerMixin
 
 ### Community 118 - "unittest_mock"
 Cohesion: 0.02
-Nodes (25): BotocraftSettings, TunnelSettings, ConnectionResolutionError, is_inside_aws(), ResolvedConnectionTarget, TunnelAwareConnectionResolver, TunnelCapabilityValidator, TunnelConfigurationError (+17 more)
+Nodes (17): ConnectionResolutionError, is_inside_aws(), ResolvedConnectionTarget, TunnelAwareConnectionResolver, TunnelCapabilityValidator, TunnelConfigurationError, SubnetModelMixin, VpcModelMixin (+9 more)
 
 ### Community 119 - "test_bedrock_agentcore_control.py"
-Cohesion: 0.15
-Nodes (25): _add(), _base_write_params(), _create_response(), _get_response(), _runtime(), test_create_jwt_authorizer_omits_empty_nested_containers(), test_create_omits_empty_containers(), test_create_sends_allowed_ports() (+17 more)
+Cohesion: 0.19
+Nodes (21): _base_write_params(), _create_response(), _get_response(), _runtime(), test_create_jwt_authorizer_omits_empty_nested_containers(), test_create_omits_empty_containers(), test_create_sends_allowed_ports(), test_create_sends_cpu_configurations() (+13 more)
 
-### Community 120 - "IAMGroupManager"
-Cohesion: 0.04
-Nodes (8): CreateGroupResponse, GetGroupPolicyResponse, GetGroupResponse, IAMGroupManager, ListAttachedGroupPoliciesResponse, ListGroupPoliciesResponse, ListGroupsForUserResponse, ListGroupsResponse
+### Community 120 - "mixins/iam.py"
+Cohesion: 0.10
+Nodes (14): group_attached_policies_only(), wrapper(), group_inline_policies_only(), wrapper(), iam_attached_policies_only(), wrapper(), role_attached_policies_only(), wrapper() (+6 more)
 
 ### Community 121 - "single_docdb_instance_include_tags"
-Cohesion: 0.13
-Nodes (6): single_docdb_instance_include_tags(), DocDBCreateDBInstanceResult, DocDBInstanceManager, DocDBInstanceMessage, DocDBModifyDBInstanceResult, RebootDBInstanceResult
+Cohesion: 0.11
+Nodes (6): DocDBCreateDBInstanceResult, DocDBDeleteDBInstanceResult, DocDBInstanceManager, DocDBInstanceMessage, DocDBModifyDBInstanceResult, RebootDBInstanceResult
 
 ### Community 122 - "Inspector2FilterManager"
 Cohesion: 0.14
 Nodes (5): CreateFilterResponse, DeleteFilterResponse, Inspector2FilterManager, ListFiltersResponse, UpdateFilterResponse
 
-### Community 123 - "mixins/inspector2.py"
-Cohesion: 0.10
-Nodes (9): CisScanConfigurationManagerMixin, convert_delegated_admin(), wrapper(), list_augment_delegated_admin_accounts(), wrapper(), CisStringFilter, DelegatedAdmin, DelegatedAdminAccount (+1 more)
-
-### Community 124 - "ReplicationConfiguration"
-Cohesion: 0.06
-Nodes (12): DescribeReplicationConfigurationsResponse, EFSBackupPolicy, FileSystemPolicyDescription, FileSystemProtectionDescription, LifecycleConfigurationDescription, LifecyclePolicy, ReplicationConfiguration, ReplicationConfigurationManager (+4 more)
-
 ### Community 125 - "CacheParameterGroupManager"
-Cohesion: 0.07
-Nodes (10): CacheParameterGroupDetails, CacheParameterGroupManager, CacheParameterGroupNameMessage, CacheParameterGroupsMessage, CreateCacheParameterGroupResult, Authoring stance, Bespoke pressure, Context-required surfaces (+2 more)
+Cohesion: 0.08
+Nodes (6): CacheParameterGroupDetails, CacheParameterGroupManager, CacheParameterGroupNameMessage, CacheParameterGroupsMessage, CreateCacheParameterGroupResult, Models missing normal `get` or `list`
 
-### Community 127 - "IAMUserManager"
-Cohesion: 0.04
-Nodes (7): CreateUserResponse, GetUserPolicyResponse, GetUserResponse, IAMUserManager, ListAttachedUserPoliciesResponse, ListUserPoliciesResponse, ListUsersResponse
+### Community 127 - "copy"
+Cohesion: 0.09
+Nodes (22): attr_type, name, value, attr_type, name, 1, user_args, args (+14 more)
 
 ### Community 129 - "CodeConnectionsResponseHelper"
-Cohesion: 0.02
-Nodes (54): CodeConnectionsResponseHelper, connection_create_to_connection(), wrapper(), connection_response_to_connection(), wrapper(), connections_include_tags(), wrapper(), host_create_to_host() (+46 more)
+Cohesion: 0.05
+Nodes (21): CodeConnectionsResponseHelper, connection_create_to_connection(), wrapper(), connection_response_to_connection(), wrapper(), connections_include_tags(), wrapper(), host_response_to_host() (+13 more)
 
 ### Community 130 - "EmailTemplate"
-Cohesion: 0.10
-Nodes (7): refresh_email_template_after_mutation(), wrapper(), EmailTemplate, EmailTemplateManager, ListEmailTemplatesResponse, _email_template_payload(), TestEmailTemplateManager
+Cohesion: 0.11
+Nodes (6): refresh_email_template_after_mutation(), wrapper(), EmailTemplate, EmailTemplateManager, _email_template_payload(), TestEmailTemplateManager
 
 ### Community 131 - "object_create_return_model"
 Cohesion: 0.10
 Nodes (8): bucket_list_names_to_buckets(), wrapper(), bucket_update_safe_get_lifecycle(), object_create_return_model(), object_get_add_bucket_name_and_key(), object_list_add_bucket_name_and_tags(), GetBucketLifecycleConfigurationOutput, ListBucketsOutput
 
-### Community 132 - "MultiRegionEndpoint"
-Cohesion: 0.11
-Nodes (7): multi_region_endpoint_response_to_model(), wrapper(), ListMultiRegionEndpointsResponse, MultiRegionEndpoint, MultiRegionEndpointManager, _multi_region_endpoint_payload(), TestMultiRegionEndpointManager
-
-### Community 133 - "ContactList"
-Cohesion: 0.11
-Nodes (7): refresh_contact_list_after_mutation(), wrapper(), ContactList, ContactListManager, ListContactListsResponse, _contact_list_payload(), TestContactListManager
-
-### Community 134 - "InstanceProfileManager"
-Cohesion: 0.08
-Nodes (5): CreateInstanceProfileResponse, GetInstanceProfileResponse, InstanceProfileManager, ListInstanceProfilesForRoleResponse, ListInstanceProfilesResponse
+### Community 132 - "TaskSetManager"
+Cohesion: 0.10
+Nodes (7): TaskSetManagerMixin, CreateTaskSetResponse, DeleteTaskSetResponse, DescribeTaskSetsResponse, TaskSetManager, UpdateTaskSetResponse, TestTaskSetManager
 
 ### Community 135 - "BucketManagerMixin"
 Cohesion: 0.10
@@ -1535,17 +1553,17 @@ Nodes (9): BucketManagerMixin, DoesNotExist, S3CORSRule, S3Tagging, _logging(), 
 Cohesion: 0.09
 Nodes (24): relations, DBSubnetGroupName, GroupIds, SubnetIds, VpcId, security_groups, subnet_group, subnets (+16 more)
 
-### Community 137 - "CacheClusterManager"
-Cohesion: 0.13
-Nodes (5): CacheClusterManager, CacheClusterMessage, CreateCacheClusterResult, DeleteCacheClusterResult, ModifyCacheClusterResult
+### Community 137 - "test_eventbridge.py"
+Cohesion: 0.14
+Nodes (11): EventBridgeExportReport, fake_command_runner_factory(), run(), FakeExportResponse, FakeSchema, FakeSchemaManager, FakeVersion, test_eventbridge_export_service_fails_cleanly_for_default_registry() (+3 more)
 
-### Community 138 - "ReplicationGroupManager"
-Cohesion: 0.13
-Nodes (5): CreateReplicationGroupResult, DeleteReplicationGroupResult, ModifyReplicationGroupResult, ReplicationGroupManager, ReplicationGroupMessage
+### Community 138 - "KinesisStream"
+Cohesion: 0.06
+Nodes (7): KinesisStreamModelMixin, KinesisStreamPoller, KinesisRecord, KinesisStream, KinesisStreamModeDetails, TestKinesisStreamErgonomics, TestKinesisStreamPoller
 
 ### Community 139 - "botocore.py"
-Cohesion: 0.15
-Nodes (10): botocore_bootstrap(), botocore_group(), botocore_list_operations(), botocore_list_primary_models(), botocore_list_services(), botocore_list_shape(), botocore_list_shapes(), camel_to_snake() (+2 more)
+Cohesion: 0.05
+Nodes (20): botocore_bootstrap(), botocore_group(), botocore_list_operations(), botocore_list_primary_models(), botocore_list_services(), botocore_list_shape(), botocore_list_shapes(), camel_to_snake() (+12 more)
 
 ### Community 140 - "CloudWatchDashboardManager"
 Cohesion: 0.10
@@ -1555,41 +1573,49 @@ Nodes (3): CloudWatchDashboard, CloudWatchDashboardManager, TestCloudWatchDashbo
 Cohesion: 0.10
 Nodes (25): relations, relations, docstring, primary_model_name, transformer, DBSubnetGroupName, GroupIds, KeyId (+17 more)
 
-### Community 142 - "authoring.py"
-Cohesion: 0.11
-Nodes (5): create_eventbridge_service_exporter(), eventbridge_group(), export_eventbridge_service(), EventBridgeAuthoringError, EventBridgeExportReport
+### Community 142 - "test_grafana.py"
+Cohesion: 0.12
+Nodes (6): CreateWorkspaceServiceAccountResponse, ListWorkspaceServiceAccountsResponse, ManagedGrafanaServiceAccountManager, TestNoLegacyWorkspaceApiKeySupport, TestServiceAccountCreateIsDisabledDefault, TestServiceAccountListContextReattachment
 
-### Community 143 - "services/logs.py"
-Cohesion: 0.02
-Nodes (28): _get_nested_value(), InferenceProfileModelMixin, ModelInvocationLoggingConfigurationModelMixin, _resolve_model_arn(), ResourcePolicyManagerMixin, convert_log_group_tags(), wrapper(), convert_log_groups_tags() (+20 more)
+### Community 143 - "LogGroup"
+Cohesion: 0.11
+Nodes (3): LogGroup, StartQueryResponse, TestLogGroupInstanceMethods
 
 ### Community 144 - "CompositeAlarmManager"
-Cohesion: 0.11
+Cohesion: 0.12
 Nodes (3): CompositeAlarmManager, _composite_alarm_payload(), TestCompositeAlarmManager
 
-### Community 145 - "DedicatedIpPoolManager"
-Cohesion: 0.08
-Nodes (10): dedicated_ip_pool_names_to_models(), wrapper(), refresh_dedicated_ip_pool_after_mutation(), wrapper(), DedicatedIpPool, DedicatedIpPoolManager, GetDedicatedIpPoolResponse, ListDedicatedIpPoolsResponse (+2 more)
+### Community 145 - "ContactList"
+Cohesion: 0.11
+Nodes (6): refresh_contact_list_after_mutation(), wrapper(), ContactList, ContactListManager, _contact_list_payload(), TestContactListManager
 
-### Community 148 - "Build"
-Cohesion: 0.10
-Nodes (6): build_response_to_build(), wrapper(), Build, RetryBuildOutput, StartBuildOutput, StopBuildOutput
+### Community 146 - "mixins/kinesis.py"
+Cohesion: 0.08
+Nodes (9): stream_include_tags(), wrapper(), streams_include_tags(), wrapper(), DescribeStreamSummaryOutput, KinesisStreamManager, ListStreamsOutput, UpdateShardCountOutput (+1 more)
 
 ### Community 149 - "NetworkAclManager"
 Cohesion: 0.13
 Nodes (4): CreateNetworkAclResult, DescribeNetworkAclsResult, NetworkAclManager, TestNetworkAclManagerEntries
 
-### Community 153 - "RepositoryManager"
-Cohesion: 0.09
-Nodes (6): repo_get_add_tags(), repo_list_add_tags(), CreateRepositoryResponse, DeleteRepositoryResponse, DescribeRepositoriesResponse, RepositoryManager
+### Community 151 - "LaunchTemplate"
+Cohesion: 0.10
+Nodes (21): docstring, primary_model_name, transformer, LaunchTemplateName, docstring, primary_model_name, transformer, fields (+13 more)
 
-### Community 154 - "ecs_service_deployments_only"
-Cohesion: 0.14
-Nodes (6): ecs_service_deployments_only(), wrapper(), DescribeServiceDeploymentsResponse, ListServiceDeploymentsResponse, ServiceDeploymentManager, StopServiceDeploymentResponse
+### Community 153 - "ECRImageManager"
+Cohesion: 0.10
+Nodes (6): ECRImageManagerMixin, BatchDeleteImageResponse, BatchGetImageResponse, DescribeImageReplicationStatusResponse, DescribeImageScanFindingsResponse, ECRImageManager
+
+### Community 154 - "Connection"
+Cohesion: 0.13
+Nodes (4): Connection, ConnectionManager, _connection_payload(), TestConnectionManager
 
 ### Community 155 - "EventBus"
 Cohesion: 0.05
-Nodes (8): DescribeEventBusResponse_to_EventBus(), wrapper(), DescribeRuleResponse_to_EventRule(), wrapper(), wrapper(), DescribeRuleResponse, EventBus, EventRule
+Nodes (9): DescribeEventBusResponse_to_EventBus(), wrapper(), DescribeRuleResponse_to_EventRule(), wrapper(), event_rules_only(), wrapper(), EventRule_purge_CreatedBy_attribute(), EventBus (+1 more)
+
+### Community 156 - ".render"
+Cohesion: 0.09
+Nodes (9): ShapePrinter, GetEventOutput, MemoryDocument, 1. Global model-name collision (fixed with `alternate_name`), 2. Genuine cycle deep in a nested field (fixed by cutting one field to opaque `dict`), 3. Real self-wrap recursion (fixed by removing `output_shape`), 4. Genuinely opaque/empty `document`-typed shapes, Diagnosing which kind you have (+1 more)
 
 ### Community 157 - "mixins/ses.py"
 Cohesion: 0.12
@@ -1607,9 +1633,13 @@ Nodes (6): BucketLoggingConfiguration, S3Grantee, S3PartitionedPrefix, S3SimpleP
 Cohesion: 0.10
 Nodes (7): CreateMarketplaceModelEndpointResponse, DeregisterMarketplaceModelEndpointResponse, GetMarketplaceModelEndpointResponse, ListMarketplaceModelEndpointsResponse, MarketplaceModelEndpointManager, RegisterMarketplaceModelEndpointResponse, UpdateMarketplaceModelEndpointResponse
 
-### Community 161 - "ReportGroupManager"
-Cohesion: 0.10
-Nodes (7): BatchGetReportGroupsOutput, CreateReportGroupOutput, GetReportGroupTrendOutput, ListReportGroupsOutput, ListSharedReportGroupsOutput, ReportGroupManager, UpdateReportGroupOutput
+### Community 161 - "services/codebuild.py"
+Cohesion: 0.01
+Nodes (112): build_batch_ids_to_build_batches(), build_batch_ids_to_build_batches_with_project(), wrapper(), wrapper(), build_batch_response_to_build_batch(), wrapper(), build_ids_to_builds(), build_ids_to_builds_with_project() (+104 more)
+
+### Community 162 - "EvaluationJobManager"
+Cohesion: 0.13
+Nodes (5): BatchDeleteEvaluationJobResponse, CreateEvaluationJobResponse, EvaluationJobManager, ListEvaluationJobsResponse, StopEvaluationJobResponse
 
 ### Community 163 - "add_attributes_for_list"
 Cohesion: 0.13
@@ -1619,177 +1649,193 @@ Nodes (6): add_attributes_for_get(), wrapper(), add_attributes_for_list(), add_t
 Cohesion: 0.10
 Nodes (6): SESConfigurationSetManagerMixin, SESConfigurationSet, SESConfigurationSetManager, SESListConfigurationSetsResponse, _configuration_set_payload(), TestConfigurationSetManager
 
+### Community 167 - "ManagedGrafanaServiceAccountTokenManager"
+Cohesion: 0.13
+Nodes (7): CreateWorkspaceServiceAccountTokenResponse, ListWorkspaceServiceAccountTokensResponse, ManagedGrafanaServiceAccountTokenManager, TestManagedGrafanaServiceAccountTokenManagerRotate, _create(), TestServiceAccountTokenListContextReattachment, _token_create_response()
+
 ### Community 168 - "test_abstract_filter.py"
 Cohesion: 0.16
 Nodes (8): NetworkInterface, RelatedTestModel, SecurityGroup, Tag, test_models(), test_models_with_relations(), TestModel, TestModelWithRelation
 
-### Community 169 - "InstanceModelMixin"
-Cohesion: 0.10
-Nodes (5): InstanceModelMixin, _TunnelRecord, [0.14.0] - 2025-05-14, Added, Fixed
-
-### Community 170 - "RecursionError workarounds"
-Cohesion: 0.15
-Nodes (10): GetEventOutput, MemoryDocument, 1. Global model-name collision (fixed with `alternate_name`), 3. Real self-wrap recursion (fixed by removing `output_shape`), 4. Genuinely opaque/empty `document`-typed shapes, Diagnosing which kind you have, Generator YAML Pitfalls, Post-regen inspection (required) (+2 more)
+### Community 170 - "AgentCoreEventManager"
+Cohesion: 0.18
+Nodes (3): AgentCoreEventManager, CreateEventOutput, ListEventsOutput
 
 ### Community 172 - "secondary"
 Cohesion: 0.10
 Nodes (19): alternate_name, alternate_name, alternate_name, alternate_name, alternate_name, alternate_name, alternate_name, secondary (+11 more)
 
-### Community 173 - "services/grafana.py"
-Cohesion: 0.03
-Nodes (32): wrapper(), CreateWorkspaceServiceAccountResponse, CreateWorkspaceServiceAccountTokenResponse, ListWorkspaceServiceAccountsResponse, ListWorkspaceServiceAccountTokensResponse, ManagedGrafanaServiceAccountManager, ManagedGrafanaServiceAccountToken, ManagedGrafanaServiceAccountTokenManager (+24 more)
+### Community 173 - "DataSyncLocationFsxOpenZfs"
+Cohesion: 0.11
+Nodes (4): CreateLocationFsxOpenZfsResponse, DataSyncLocationFsxOpenZfs, DataSyncLocationFsxOpenZfsManager, UpdateLocationFsxOpenZfsResponse
 
-### Community 174 - "test_eventbridge.py"
-Cohesion: 0.19
-Nodes (10): fake_command_runner_factory(), run(), FakeExportResponse, FakeSchema, FakeSchemaManager, FakeVersion, test_eventbridge_export_service_fails_cleanly_for_default_registry(), test_eventbridge_export_service_supports_registry_override_and_idempotent_exports() (+2 more)
+### Community 174 - "Image"
+Cohesion: 0.10
+Nodes (21): docstring, keyword_args, manager_method, docstring, keyword_args, manager_method, alternate_name, input_shapes (+13 more)
 
 ### Community 175 - "ec2_instance_only"
-Cohesion: 0.08
-Nodes (18): ec2_instance_only(), ec2_instances_only(), wrapper(), DescribeInstancesResult, Image, 1. Plain `describe_*` with plural ID arg, 2. Plain `get_*` with `response_attr`, 3. Plain `describe_*` with `response_attr` (+10 more)
+Cohesion: 0.07
+Nodes (23): ec2_instance_only(), ec2_instances_only(), wrapper(), DescribeInstancesResult, 1. Plain `describe_*` with plural ID arg, 1. Plain paginated `describe_*` full response, 2. Plain `get_*` with `response_attr`, 2. Plain `list_*` with `response_attr` (+15 more)
 
 ### Community 179 - "test_cloudwatch.py"
-Cohesion: 0.10
+Cohesion: 0.11
 Nodes (5): AlarmMuteRule, AlarmMuteRuleManager, _alarm_mute_rule_payload(), _alarm_mute_rule_summary(), TestAlarmMuteRuleManager
 
-### Community 180 - "KinesisStream"
-Cohesion: 0.14
-Nodes (3): KinesisStreamPoller, KinesisStream, TestKinesisStreamPoller
-
-### Community 182 - "EventBridgeEvent"
-Cohesion: 0.05
-Nodes (19): EventBridgeEvent, second_resource(), AbstractEventFactory, SSMChangeRequestStatusUpdateEvent, SSMConfigurationComplianceStateChangeEvent, SSMEC2AutomationExecutionStatusChangeNotificationEvent, SSMEC2AutomationStepStatusChangeNotificationEvent, SSMEC2CommandInvocationStatusChangeNotificationEvent (+11 more)
+### Community 182 - "eventbridge/common.py"
+Cohesion: 0.03
+Nodes (15): CloudTrailApiCallDetailProtocol, first_resource(), ElastiCacheNotificationDetailProtocol, ElasticsearchAutoTuneNotificationEvent, ElasticsearchSoftwareUpdateNotificationEvent, OpenSearchAutoTuneNotificationEvent, OpenSearchAWSAPICallViaCloudTrailEvent, OpenSearchClusterStatusNotificationEvent (+7 more)
 
 ### Community 183 - "Object"
 Cohesion: 0.11
 Nodes (19): docstring, imports, python_type, bespoke, name_key, primary_key, Body, fields (+11 more)
 
-### Community 184 - "ServiceRevisionManager"
-Cohesion: 0.20
-Nodes (4): ServiceRevisionManagerMixin, DescribeServiceRevisionsResponse, ServiceRevisionManager, TestServiceRevisionManager
+### Community 184 - "DataSyncLocationHdfs"
+Cohesion: 0.11
+Nodes (4): CreateLocationHdfsResponse, DataSyncLocationHdfs, DataSyncLocationHdfsManager, UpdateLocationHdfsResponse
 
 ### Community 185 - "CacheSecurityGroupManager"
 Cohesion: 0.12
 Nodes (5): AuthorizeCacheSecurityGroupIngressResult, CacheSecurityGroupManager, CacheSecurityGroupMessage, CreateCacheSecurityGroupResult, RevokeCacheSecurityGroupIngressResult
 
-### Community 186 - "AccessPoint"
-Cohesion: 0.09
-Nodes (5): AccessPoint, AccessPointManager, DescribeAccessPointsResponse, _access_point_payload(), TestAccessPointManager
+### Community 186 - "_check_file"
+Cohesion: 0.15
+Nodes (6): _check_file(), _constructor_has_args(), _first_doc_line(), _has_doc_comment(), _iter_class_attributes(), _iter_module_globals()
 
 ### Community 187 - "registry_response_to_registry"
-Cohesion: 0.12
-Nodes (6): registry_response_to_registry(), CreateRegistryResponse, DescribeRegistryResponse, ListRegistriesResponse, RegistryManager, UpdateRegistryResponse
+Cohesion: 0.13
+Nodes (5): CreateRegistryResponse, DescribeRegistryResponse, ListRegistriesResponse, RegistryManager, UpdateRegistryResponse
 
-### Community 188 - "InstanceManager"
-Cohesion: 0.07
-Nodes (12): AttributeBooleanValue, InstanceManager, Reservation, SecureBlobAttributeValue, StartInstancesResult, StopInstancesResult, TerminateInstancesResult, [0.2.2] - 2024-07-31 (+4 more)
+### Community 188 - "ManagedGrafanaWorkspace"
+Cohesion: 0.13
+Nodes (3): ManagedGrafanaWorkspaceManagerMixin, ManagedGrafanaWorkspace, TestModelPayloadParsing
 
-### Community 189 - "IAMPolicyVersionManager"
-Cohesion: 0.11
-Nodes (4): CreatePolicyVersionResponse, GetPolicyVersionResponse, IAMPolicyVersionManager, ListPolicyVersionsResponse
+### Community 189 - "Subnet"
+Cohesion: 0.10
+Nodes (20): input_shapes, name_key, primary_key, relations, NetworkAcl, Subnet, subnets, vpc (+12 more)
 
-### Community 190 - "FileSystemManager"
-Cohesion: 0.08
-Nodes (5): efs_file_system_add_tags(), BackupPolicyDescription, DescribeFileSystemsResponse, FileSystemManager, _file_system_payload()
+### Community 190 - "test_efs.py"
+Cohesion: 0.02
+Nodes (44): AccessPointManagerMixin, _deserialize_tags(), efs_access_point_add_tags(), wrapper(), efs_access_points_add_tags(), wrapper(), efs_file_system_add_tags(), wrapper() (+36 more)
 
-### Community 191 - "FoundationModelManager"
-Cohesion: 0.07
-Nodes (14): CreateFoundationModelAgreementResponse, FoundationModelAgreementManager, FoundationModelManager, GetFoundationModelAvailabilityResponse, GetFoundationModelResponse, GetModelInvocationLoggingConfigurationResponse, ListFoundationModelAgreementOffersResponse, ListFoundationModelsResponse (+6 more)
+### Community 191 - "AutomatedReasoningPolicyManager"
+Cohesion: 0.05
+Nodes (17): AutomatedReasoningPolicyManager, CreateAutomatedReasoningPolicyResponse, CreateAutomatedReasoningPolicyVersionResponse, CreateCustomModelResponse, CustomModelManager, ExportAutomatedReasoningPolicyVersionResponse, FoundationModelManager, GetFoundationModelAvailabilityResponse (+9 more)
 
 ### Community 192 - "AgentCoreGatewayRule"
 Cohesion: 0.15
-Nodes (4): AgentCoreGatewayRuleManager, CreateGatewayRuleResponse, ListGatewayRulesResponse, UpdateGatewayRuleResponse
+Nodes (3): AgentCoreGatewayRuleManager, CreateGatewayRuleResponse, ListGatewayRulesResponse
 
-### Community 193 - "PolicyEngine"
-Cohesion: 0.08
-Nodes (5): CreatePolicyEngineResponse, ListPolicyEnginesResponse, PolicyEngine, PolicyEngineManager, UpdatePolicyEngineResponse
+### Community 193 - "test_model_reservation.py"
+Cohesion: 0.05
+Nodes (25): PolicyEngine, PolicyInformationProviderParameterType, InstanceMemoryMiB, LaunchTemplateInstanceRequirements, VCpuCountRange, AbstractGenerator, ModelGenerator, ModelTagsDAO (+17 more)
 
 ### Community 194 - "DataSyncLocationNfs"
-Cohesion: 0.11
+Cohesion: 0.10
 Nodes (4): CreateLocationNfsResponse, DataSyncLocationNfs, DataSyncLocationNfsManager, UpdateLocationNfsResponse
 
-### Community 195 - "DataSyncLocationObjectStorage"
-Cohesion: 0.11
-Nodes (4): CreateLocationObjectStorageResponse, DataSyncLocationObjectStorage, DataSyncLocationObjectStorageManager, UpdateLocationObjectStorageResponse
+### Community 195 - "amplify_sync_tags"
+Cohesion: 0.14
+Nodes (4): amplify_sync_tags(), UpdateAppResult, UpdateBranchResult, test_sync_tags_skips_unset_tags()
 
 ### Community 196 - "secondary"
 Cohesion: 0.12
 Nodes (17): alternate_name, alternate_name, alternate_name, alternate_name, alternate_name, alternate_name, secondary, AssumedRoleUser (+9 more)
 
 ### Community 197 - "Parameter"
-Cohesion: 0.10
-Nodes (6): GetParametersResult, Parameter, ParameterManager, PutParameterResult, _parameter_payload(), TestParameterTags
+Cohesion: 0.08
+Nodes (9): parameter_update_writes_tags(), single_parameter_include_tags(), wrapper(), GetParametersResult, Parameter, ParameterManager, PutParameterResult, _parameter_payload() (+1 more)
 
-### Community 198 - "test_abstract_queryset.py"
-Cohesion: 0.13
-Nodes (5): empty_queryset(), relationship_queryset(), SimpleTestModel, test_models(), test_queryset()
+### Community 198 - "LogGroupManager"
+Cohesion: 0.18
+Nodes (3): GetLogGroupFieldsResponse, LogGroupManager, TestLogGroupInsightsManager
 
-### Community 199 - "DataSyncLocationSmb"
-Cohesion: 0.11
-Nodes (4): CreateLocationSmbResponse, DataSyncLocationSmb, DataSyncLocationSmbManager, UpdateLocationSmbResponse
+### Community 199 - "scalable_target_only"
+Cohesion: 0.22
+Nodes (4): scalable_target_only(), scaling_policy_only(), wrapper(), scheduled_action_only()
 
 ### Community 200 - "mixins/datasync.py"
-Cohesion: 0.04
-Nodes (30): datasync_add_tags(), datasync_add_tags_to_queryset(), wrapper(), wrapper(), datasync_refresh_after_create(), wrapper(), datasync_refresh_after_update(), wrapper() (+22 more)
+Cohesion: 0.05
+Nodes (25): datasync_add_tags(), datasync_add_tags_to_queryset(), wrapper(), wrapper(), datasync_refresh_after_create(), wrapper(), datasync_refresh_after_update(), wrapper() (+17 more)
 
-### Community 201 - "SchemaManager"
-Cohesion: 0.11
-Nodes (6): CreateSchemaResponse, ExportSchemaResponse, ListSchemasResponse, ListSchemaVersionsResponse, SchemaManager, UpdateSchemaResponse
+### Community 201 - "DataSyncLocationObjectStorage"
+Cohesion: 0.10
+Nodes (4): CreateLocationObjectStorageResponse, DataSyncLocationObjectStorage, DataSyncLocationObjectStorageManager, UpdateLocationObjectStorageResponse
 
-### Community 202 - "discoverer_response_to_discoverer"
-Cohesion: 0.12
-Nodes (6): discoverer_response_to_discoverer(), wrapper(), wrapper(), CreateDiscovererResponse, DescribeDiscovererResponse, Discoverer
+### Community 202 - "test_schemas.py"
+Cohesion: 0.09
+Nodes (12): CreateSchemaResponse, DescribeSchemaResponse, ExportSchemaResponse, ListSchemaVersionsResponse, SchemaManager, DummyManager, FakePaginator, FakeSchemasClient (+4 more)
 
-### Community 204 - "._hydrate_resource_tags"
-Cohesion: 0.21
-Nodes (7): efs_access_point_add_tags(), wrapper(), efs_access_points_add_tags(), wrapper(), wrapper(), efs_file_systems_add_tags(), wrapper()
+### Community 204 - "Schema"
+Cohesion: 0.07
+Nodes (9): _registry_name_from_call(), registry_response_to_registry(), wrapper(), schema_list_add_registry_name(), wrapper(), schema_response_to_schema(), wrapper(), Registry (+1 more)
 
 ### Community 206 - "primary"
 Cohesion: 0.29
 Nodes (7): alternate_name, arn_key, input_shapes, mixins, output_shape, primary_key, GatewayRuleDetail
 
-### Community 208 - "CloudWatchInsightRuleManager"
-Cohesion: 0.17
-Nodes (3): CloudWatchInsightRuleManager, _insight_rule_payload(), TestCloudWatchInsightRuleManager
+### Community 207 - "ClassicELBManagerMixin"
+Cohesion: 0.11
+Nodes (4): ClassicELBManagerMixin, AdditionalAttribute, ClassicELBCrossZoneLoadBalancing, ClassicELBLoadBalancerAttributes
 
-### Community 210 - "test_bedrock_runtime.py"
-Cohesion: 0.06
-Nodes (11): AsyncInvokeS3OutputDataConfig, AsyncInvokeSummary, Conversation, GuardrailApplication, GuardrailApplicationManager, JsonSchemaDefinition, ToolInputSchema, ToolResultContentBlock (+3 more)
+### Community 208 - "CloudWatchInsightRuleManager"
+Cohesion: 0.09
+Nodes (5): CloudWatchInsightRuleManagerMixin, CloudWatchInsightRule, CloudWatchInsightRuleManager, _insight_rule_payload(), TestCloudWatchInsightRuleManager
+
+### Community 210 - "TestBedrockRuntimeMixins"
+Cohesion: 0.12
+Nodes (3): AsyncInvokeS3OutputDataConfig, AsyncInvokeSummary, TestBedrockRuntimeMixins
 
 ### Community 211 - "import_path"
 Cohesion: 0.13
 Nodes (18): boto3_name, decorators, response_attr, import_path, name, boto3_name, decorators, response_attr (+10 more)
 
-### Community 212 - "BotocraftError"
-Cohesion: 0.27
-Nodes (4): BotocraftError, CannotCreateError, CannotDeleteError, NotUpdatableError
+### Community 212 - "security_groups"
+Cohesion: 0.11
+Nodes (18): InterfaceType, python_type, docstring, many, primary_model_name, transformer, fields, input_shapes (+10 more)
 
 ### Community 213 - "DataSyncLocationEfs"
-Cohesion: 0.12
+Cohesion: 0.11
 Nodes (4): CreateLocationEfsResponse, DataSyncLocationEfs, DataSyncLocationEfsManager, UpdateLocationEfsResponse
 
 ### Community 215 - "AppManager"
-Cohesion: 0.17
-Nodes (4): AppManager, DeleteAppResult, GenerateAccessLogsResult, GetAppResult
+Cohesion: 0.12
+Nodes (5): AppManager, DeleteAppResult, GenerateAccessLogsResult, GetAppResult, ListAppsResult
 
 ### Community 217 - "DBInstance"
 Cohesion: 0.13
 Nodes (15): arn_key, input_shapes, mixins, name_key, primary_key, alternate_name, arn_key, input_shapes (+7 more)
 
-### Community 218 - "EvaluationJobManager"
-Cohesion: 0.13
-Nodes (5): BatchDeleteEvaluationJobResponse, CreateEvaluationJobResponse, EvaluationJobManager, ListEvaluationJobsResponse, StopEvaluationJobResponse
+### Community 218 - "DataSyncLocationSmb"
+Cohesion: 0.10
+Nodes (4): CreateLocationSmbResponse, DataSyncLocationSmb, DataSyncLocationSmbManager, UpdateLocationSmbResponse
 
-### Community 223 - "test_manager_session.py"
-Cohesion: 0.19
-Nodes (11): _as_session(), FakeSession, Probe, test_bind_manager_session_returns_the_bound_manager(), test_delete_uses_model_session(), test_later_using_does_not_change_an_earlier_bound_manager(), test_save_create_uses_model_session(), test_save_update_uses_model_session() (+3 more)
+### Community 219 - "mixins/codepipeline.py"
+Cohesion: 0.12
+Nodes (13): _flatten_pipeline_payload(), pipeline_execution_list_add_pipeline_name(), wrapper(), pipeline_execution_response_to_pipeline_execution(), wrapper(), _pipeline_from_payload(), pipeline_response_to_pipeline(), wrapper() (+5 more)
+
+### Community 220 - "TaskDefinition"
+Cohesion: 0.06
+Nodes (3): TaskDefinitionModelMixin, TaskDefinition, TaskSet
+
+### Community 221 - "mixins/ses.py"
+Cohesion: 0.10
+Nodes (6): SESCustomVerificationEmailTemplateManagerMixin, SESIdentityManagerMixin, SESReceiptFilterManagerMixin, SESTemplateManagerMixin, SESBulkEmailDestinationStatus, SESReceiptFilter
+
+### Community 223 - "Boto3ModelManager"
+Cohesion: 0.05
+Nodes (35): _bind_manager_session(), SecurityGroupModelMixin, Boto3ModelManager, [0.11.0] - 2024-11-04, Added, Changed, Fixed, Consequences (+27 more)
 
 ### Community 224 - "DiscovererManager"
-Cohesion: 0.13
-Nodes (5): DiscovererManager, ListDiscoverersResponse, StartDiscovererResponse, StopDiscovererResponse, UpdateDiscovererResponse
+Cohesion: 0.07
+Nodes (13): discoverer_response_to_discoverer(), wrapper(), CreateDiscovererResponse, DescribeDiscovererResponse, Discoverer, DiscovererManager, ListDiscoverersResponse, ListSchemasResponse (+5 more)
 
-### Community 226 - "VulnerabilityManagerMixin"
-Cohesion: 0.13
-Nodes (5): VulnerabilityManagerMixin, SearchVulnerabilitiesFilterCriteria, SearchVulnerabilitiesResponse, Vulnerability, VulnerabilityManager
+### Community 225 - "ECRImageMixin"
+Cohesion: 0.05
+Nodes (8): AMIModelMixin, ECRDockerClient, ECRImageMixin, ImageInfo, FilterCriteria, Image, StringFilter, Alternate naming
+
+### Community 226 - "tags"
+Cohesion: 0.15
+Nodes (18): fields, fields, tags, fields, alternate_name, fields, secondary, Ec2Metadata (+10 more)
 
 ### Community 227 - "GuardrailManager"
 Cohesion: 0.11
@@ -1801,15 +1847,15 @@ Nodes (6): AgentCoreHarnessManager, CreateHarnessResponse, DeleteHarnessResponse
 
 ### Community 230 - "services/datasync.py"
 Cohesion: 0.02
-Nodes (47): AgentListEntry, AzureBlobSasConfiguration, AzureFederatedIdentityConfig, AzureOidcConfig, CancelTaskExecutionResponse, CreateLocationHdfsResponse, DataSyncCmkSecretConfig, DataSyncCustomSecretConfig (+39 more)
+Nodes (50): AgentListEntry, AzureBlobSasConfiguration, AzureFederatedIdentityConfig, AzureOidcConfig, CancelTaskExecutionResponse, CreateLocationFsxWindowsResponse, DataSyncCmkSecretConfig, DataSyncCustomSecretConfig (+42 more)
 
-### Community 231 - "DataSyncLocationFsxOntap"
-Cohesion: 0.12
-Nodes (4): CreateLocationFsxOntapResponse, DataSyncLocationFsxOntap, DataSyncLocationFsxOntapManager, UpdateLocationFsxOntapResponse
+### Community 231 - "test_codeconnections.py"
+Cohesion: 0.18
+Nodes (7): ListSyncConfigurationsOutput, RepositorySyncDefinitionManager, SyncConfiguration, SyncConfigurationManager, _sync_configuration_payload(), TestRepositorySyncDefinitionManager, TestSyncConfigurationManager
 
-### Community 232 - "DataSyncLocationFsxOpenZfs"
-Cohesion: 0.12
-Nodes (4): CreateLocationFsxOpenZfsResponse, DataSyncLocationFsxOpenZfs, DataSyncLocationFsxOpenZfsManager, UpdateLocationFsxOpenZfsResponse
+### Community 232 - "services/docdb.py"
+Cohesion: 0.02
+Nodes (37): DocDBClusterModelMixin, DocDBClusterParameterGroupManagerMixin, multiple_docdb_cluster_include_tags(), multiple_docdb_cluster_parameter_group_include_tags(), multiple_docdb_instance_include_tags(), multiple_docdb_subnet_group_include_tags(), single_docdb_cluster_include_tags(), wrapper() (+29 more)
 
 ### Community 233 - "LaunchTemplateManager"
 Cohesion: 0.18
@@ -1820,32 +1866,28 @@ Cohesion: 0.09
 Nodes (3): CloudWatchMetricStream, CloudWatchMetricStreamManager, TestCloudWatchMetricStreamManager
 
 ### Community 237 - "RelatedModel"
-Cohesion: 0.12
-Nodes (6): multi_related(), related(), models_with_relationships(), ModelWithRelationships, NestedRelatedModel, RelatedModel
+Cohesion: 0.08
+Nodes (11): multi_related(), related(), empty_queryset(), models_with_relationships(), ModelWithRelationships, NestedRelatedModel, RelatedModel, relationship_queryset() (+3 more)
 
 ### Community 238 - "DBSubnetGroup"
 Cohesion: 0.12
 Nodes (17): alternate_name, arn_key, fields, input_shapes, name_key, primary_key, required, required (+9 more)
 
-### Community 239 - ".set_session"
+### Community 239 - "extra_fields"
 Cohesion: 0.12
-Nodes (11): [0.11.0] - 2024-11-04, Added, Changed, Fixed, Consequences, Considered Options, Return a Session-Bound Manager from using(), Out of scope (+3 more)
+Nodes (17): filterCriteria, reportFormat, reportId, s3Destination, default, docstring, python_type, extra_fields (+9 more)
 
 ### Community 240 - "CognitoUserManager"
-Cohesion: 0.08
-Nodes (6): AdminCreateUserResponse, CognitoListUsersResponse, CognitoUserManager, [0.33.2] - 2026-08-31, Added, TestCognitoUserManagerPasswords
+Cohesion: 0.11
+Nodes (5): AdminCreateUserResponse, CognitoUserManager, [0.33.2] - 2026-08-31, Added, TestCognitoUserManagerPasswords
 
 ### Community 241 - "CodeInterpreterSummary"
 Cohesion: 0.25
 Nodes (8): alternate_name, arn_key, fields, input_shapes, name_key, output_shape, primary_key, CodeInterpreterSummary
 
-### Community 242 - "DataSyncLocationFsxWindows"
-Cohesion: 0.12
-Nodes (4): CreateLocationFsxWindowsResponse, DataSyncLocationFsxWindows, DataSyncLocationFsxWindowsManager, UpdateLocationFsxWindowsResponse
-
-### Community 243 - "MetricAlarm"
-Cohesion: 0.16
-Nodes (3): MetricAlarm, _metric_alarm_payload(), TestMetricAlarmInstanceMethods
+### Community 242 - "InternetGatewayManager"
+Cohesion: 0.15
+Nodes (4): CreateInternetGatewayResult, DescribeInternetGatewaysResult, InternetGatewayManager, TestInternetGatewayManager
 
 ### Community 244 - "PolicyEngine"
 Cohesion: 0.33
@@ -1856,76 +1898,80 @@ Cohesion: 0.22
 Nodes (3): OTelEnrichmentStatus, OTelEnrichmentStatusManager, TestOTelEnrichmentStatusManager
 
 ### Community 250 - "CloudWatchAnomalyDetectorManager"
-Cohesion: 0.27
-Nodes (3): CloudWatchAnomalyDetectorManager, _anomaly_detector_payload(), TestCloudWatchAnomalyDetectorManager
+Cohesion: 0.12
+Nodes (5): CloudWatchAnomalyDetectorManagerMixin, CloudWatchAnomalyDetector, CloudWatchAnomalyDetectorManager, _anomaly_detector_payload(), TestCloudWatchAnomalyDetectorManager
 
-### Community 251 - "Global model-name collisions"
-Cohesion: 0.18
-Nodes (5): AgentCorePolicyGenerationResource, Resource, Action, CreatePolicyResponse, Global model-name collisions
+### Community 251 - "OpenSearchPackageManager"
+Cohesion: 0.12
+Nodes (5): CreatePackageResponse, DeletePackageResponse, DescribePackagesResponse, OpenSearchPackageManager, UpdatePackageResponse
+
+### Community 252 - "_check_function_doc"
+Cohesion: 0.26
+Nodes (5): _check_function_doc(), _function_has_args(), _function_has_keyword_args(), _function_uses_return_or_yield(), _iter_init_instance_attrs()
 
 ### Community 253 - "ResponseStream"
 Cohesion: 0.20
 Nodes (3): InvokeModelResponseStream, InvokeModelWithResponseStreamResponseMixin, ResponseStream
 
-### Community 255 - "EventBusManager"
-Cohesion: 0.10
-Nodes (6): CreateEventBusResponse, EventBusManager, ListEventBusesResponse, ListRulesResponse, PutEventsResponse, UpdateEventBusResponse
+### Community 254 - "SecurityGroup"
+Cohesion: 0.12
+Nodes (16): required, Description, GroupName, IpPermissions, IpPermissionsEgress, VpcId, required, readonly (+8 more)
 
-### Community 256 - "Tenant"
-Cohesion: 0.07
-Nodes (7): tenant_response_to_model(), wrapper(), CreateTenantResponse, GetTenantResponse, ListTenantsResponse, Tenant, TenantManager
+### Community 255 - "instances"
+Cohesion: 0.12
+Nodes (16): docstring, many, primary_model_name, transformer, alternate_name, name_key, primary_key, readonly (+8 more)
 
-### Community 257 - "AutoScalingGroupManager"
-Cohesion: 0.13
-Nodes (3): ActivityType, AutoScalingGroupManager, AutoScalingInstancesType
+### Community 256 - "TenantManager"
+Cohesion: 0.18
+Nodes (3): CreateTenantResponse, GetTenantResponse, TenantManager
 
 ### Community 258 - "AgentCoreAgentRuntimeManager"
-Cohesion: 0.11
-Nodes (7): AgentCoreAgentRuntimeManager, CreateAgentRuntimeResponse, ListAgentRuntimesResponse, UpdateAgentRuntimeResponse, Fixed, [Unreleased], stubbed()
+Cohesion: 0.10
+Nodes (8): AgentCoreAgentRuntimeManagerMixin, AgentCoreAgentRuntimeManager, CreateAgentRuntimeResponse, ListAgentRuntimesResponse, UpdateAgentRuntimeResponse, Fixed, [Unreleased], Task 1: Mixin and wiring
 
 ### Community 259 - "Prompt: Audit botocraft/mixins for shared patterns"
 Cohesion: 0.12
 Nodes (16): Arg/context extraction, Batch/chunk helpers, Classification rules, Context, Deliverables, Goals, Implementation expectations, Likely starting points (verify, do not assume) (+8 more)
 
 ### Community 262 - "AgentCoreAgentRuntimeEndpoint"
-Cohesion: 0.08
-Nodes (5): AgentCoreAgentRuntimeEndpoint, AgentCoreAgentRuntimeEndpointManager, CreateAgentRuntimeEndpointResponse, ListAgentRuntimeEndpointsResponse, UpdateAgentRuntimeEndpointResponse
-
-### Community 263 - "FleetManager"
-Cohesion: 0.13
-Nodes (5): BatchGetFleetsOutput, CreateFleetOutput, FleetManager, ListFleetsOutput, UpdateFleetOutput
+Cohesion: 0.14
+Nodes (4): AgentCoreAgentRuntimeEndpointManager, CreateAgentRuntimeEndpointResponse, ListAgentRuntimeEndpointsResponse, UpdateAgentRuntimeEndpointResponse
 
 ### Community 264 - "ec2_command_status_change_notification.py"
 Cohesion: 0.32
 Nodes (3): Detail, Parameters, SSMEC2CommandStatusChangeNotificationEvent
 
+### Community 265 - "TagsDictMixin"
+Cohesion: 0.02
+Nodes (52): add_certificate_tags(), certificates_only(), wrapper(), certifictate_only(), ScalableTargetModelMixin, AutoScalingGroupModelMixin, update_sync_blocker_response_to_sync_blocker(), elasticache_user_add_tags() (+44 more)
+
 ### Community 266 - "SESReceiptRuleSet"
 Cohesion: 0.10
 Nodes (7): SESReceiptRuleSetManagerMixin, ListReceiptRuleSetsResponse, SESReceiptRuleSet, SESReceiptRuleSetManager, _identity_verification_attributes_payload(), _receipt_rule_set_payload(), TestReceiptRuleSetManager
 
-### Community 267 - "PolicyManager"
-Cohesion: 0.17
-Nodes (4): AgentCoreCreatePolicyResponse, AgentCoreUpdatePolicyResponse, ListPolicySummariesResponse, PolicyManager
-
-### Community 268 - "AgentCoreGatewayManager"
-Cohesion: 0.17
+### Community 268 - "AgentCoreGateway"
+Cohesion: 0.14
 Nodes (4): AgentCoreGatewayManager, CreateGatewayResponse, ListGatewaysResponse, UpdateGatewayResponse
 
-### Community 269 - "AgentCoreMemoryManager"
-Cohesion: 0.17
-Nodes (4): AgentCoreMemoryManager, CreateMemoryOutput, GetMemoryOutput, UpdateMemoryOutput
+### Community 269 - "CacheClusterManager"
+Cohesion: 0.13
+Nodes (5): CacheClusterManager, CacheClusterMessage, CreateCacheClusterResult, DeleteCacheClusterResult, ModifyCacheClusterResult
 
-### Community 270 - "AgentCoreOauth2CredentialProviderManager"
-Cohesion: 0.17
+### Community 270 - "AgentCoreOauth2CredentialProvider"
+Cohesion: 0.14
 Nodes (4): AgentCoreOauth2CredentialProviderManager, CreateOauth2CredentialProviderResponse, ListOauth2CredentialProvidersResponse, UpdateOauth2CredentialProviderResponse
 
-### Community 273 - "ModelCustomizationJobManager"
-Cohesion: 0.17
-Nodes (4): CreateModelCustomizationJobResponse, ListModelCustomizationJobsResponse, ModelCustomizationJobManager, StopModelCustomizationJobResponse
+### Community 273 - "methods"
+Cohesion: 0.14
+Nodes (16): CisScanConfiguration, methods, boto3_name, docstring, response_attr, boto3_name, docstring, response_attr (+8 more)
+
+### Community 274 - "DomainStatus"
+Cohesion: 0.12
+Nodes (16): rename, alternate_name, arn_key, extra_fields, fields, input_shapes, mixins, name_key (+8 more)
 
 ### Community 275 - "AgentCoreHarnessEndpointManager"
-Cohesion: 0.12
-Nodes (6): AgentCoreHarnessEndpointManager, CreateHarnessEndpointResponse, DeleteHarnessEndpointResponse, GetHarnessEndpointResponse, ListHarnessEndpointsResponse, UpdateHarnessEndpointResponse
+Cohesion: 0.07
+Nodes (9): AgentCoreHarnessEndpointManager, CreateHarnessEndpointResponse, DeleteHarnessEndpointResponse, GetHarnessEndpointResponse, ListHarnessEndpointsResponse, UpdateHarnessEndpointResponse, CreateInferenceProfileResponse, InferenceProfileManager (+1 more)
 
 ### Community 276 - "Memory"
 Cohesion: 0.12
@@ -1935,13 +1981,21 @@ Nodes (17): rename, arn, fields, alternate_name, arn_key, fields, input_shapes, 
 Cohesion: 0.09
 Nodes (6): CreateExpressGatewayServiceResponse, DeleteExpressGatewayServiceResponse, DescribeExpressGatewayServiceResponse, ExpressGatewayService, ExpressGatewayServiceManager, TestExpressGatewayServiceManager
 
-### Community 279 - "ScalableTargetManager"
+### Community 279 - "secondary"
 Cohesion: 0.12
-Nodes (6): scalable_target_only(), wrapper(), scheduled_action_only(), DescribeScalableTargetsResponse, RegisterScalableTargetResponse, ScalableTargetManager
+Nodes (15): alternate_name, alternate_name, alternate_name, alternate_name, alternate_name, alternate_name, alternate_name, secondary (+7 more)
 
-### Community 280 - "Rule"
-Cohesion: 0.13
-Nodes (8): Rule, Advanced `get` and `list`, 1. Plain paginated `describe_*` full response, 2. Plain `list_*` with `response_attr`, 4. Decorated enrichment list, 5. Context-required list, 6. Enumerate then describe via manager mixin, `list` buckets
+### Community 280 - "Botocraft Manager Advanced"
+Cohesion: 0.22
+Nodes (8): Botocraft Manager Advanced, Decorator vs mixin, EC2/ECS reference, Generator pitfalls for irregular methods, Generic method discovery, Mixin gap detection, Output, Two-step lifecycle methods
+
+### Community 283 - "services/test_codepipeline.py"
+Cohesion: 0.11
+Nodes (8): ActionTypeManager, GetActionTypeOutput, ListPipelineExecutionsOutput, PipelineExecutionManager, StopPipelineExecutionOutput, FakePaginator, TestActionTypeManager, TestPipelineExecutionManager
+
+### Community 284 - "DataSyncLocationFsxOntap"
+Cohesion: 0.11
+Nodes (4): CreateLocationFsxOntapResponse, DataSyncLocationFsxOntap, DataSyncLocationFsxOntapManager, UpdateLocationFsxOntapResponse
 
 ### Community 285 - "AgentCorePaymentCredentialProviderManager"
 Cohesion: 0.14
@@ -1953,63 +2007,59 @@ Nodes (7): alternate_name, arn_key, fields, input_shapes, name_key, primary_key,
 
 ### Community 288 - "PrimaryBoto3Model"
 Cohesion: 0.01
-Nodes (69): DocDBClusterModelMixin, multiple_docdb_cluster_include_tags(), multiple_docdb_cluster_parameter_group_include_tags(), multiple_docdb_instance_include_tags(), multiple_docdb_subnet_group_include_tags(), single_docdb_cluster_include_tags(), wrapper(), single_docdb_subnet_group_include_tags() (+61 more)
-
-### Community 289 - "service.py"
-Cohesion: 0.03
-Nodes (18): DocumentationFormatter, AttributeTransformerDefinition, CodeTransformerDefinition, Importable, ManagerDefinition, ManagerMethodDefinition, ModelManagerMethodArgDefinition, ModelManagerMethodDefinition (+10 more)
-
-### Community 290 - "ConverseStreamOutput"
-Cohesion: 0.20
-Nodes (3): ConverseStream, ConverseStreamResponseMixin, ConverseStreamOutput
+Nodes (33): PrimaryBoto3Model, LaunchConfiguration, AutomatedReasoningPolicyBuildWorkflow, AutomatedReasoningPolicyTestCase, EnforcedGuardrailsConfiguration, EvaluationJob, InferenceProfile, ModelCustomizationJob (+25 more)
 
 ### Community 291 - "bytes"
 Cohesion: 0.12
 Nodes (16): fields, fields, fields, rename, fields, bytes, fields, fields (+8 more)
 
-### Community 292 - "Secret"
-Cohesion: 0.12
-Nodes (3): secrets_only(), wrapper(), Secret
-
-### Community 293 - "ListenerManager"
-Cohesion: 0.15
-Nodes (4): CreateListenerOutput, DescribeListenersOutput, ListenerManager, ModifyListenerOutput
+### Community 292 - "ReplicationGroupManager"
+Cohesion: 0.13
+Nodes (5): CreateReplicationGroupResult, DeleteReplicationGroupResult, ModifyReplicationGroupResult, ReplicationGroupManager, ReplicationGroupMessage
 
 ### Community 294 - "Bucket"
 Cohesion: 0.14
 Nodes (16): Bucket, CopySource, Key, required, args, boto3_name, response_attr, required (+8 more)
 
-### Community 299 - "RuleManager"
-Cohesion: 0.15
-Nodes (4): CreateRuleOutput, DescribeRulesOutput, ModifyRuleOutput, RuleManager
+### Community 295 - "CognitoIdentityProviderManager"
+Cohesion: 0.13
+Nodes (5): CognitoIdentityProviderManager, CreateIdentityProviderResponse, DescribeIdentityProviderResponse, ListIdentityProvidersResponse, UpdateIdentityProviderResponse
 
-### Community 300 - "FindingsReportManager"
-Cohesion: 0.18
-Nodes (4): CancelFindingsReportResponse, CreateFindingsReportResponse, FindingsReportManager, GetFindingsReportStatusResponse
+### Community 299 - "DataSyncLocationAzureBlobManager"
+Cohesion: 0.11
+Nodes (4): CreateLocationAzureBlobResponse, DataSyncLocationAzureBlob, DataSyncLocationAzureBlobManager, UpdateLocationAzureBlobResponse
 
-### Community 305 - "SuppressedDestinationManager"
-Cohesion: 0.18
-Nodes (3): GetSuppressedDestinationResponse, ListSuppressedDestinationsResponse, SuppressedDestinationManager
+### Community 300 - "CognitoResourceServerManager"
+Cohesion: 0.13
+Nodes (5): CognitoResourceServerManager, CreateResourceServerResponse, DescribeResourceServerResponse, ListResourceServersResponse, UpdateResourceServerResponse
 
 ### Community 310 - "fields"
 Cohesion: 0.18
 Nodes (11): fields, required, required, DBSubnetGroupDescription, DBSubnetGroupName, SubnetGroupStatus, Subnets, VpcId (+3 more)
 
 ### Community 311 - "OmitEmptyContainersMixin"
-Cohesion: 0.18
-Nodes (4): AgentCoreAgentRuntimeManagerMixin, _omit_empty_containers(), OmitEmptyContainersMixin, test_scopes_omitted_only_when_min_length_requires_it()
+Cohesion: 0.28
+Nodes (3): _omit_empty_containers(), OmitEmptyContainersMixin, test_scopes_omitted_only_when_min_length_requires_it()
+
+### Community 312 - "OpenSearchVpcEndpointManager"
+Cohesion: 0.14
+Nodes (5): CreateVpcEndpointResponse, DeleteVpcEndpointResponse, DescribeVpcEndpointsResponse, OpenSearchVpcEndpointManager, UpdateVpcEndpointResponse
+
+### Community 314 - "ListenerManager"
+Cohesion: 0.15
+Nodes (4): CreateListenerOutput, DescribeListenersOutput, ListenerManager, ModifyListenerOutput
+
+### Community 315 - "RuleManager"
+Cohesion: 0.15
+Nodes (4): CreateRuleOutput, DescribeRulesOutput, ModifyRuleOutput, RuleManager
 
 ### Community 316 - "AgentCoreAgentRuntime"
-Cohesion: 0.10
-Nodes (8): AgentCoreAgentRuntime, AgentCore `list_versions` Implementation Plan, Global Constraints, Review Focus, Task 1: Mixin and wiring, Task 2: Tests, Task 3: Version, changelog, docs and quality gate, test_list_versions_requires_runtime_id()
+Cohesion: 0.09
+Nodes (11): AgentCoreAgentRuntime, AgentCore `list_versions` Implementation Plan, Global Constraints, Review Focus, Task 2: Tests, Task 3: Version, changelog, docs and quality gate, test_list_versions_empty_page_with_token_continues(), test_list_versions_paginates_two_pages() (+3 more)
 
 ### Community 317 - "AgentCoreApiKeyCredentialProvider"
-Cohesion: 0.09
-Nodes (5): AgentCoreApiKeyCredentialProvider, AgentCoreApiKeyCredentialProviderManager, CreateApiKeyCredentialProviderResponse, ListApiKeyCredentialProvidersResponse, UpdateApiKeyCredentialProviderResponse
-
-### Community 318 - "CustomModelManager"
-Cohesion: 0.18
-Nodes (4): CreateCustomModelResponse, CustomModelManager, ListCustomModelsResponse, TestCustomModelManager
+Cohesion: 0.14
+Nodes (4): AgentCoreApiKeyCredentialProviderManager, CreateApiKeyCredentialProviderResponse, ListApiKeyCredentialProvidersResponse, UpdateApiKeyCredentialProviderResponse
 
 ### Community 319 - "DhcpOptionsManager"
 Cohesion: 0.20
@@ -2023,29 +2073,37 @@ Nodes (3): CreatePlacementGroupResult, DescribePlacementGroupsResult, PlacementG
 Cohesion: 0.17
 Nodes (14): DBCluster, methods, DBInstance, methods, DBSubnetGroup, methods, boto3_name, response_attr (+6 more)
 
-### Community 325 - "CisScanConfigurationManager"
-Cohesion: 0.15
-Nodes (5): CisScanConfigurationManager, CreateCisScanConfigurationResponse, DeleteCisScanConfigurationResponse, ListCisScanConfigurationsResponse, UpdateCisScanConfigurationResponse
+### Community 323 - "ConfigurationSetManager"
+Cohesion: 0.16
+Nodes (4): ConfigurationSetManager, ListConfigurationSetsResponse, _configuration_set_payload(), TestConfigurationSetManager
 
-### Community 326 - "DelegatedAdminAccountManager"
-Cohesion: 0.15
-Nodes (5): DelegatedAdminAccountManager, DisableDelegatedAdminAccountResponse, EnableDelegatedAdminAccountResponse, GetDelegatedAdminAccountResponse, ListDelegatedAdminAccountsResponse
-
-### Community 328 - "ProbeManager"
+### Community 325 - ".list"
 Cohesion: 0.22
-Nodes (4): Task 4: DataSync helper keeps the bound manager, ProbeManager, test_bind_manager_session_none_returns_the_same_manager(), test_using_none_returns_the_same_manager()
+Nodes (3): CreateModelCopyJobResponse, ListModelCopyJobsResponse, ModelCopyJobManager
+
+### Community 326 - "DedicatedIpPoolManager"
+Cohesion: 0.07
+Nodes (10): dedicated_ip_pool_names_to_models(), wrapper(), refresh_dedicated_ip_pool_after_mutation(), wrapper(), DedicatedIpPool, DedicatedIpPoolManager, GetDedicatedIpPoolResponse, ListDedicatedIpPoolsResponse (+2 more)
+
+### Community 327 - "Any"
+Cohesion: 0.21
+Nodes (3): _metric_identity(), _metrics_match(), _normalize_payload()
+
+### Community 328 - "primary"
+Cohesion: 0.14
+Nodes (13): name_key, primary_key, readonly, arn_key, primary_key, readonly, primary, CoveredResource (+5 more)
 
 ### Community 329 - "AgentCoreGatewayTargetManager"
-Cohesion: 0.17
+Cohesion: 0.14
 Nodes (4): AgentCoreGatewayTargetManager, CreateGatewayTargetResponse, ListGatewayTargetsResponse, UpdateGatewayTargetResponse
 
-### Community 331 - "AgentCorePolicyGeneration"
-Cohesion: 0.11
-Nodes (4): AgentCorePolicyGeneration, AgentCorePolicyGenerationManager, ListPolicyGenerationSummariesResponse, StartPolicyGenerationResponse
+### Community 330 - "disable"
+Cohesion: 0.15
+Nodes (14): name, value, 0, manager_methods, args, docstring, manager_method, response_attr (+6 more)
 
-### Community 332 - "AgentCoreMemoryRecordManager"
-Cohesion: 0.17
-Nodes (4): AgentCoreMemoryRecordManager, BatchUpdateMemoryRecordsOutput, GetMemoryRecordOutput, ListMemoryRecordsOutput
+### Community 333 - "ScalingPolicyManager"
+Cohesion: 0.18
+Nodes (3): DescribeScalingPoliciesResponse, PutScalingPolicyResponse, ScalingPolicyManager
 
 ### Community 335 - "test_acm_update.py"
 Cohesion: 0.24
@@ -2055,65 +2113,89 @@ Nodes (5): ACMManagerMixin, _manager(), _model(), test_update_replaces_tags_with
 Cohesion: 0.22
 Nodes (9): extra_fields, Issuer, Subject, default, docstring, python_type, default, docstring (+1 more)
 
-### Community 339 - "AmplifyBranchManagerMixin"
-Cohesion: 0.33
-Nodes (3): _put_zip(), [0.36.0] - 2026-10-23, Added
+### Community 339 - "AmplifyAppManagerMixin"
+Cohesion: 0.13
+Nodes (6): wrapper(), amplify_stamp_job_scope(), wrapper(), _boto_create(), _scope_arg(), _stamp()
 
-### Community 347 - ".list"
-Cohesion: 0.17
-Nodes (4): BatchGetReportsOutput, ListReportsForReportGroupOutput, ListReportsOutput, ReportManager
-
-### Community 349 - "InferenceProfileManager"
+### Community 347 - "AmplifyAppManagerMixin"
 Cohesion: 0.18
-Nodes (3): CreateInferenceProfileResponse, InferenceProfileManager, ListInferenceProfilesResponse
+Nodes (5): AmplifyAppManagerMixin, _read_text(), [0.36.0] - 2026-10-23, Added, test_access_log_text_downloads_generated_url()
 
-### Community 350 - "PrimaryBoto3ModelQuerySet"
-Cohesion: 0.02
-Nodes (46): wrapper(), wrapper(), wrapper(), wrapper(), image_list_images_ecr_images_only(), wrapper(), repo_list_images_ecr_images_only(), wrapper() (+38 more)
+### Community 349 - "DelegatedAdminAccount"
+Cohesion: 0.15
+Nodes (13): extra_fields, fields, id_key, primary_key, readonly, relationshipStatus, status, DelegatedAdminAccount (+5 more)
+
+### Community 350 - "wrapper"
+Cohesion: 0.04
+Nodes (22): DaemonTaskDefinitionManagerMixin, ecs_clusters_only(), wrapper(), ecs_container_instances_only(), wrapper(), ecs_service_deployments_only(), wrapper(), ecs_services_only() (+14 more)
 
 ### Community 351 - "Botocraft Service Authoring"
 Cohesion: 0.17
 Nodes (11): AWS docs preference, Botocraft Service Authoring, Decision pauses, Dirty-tree safeguard, First moves, Global rules, Leaf selection heuristics, Output expectations (+3 more)
 
-### Community 352 - "ConfigurationSetManager"
-Cohesion: 0.20
-Nodes (4): ConfigurationSetManager, ListConfigurationSetsResponse, _configuration_set_payload(), TestConfigurationSetManager
+### Community 352 - "services/sesv2.py"
+Cohesion: 0.02
+Nodes (57): Attachment, ConfigurationOverrides, DefaultSigningScheme, DeleteConfigurationSetResponse, DeleteContactListResponse, DeleteDedicatedIpPoolResponse, DeleteEmailTemplateResponse, DeleteMultiRegionEndpointResponse (+49 more)
 
 ### Community 353 - "PromptRouterManager"
-Cohesion: 0.22
+Cohesion: 0.18
 Nodes (3): CreatePromptRouterResponse, ListPromptRoutersResponse, PromptRouterManager
 
 ### Community 354 - "1"
 Cohesion: 0.13
 Nodes (15): attr_type, name, put_policy, put_public_access_block, put_website, args, manager_method, user_args (+7 more)
 
-### Community 356 - "Botocraft Manager Authoring"
-Cohesion: 0.20
-Nodes (9): Botocraft Manager Authoring, Contract classification, Create/update/delete heuristics, Generic methods, `get` patterns, `list` patterns, Manager naming, Output (+1 more)
+### Community 355 - "primary"
+Cohesion: 0.15
+Nodes (13): alternate_name, name_key, primary_key, primary, CidrBlockSummary, QueryLoggingConfig, VPC, alternate_name (+5 more)
+
+### Community 356 - "KinesisShard"
+Cohesion: 0.14
+Nodes (3): KinesisShard, PollerShardManager, test_kinesis_shard_pk_is_stream_scoped_ordered_dict()
 
 ### Community 357 - "EnforcedGuardrailsConfigurationManager"
 Cohesion: 0.22
 Nodes (3): EnforcedGuardrailsConfigurationManager, ListEnforcedGuardrailsConfigurationResponse, PutEnforcedGuardrailConfigurationResponse
 
-### Community 359 - ".list"
-Cohesion: 0.22
-Nodes (3): DedicatedIpManager, GetDedicatedIpResponse, GetDedicatedIpsResponse
+### Community 359 - "sync_configuration_response_to_sync_configuration"
+Cohesion: 0.17
+Nodes (5): sync_configuration_response_to_sync_configuration(), wrapper(), CreateSyncConfigurationOutput, GetSyncConfigurationOutput, UpdateSyncConfigurationOutput
 
 ### Community 361 - "DBInstance"
 Cohesion: 0.25
 Nodes (8): fields, rename, fields, DBInstance, fields, CreateDBInstanceResult, DeleteDBInstanceResult, ModifyDBInstanceResult
 
-### Community 363 - "data.py"
-Cohesion: 0.29
-Nodes (3): data_group(), data_list_managers(), data_list_models()
+### Community 362 - "list"
+Cohesion: 0.25
+Nodes (9): import_path, name, decorators, boto3_name, decorators, docstring, response_attr, return_type (+1 more)
+
+### Community 363 - "VpcEndpoint"
+Cohesion: 0.17
+Nodes (11): alternate_name, input_shapes, name_key, primary_key, primary, PackageDetails, VpcEndpoint, alternate_name (+3 more)
+
+### Community 366 - "ActionType"
+Cohesion: 0.20
+Nodes (6): action_type_declaration_response_to_action_type(), wrapper(), action_type_response_to_action_type(), wrapper(), ActionType, CreateCustomActionTypeOutput
+
+### Community 367 - "ModelCopyJob"
+Cohesion: 0.07
+Nodes (3): FoundationModelAgreement, ModelCopyJob, ProvisionedModelThroughput
 
 ### Community 368 - "PaymentCredentialProviderItem"
 Cohesion: 0.14
 Nodes (14): tags, fields, fields, alternate_name, arn_key, fields, input_shapes, output_shape (+6 more)
 
-### Community 370 - "mixins/schemas.py"
-Cohesion: 0.22
-Nodes (5): _registry_name_from_call(), schema_list_add_registry_name(), wrapper(), schema_response_to_schema(), wrapper()
+### Community 369 - "update_comment"
+Cohesion: 0.17
+Nodes (12): name, value, attr_type, name, 0, manager_methods, update_comment, args (+4 more)
+
+### Community 371 - "FindingManager"
+Cohesion: 0.18
+Nodes (4): BatchGetFindingDetailsResponse, FindingManager, ListFindingAggregationsResponse, ListFindingsResponse
+
+### Community 372 - "Instance"
+Cohesion: 0.18
+Nodes (11): default, readonly, Architecture, Tunnels, fields, input_shapes, name_key, primary_key (+3 more)
 
 ### Community 374 - "pytest"
 Cohesion: 0.24
@@ -2127,13 +2209,17 @@ Nodes (7): Documentation Contract (Required), Generated Service Boundaries (Requ
 Cohesion: 0.15
 Nodes (13): force_create, alternate_name, fields, alternate_name, force_create, alternate_name, secondary, ConverseStreamOutput (+5 more)
 
-### Community 377 - "LaunchTemplateVersionManager"
-Cohesion: 0.20
-Nodes (3): CreateLaunchTemplateVersionResult, DescribeLaunchTemplateVersionsResult, LaunchTemplateVersionManager
+### Community 377 - "Vpc"
+Cohesion: 0.25
+Nodes (11): mixins, mixins, import_path, name, Vpc, mixins, mixins, input_shapes (+3 more)
 
-### Community 378 - "CognitoUserPoolManager"
-Cohesion: 0.12
-Nodes (4): CognitoUserPoolManager, CreateUserPoolResponse, DescribeUserPoolResponse, ListUserPoolsResponse
+### Community 378 - "Route53CidrCollectionManager"
+Cohesion: 0.17
+Nodes (4): ChangeCidrCollectionResponse, CreateCidrCollectionResponse, ListCidrCollectionsResponse, Route53CidrCollectionManager
+
+### Community 379 - "PrimaryBoto3ModelQuerySet"
+Cohesion: 0.02
+Nodes (33): wrapper(), wrapper(), wrapper(), wrapper(), image_list_images_ecr_images_only(), wrapper(), repo_get_add_tags(), repo_list_add_tags() (+25 more)
 
 ### Community 380 - "Botocraft Model Advanced"
 Cohesion: 0.22
@@ -2147,13 +2233,21 @@ Nodes (8): Base recipe, Botocraft Model Authoring, Escalate when needed, Output,
 Cohesion: 0.22
 Nodes (8): AWS-doc-assisted fuzzy pass, Candidate review output, Confidence rubric, Implementation guardrails, Many-vs-one hints, Relation Discovery Workflow, Stage 1 heuristics, Two-stage rule
 
+### Community 383 - "Route53QueryLoggingConfigManager"
+Cohesion: 0.17
+Nodes (4): CreateQueryLoggingConfigResponse, GetQueryLoggingConfigResponse, ListQueryLoggingConfigsResponse, Route53QueryLoggingConfigManager
+
+### Community 389 - "Policy"
+Cohesion: 0.12
+Nodes (5): Policy, Resource, Action, Global model-name collisions, Collision categories
+
 ### Community 397 - "get"
 Cohesion: 0.19
 Nodes (13): decorators, import_path, name, boto3_name, decorators, args, boto3_name, decorators (+5 more)
 
-### Community 398 - ".update_attributes"
-Cohesion: 0.20
-Nodes (3): AdditionalAttribute, ClassicELBCrossZoneLoadBalancing, ClassicELBLoadBalancerAttributes
+### Community 398 - "methods"
+Cohesion: 0.18
+Nodes (11): boto3_name, response_attr, boto3_name, response_attr, FindingsReport, methods, boto3_name, response_attr (+3 more)
 
 ### Community 400 - "S3ObjectManager"
 Cohesion: 0.04
@@ -2163,9 +2257,25 @@ Nodes (19): CopyObjectOutput, DeleteObjectsOutput, DeleteObjectTaggingOutput, Ge
 Cohesion: 0.17
 Nodes (12): extra_fields, alternate_name, arn_key, extra_fields, input_shapes, name_key, primary_key, extra_fields (+4 more)
 
+### Community 405 - "ModelInvocationLoggingConfigurationManager"
+Cohesion: 0.22
+Nodes (4): GetModelInvocationLoggingConfigurationResponse, ModelInvocationLoggingConfigurationManager, PutModelInvocationLoggingConfigurationResponse, TestModelInvocationLoggingConfigurationManager
+
+### Community 406 - "LaunchTemplateVersionManager"
+Cohesion: 0.20
+Nodes (3): CreateLaunchTemplateVersionResult, DescribeLaunchTemplateVersionsResult, LaunchTemplateVersionManager
+
+### Community 407 - "Filter"
+Cohesion: 0.20
+Nodes (10): rename, arn, name, alternate_name, arn_key, fields, input_shapes, primary_key (+2 more)
+
 ### Community 408 - "Model Collisions And Tags"
-Cohesion: 0.17
-Nodes (9): Condition, User, `alternate_name`, Collision categories, Create-result nested renames, Field/type-name collisions, Model Collisions And Tags, Tag normalization (+1 more)
+Cohesion: 0.29
+Nodes (6): `alternate_name`, Create-result nested renames, Field/type-name collisions, Model Collisions And Tags, Tag normalization, Tag shape guidance
+
+### Community 409 - "HostedZone"
+Cohesion: 0.20
+Nodes (10): rename, Config, fields, input_shapes, mixins, name_key, primary_key, import_path (+2 more)
 
 ### Community 410 - "[0.12.3] - 2025-05-01"
 Cohesion: 0.67
@@ -2179,13 +2289,13 @@ Nodes (12): Tagging, args, boto3_name, response_attr, return_type, create, put_t
 Cohesion: 0.29
 Nodes (6): Botocraft Service Verification, Output, Quality-gate interpretation, Required loop, Useful references, What to look for
 
+### Community 414 - "Add AWS Managed Grafana Support"
+Cohesion: 0.18
+Nodes (10): Add AWS Managed Grafana Support, Goal, Implementation Steps, Manager Surface, Open Risks, Public Model, Scope, Security Checks (+2 more)
+
 ### Community 415 - "[0.17.10] - 2025-08-06"
 Cohesion: 0.67
 Nodes (3): [0.17.10] - 2025-08-06, Changed, Fixed
-
-### Community 420 - "test_schemas.py"
-Cohesion: 0.19
-Nodes (8): DescribeSchemaResponse, DummyManager, FakePaginator, FakeSchemasClient, test_schema_list_add_registry_name_marks_each_result(), test_schema_manager_list_returns_empty_queryset_for_empty_results(), test_schema_response_to_schema_preserves_registry_name(), get_schema()
 
 ### Community 421 - "Relations, Properties, And Bespoke Models"
 Cohesion: 0.33
@@ -2199,6 +2309,10 @@ Nodes (7): TargetSummary, alternate_name, fields, input_shapes, name_key, output
 Cohesion: 0.18
 Nodes (10): alternate_name, arn_key, input_shapes, mixins, name_key, primary_key, import_path, name (+2 more)
 
+### Community 427 - "MultiRegionEndpoint"
+Cohesion: 0.09
+Nodes (9): multi_region_endpoint_response_to_model(), wrapper(), refresh_multi_region_endpoint_after_mutation(), wrapper(), ListMultiRegionEndpointsResponse, MultiRegionEndpoint, MultiRegionEndpointManager, _multi_region_endpoint_payload() (+1 more)
+
 ### Community 428 - "ApplyGuardrailResponse"
 Cohesion: 0.20
 Nodes (9): alternate_name, primary_key, readonly, alternate_name, primary_key, readonly, primary, ApplyGuardrailResponse (+1 more)
@@ -2211,13 +2325,17 @@ Nodes (10): DBClusterParameterGroupName, DBInstanceIdentifier, required, require
 Cohesion: 0.29
 Nodes (6): alternate_name, arn_key, primary_key, readonly, primary, AssumeRoleResponse
 
+### Community 433 - "QueryDefinitionManagerMixin"
+Cohesion: 0.18
+Nodes (5): _iter_query_definitions(), paginate_query_definitions(), wrapper(), wrapper(), QueryDefinitionManagerMixin
+
+### Community 434 - "FoundationModelAgreementManager"
+Cohesion: 0.18
+Nodes (5): CreateFoundationModelAgreementResponse, FoundationModelAgreementManager, ListFoundationModelAgreementOffersResponse, Offer, TestFoundationModelAgreementManager
+
 ### Community 435 - "create"
 Cohesion: 0.20
 Nodes (10): EnableCloudwatchLogsExports, EnablePerformanceInsights, args, boto3_name, decorators, response_attr, attribute, attribute (+2 more)
-
-### Community 436 - "CognitoUserPoolClientManager"
-Cohesion: 0.11
-Nodes (5): CognitoUserPoolClientManager, CreateUserPoolClientResponse, DescribeUserPoolClientResponse, ListUserPoolClientsResponse, UpdateUserPoolClientResponse
 
 ### Community 437 - "DBInstance"
 Cohesion: 0.20
@@ -2225,47 +2343,43 @@ Nodes (10): fields, alternate_name, arn_key, fields, input_shapes, name_key, pri
 
 ### Community 443 - "Changelog"
 Cohesion: 0.03
-Nodes (64): [0.12.1] - 2025-04-03, [0.12.2] - 2025-05-01, [0.12.4] - 2025-05-01, [0.12.5] - 2025-05-01, [0.17.0] - 2025-05-28, [0.17.5] - 2025-06-10, [0.17.8] - 2025-08-06, [0.18.0] - 2025-09-03 (+56 more)
+Nodes (59): [0.12.2] - 2025-05-01, [0.12.4] - 2025-05-01, [0.12.5] - 2025-05-01, [0.17.0] - 2025-05-28, [0.17.1] - 2025-05-28, [0.17.5] - 2025-06-10, [0.17.8] - 2025-08-06, [0.18.0] - 2025-09-03 (+51 more)
 
 ### Community 445 - "ECRAttribute"
 Cohesion: 0.25
 Nodes (5): ECRAttribute, [0.4.0] - 2024-08-26, Added, Changed, Fixed
 
-### Community 448 - "CognitoGroupManager"
-Cohesion: 0.13
-Nodes (5): CognitoCreateGroupResponse, CognitoGetGroupResponse, CognitoGroupManager, CognitoListGroupsResponse, UpdateGroupResponse
+### Community 451 - "arns"
+Cohesion: 0.22
+Nodes (9): hidden, action, arns, docstring, python_type, rename, required, source_arg (+1 more)
 
-### Community 449 - "ClassicELB"
-Cohesion: 0.05
-Nodes (4): ClassicELB, ClassicELBInstance, ClassicELBListener, PolicyAttribute
+### Community 452 - "methods"
+Cohesion: 0.22
+Nodes (9): boto3_name, response_attr, Finding, methods, readonly, boto3_name, response_attr, batch_get_finding_details (+1 more)
 
-### Community 451 - "CognitoIdentityProviderManager"
-Cohesion: 0.13
-Nodes (5): CognitoIdentityProviderManager, CreateIdentityProviderResponse, DescribeIdentityProviderResponse, ListIdentityProvidersResponse, UpdateIdentityProviderResponse
-
-### Community 452 - "CognitoResourceServerManager"
-Cohesion: 0.13
-Nodes (5): CognitoResourceServerManager, CreateResourceServerResponse, DescribeResourceServerResponse, ListResourceServersResponse, UpdateResourceServerResponse
-
-### Community 453 - "IAMSSHPublicKeyManager"
-Cohesion: 0.12
-Nodes (4): GetSSHPublicKeyResponse, IAMSSHPublicKeyManager, ListSSHPublicKeysResponse, UploadSSHPublicKeyResponse
+### Community 457 - "SESReceiptFilterManager"
+Cohesion: 0.28
+Nodes (3): ListReceiptFiltersResponse, SESReceiptFilterManager, TestReceiptFilterManager
 
 ### Community 458 - "GetCallerIdentityResponse"
 Cohesion: 0.33
 Nodes (6): alternate_name, arn_key, name_key, primary_key, readonly, GetCallerIdentityResponse
 
-### Community 459 - "OpenSearchVpcEndpointManager"
-Cohesion: 0.14
-Nodes (5): CreateVpcEndpointResponse, DeleteVpcEndpointResponse, DescribeVpcEndpointsResponse, OpenSearchVpcEndpointManager, UpdateVpcEndpointResponse
+### Community 459 - "services/codepipeline.py"
+Cohesion: 0.03
+Nodes (32): Condition, EnvironmentVariable, ActionConfigurationProperty, ActionTypeArtifactDetails, ActionTypeExecutor, ActionTypeId, ActionTypePermissions, ActionTypeSettings (+24 more)
+
+### Community 462 - "ResourceRecordSet"
+Cohesion: 0.22
+Nodes (9): rename, AZAffinity, ResourceRecordSet, alternate_name, fields, id_key, input_shapes, name_key (+1 more)
 
 ### Community 463 - "InvokeModelWithResponseStreamResponse"
 Cohesion: 0.25
 Nodes (9): python_type, mixins, body, fields, imports, mixins, import_path, name (+1 more)
 
-### Community 465 - "SESReceiptFilterManager"
-Cohesion: 0.28
-Nodes (3): ListReceiptFiltersResponse, SESReceiptFilterManager, TestReceiptFilterManager
+### Community 464 - ".list"
+Cohesion: 0.15
+Nodes (4): ContainerInstanceManager, DescribeContainerInstancesResponse, ListContainerInstancesResponse, ListTasksResponse
 
 ### Community 466 - "AgentRuntimeEndpoint"
 Cohesion: 0.25
@@ -2288,8 +2402,8 @@ Cohesion: 0.25
 Nodes (8): DBSubnetGroupName, Filters, required, hidden, args, boto3_name, decorators, get
 
 ### Community 471 - "HostedZoneManager"
-Cohesion: 0.03
-Nodes (17): AssociateVPCWithHostedZoneResponse, CreateHostedZoneResponse, CreateVPCAssociationAuthorizationResponse, DeleteHostedZoneResponse, DeleteVPCAssociationAuthorizationResponse, DisassociateVPCFromHostedZoneResponse, GetHostedZoneCountResponse, GetHostedZoneLimitResponse (+9 more)
+Cohesion: 0.04
+Nodes (9): AssociateVPCWithHostedZoneResponse, DisassociateVPCFromHostedZoneResponse, HostedZoneManager, ListHostedZonesByNameResponse, ListHostedZonesByVPCResponse, ListHostedZonesResponse, ListResourceRecordSetsResponse, Route53ResourceRecordSetManager (+1 more)
 
 ### Community 472 - "methods"
 Cohesion: 0.25
@@ -2303,13 +2417,13 @@ Nodes (8): Include, default, docstring, python_type, boto3_name, extra_args, res
 Cohesion: 0.25
 Nodes (8): docstring, python_type, BucketName, Tags, extra_fields, default, docstring, python_type
 
-### Community 476 - "DBInstanceManager"
-Cohesion: 0.13
-Nodes (5): CreateDBInstanceResult, DBInstanceManager, DBInstanceMessage, DeleteDBInstanceResult, ModifyDBInstanceResult
+### Community 475 - "EventRuleManager"
+Cohesion: 0.04
+Nodes (14): CreateEventBusResponse, DescribeRuleResponse, EventBusManager, EventRuleManager, EventTargetManager, ListEventBusesResponse, ListRuleNamesByTargetResponse, ListRulesResponse (+6 more)
 
-### Community 477 - "[0.17.2] - 2025-06-02"
-Cohesion: 0.25
-Nodes (4): [0.17.2] - 2025-06-02, Added, Changed, Fixed
+### Community 477 - "methods"
+Cohesion: 0.17
+Nodes (12): methods, boto3_name, response_attr, boto3_name, response_attr, boto3_name, docstring, response_attr (+4 more)
 
 ### Community 478 - "Delete Previous AMG Service Account Token During Rotation"
 Cohesion: 0.50
@@ -2319,13 +2433,17 @@ Nodes (3): Consequences, Considered Options, Delete Previous AMG Service Account
 Cohesion: 0.50
 Nodes (3): botocraft, Installation, Supported services
 
-### Community 482 - "File map"
-Cohesion: 0.20
-Nodes (5): SecurityGroupModelMixin, File map, Task 3: Security-group create uses the model session, Task 6: Quality gate, test_security_group_create_uses_model_session()
+### Community 480 - "mixins/sqs.py"
+Cohesion: 0.03
+Nodes (19): MessageModelMixin, queue_list_urls_to_queues(), wrapper(), queue_recieve_messages_add_event_factory(), queue_recieve_messages_add_queue_url(), QueueManagerMixin, QueueModelMixin, FindingsReport (+11 more)
 
-### Community 486 - "streams_include_tags"
-Cohesion: 0.29
-Nodes (3): streams_include_tags(), wrapper(), ListStreamsOutput
+### Community 481 - "records"
+Cohesion: 0.25
+Nodes (8): relations, HostedZoneId, docstring, many, primary_model_name, transformer, records, mapping
+
+### Community 487 - "ResourcePolicy"
+Cohesion: 0.11
+Nodes (5): ResourcePolicyManagerMixin, BedrockPutResourcePolicyResponse, ResourcePolicy, ResourcePolicyManager, TestResourcePolicyManager
 
 ### Community 488 - "AgentRuntime"
 Cohesion: 0.17
@@ -2335,9 +2453,9 @@ Nodes (12): alternate_name, arn_key, fields, input_shapes, name_key, output_shap
 Cohesion: 0.17
 Nodes (11): alternate_name, arn_key, fields, input_shapes, output_shape, primary_key, primary_key, readonly (+3 more)
 
-### Community 490 - "Quick reference"
-Cohesion: 0.22
-Nodes (4): BatchCreateMemoryRecordsOutput, LambdaTransformConfiguration, Quick reference, TestBedrockShadowedFieldAliases
+### Community 490 - "AgentCoreMemoryRecordManager"
+Cohesion: 0.13
+Nodes (5): AgentCoreMemoryRecordManager, BatchCreateMemoryRecordsOutput, BatchUpdateMemoryRecordsOutput, GetMemoryRecordOutput, ListMemoryRecordsOutput
 
 ### Community 491 - "fields"
 Cohesion: 0.29
@@ -2347,17 +2465,33 @@ Nodes (7): from, to, rename, alternate_name, fields, PortRange, rename
 Cohesion: 0.13
 Nodes (20): mixins, mixins, alternate_name, input_shapes, mixins, name_key, output_shape, primary_key (+12 more)
 
-### Community 497 - "OpenSearchDomainManager"
-Cohesion: 0.11
-Nodes (7): single_opensearch_domain_include_tags(), CreateDomainResponse, DeleteDomainResponse, DescribeDomainResponse, OpenSearchDomainManager, _minimal_domain_payload(), TestOpenSearchDomainManager
+### Community 494 - "CoveredResource"
+Cohesion: 0.29
+Nodes (7): CoveredResource, methods, readonly, boto3_name, docstring, response_attr, list_statistics
 
-### Community 498 - "parameter_update_writes_tags"
-Cohesion: 0.33
-Nodes (3): parameter_update_writes_tags(), single_parameter_include_tags(), wrapper()
+### Community 496 - "Botocraft Manager Authoring"
+Cohesion: 0.20
+Nodes (9): Botocraft Manager Authoring, Contract classification, Create/update/delete heuristics, Generic methods, `get` patterns, `list` patterns, Manager naming, Output (+1 more)
+
+### Community 497 - "OpenSearchDomainManager"
+Cohesion: 0.07
+Nodes (13): _attach_domain_tags(), multiple_opensearch_domains_include_tags(), wrapper(), single_opensearch_domain_include_tags(), wrapper(), wrapper(), CreateDomainResponse, DeleteDomainResponse (+5 more)
+
+### Community 498 - ".list"
+Cohesion: 0.29
+Nodes (3): AgentCoreExtractionJobManager, ListMemoryExtractionJobsOutput, StartMemoryExtractionJobOutput
 
 ### Community 500 - "name"
 Cohesion: 0.12
 Nodes (16): name, fields, rename, alternate_name, arn_key, fields, input_shapes, output_shape (+8 more)
+
+### Community 501 - "CisScanConfiguration"
+Cohesion: 0.33
+Nodes (6): arn_key, fields, input_shapes, name_key, primary_key, CisScanConfiguration
+
+### Community 503 - "CidrCollection"
+Cohesion: 0.33
+Nodes (6): alternate_name, arn_key, input_shapes, name_key, primary_key, CidrCollection
 
 ### Community 505 - "AutoScalingActivity"
 Cohesion: 0.25
@@ -2383,6 +2517,10 @@ Nodes (5): Bucket, mixins, import_path, name, Object
 Cohesion: 0.33
 Nodes (6): LifecycleConfiguration, required, put_lifecycle, args, boto3_name, response_attr
 
+### Community 517 - ".get"
+Cohesion: 0.47
+Nodes (3): GetSyncBlockerSummaryOutput, SyncBlockerSummaryManager, TestSyncBlockerSummaryManager
+
 ### Community 520 - "[0.12.0] - 2024-11-12"
 Cohesion: 0.50
 Nodes (4): [0.12.0] - 2024-11-12, Added, Changed, Fixed
@@ -2391,13 +2529,9 @@ Nodes (4): [0.12.0] - 2024-11-12, Added, Changed, Fixed
 Cohesion: 0.50
 Nodes (4): [0.16.0] - 2025-05-23, Added, Changed, Fixed
 
-### Community 522 - "LoadBalancerManager"
-Cohesion: 0.11
-Nodes (6): load_balancer_attributes_to_dict(), LoadBalancerManagerMixin, CreateLoadBalancerOutput, DescribeLoadBalancerAttributesOutput, DescribeLoadBalancersOutput, LoadBalancerManager
-
-### Community 523 - "TargetGroupManager"
-Cohesion: 0.12
-Nodes (5): CreateTargetGroupOutput, DescribeTargetGroupsOutput, DescribeTargetHealthOutput, ModifyTargetGroupOutput, TargetGroupManager
+### Community 522 - "SyncBlockerManager"
+Cohesion: 0.47
+Nodes (3): SyncBlockerManager, UpdateSyncBlockerOutput, TestSyncBlockerManager
 
 ### Community 524 - "put_bucket_policy"
 Cohesion: 0.33
@@ -2419,10 +2553,6 @@ Nodes (4): [0.31.0] - 2026-08-07, Added, Changed, Fixed
 Cohesion: 0.50
 Nodes (4): [0.5.3] - 2024-10-04, Added, Changed, Fixed
 
-### Community 530 - "KinesisStreamManager"
-Cohesion: 0.10
-Nodes (5): KinesisStreamManagerMixin, KinesisTagsManagerMixin, KinesisStreamManager, UpdateShardCountOutput, UpdateStreamWarmThroughputOutput
-
 ### Community 531 - "[0.5.4] - 2024-10-15"
 Cohesion: 0.50
 Nodes (4): [0.5.4] - 2024-10-15, Added, Changed, Fixed
@@ -2434,6 +2564,10 @@ Nodes (4): [0.6.0] - 2024-10-15, Added, Changed, Fixed
 ### Community 533 - "put_public_access_block"
 Cohesion: 0.33
 Nodes (6): PublicAccessBlockConfiguration, put_public_access_block, required, args, boto3_name, response_attr
+
+### Community 534 - "DBInstanceManager"
+Cohesion: 0.13
+Nodes (5): CreateDBInstanceResult, DBInstanceManager, DBInstanceMessage, DeleteDBInstanceResult, ModifyDBInstanceResult
 
 ### Community 535 - "[0.8.0] - 2024-10-28"
 Cohesion: 0.50
@@ -2447,13 +2581,25 @@ Nodes (6): Bucket, Key, properties, transformer, pk, mapping
 Cohesion: 0.50
 Nodes (4): [0.9.0] - 2024-10-29, Added, Changed, Fixed
 
+### Community 538 - "inspector2/managers.yml"
+Cohesion: 0.40
+Nodes (4): DelegatedAdminAccount, Vulnerability, methods, readonly
+
 ### Community 541 - "Botocraft"
 Cohesion: 0.50
 Nodes (3): Amplify Hosting, AWS Managed Grafana, Botocraft
 
-### Community 542 - "KinesisShard"
-Cohesion: 0.13
-Nodes (3): KinesisShardManagerMixin, KinesisShard, test_kinesis_shard_pk_is_stream_scoped_ordered_dict()
+### Community 542 - "services/kinesis.py"
+Cohesion: 0.10
+Nodes (8): KinesisShardManagerMixin, ConsumerDescription, HashKeyRange, KinesisEnhancedMetrics, KinesisShardManager, KinesisWarmThroughput, SequenceNumberRange, StreamDescriptionSummary
+
+### Community 543 - "FindingsReport"
+Cohesion: 0.40
+Nodes (5): arn_key, bespoke, primary_key, readonly, FindingsReport
+
+### Community 544 - "Service Gaps And Exceptions"
+Cohesion: 0.40
+Nodes (4): Authoring stance, Bespoke pressure, Context-required surfaces, Service Gaps And Exceptions
 
 ### Community 546 - "Audience"
 Cohesion: 0.50
@@ -2487,13 +2633,13 @@ Nodes (5): alternate_name, fields, QuoteEscapeCharacter, docstring, CSVInput
 Cohesion: 0.50
 Nodes (4): SubjectType, default, docstring, python_type
 
-### Community 557 - "AmplifyWebhookManager"
-Cohesion: 0.15
-Nodes (4): AmplifyWebhookManager, DeleteWebhookResult, GetWebhookResult, UpdateWebhookResult
-
 ### Community 559 - "[0.10.0] - 2024-10-31"
 Cohesion: 0.67
 Nodes (3): [0.10.0] - 2024-10-31, Added, Fixed
+
+### Community 560 - "Marker"
+Cohesion: 0.40
+Nodes (5): Marker, fields, default, required, ListHostedZonesResponse
 
 ### Community 561 - "schema"
 Cohesion: 0.50
@@ -2511,33 +2657,33 @@ Nodes (4): start, boto3_name, decorators, response_attr
 Cohesion: 0.50
 Nodes (4): args, boto3_name, response_attr, delete_public_access_block
 
-### Community 567 - "[0.13.0] - 2025-05-02"
-Cohesion: 0.67
-Nodes (3): [0.13.0] - 2025-05-02, Changed, Fixed
+### Community 567 - "mixins"
+Cohesion: 0.60
+Nodes (5): mixins, mixins, import_path, name, mixins
 
 ### Community 568 - "Tag"
 Cohesion: 0.50
 Nodes (4): Tag, fields, LifecycleRuleFilter, rename
 
+### Community 569 - "packageManager"
+Cohesion: 0.50
+Nodes (4): packageManager, python_type, VulnerablePackage, fields
+
 ### Community 570 - "[0.15.0] - 2025-05-16"
 Cohesion: 0.67
 Nodes (3): [0.15.0] - 2025-05-16, Added, Fixed
 
-### Community 572 - "[0.17.11] - 2025-09-03"
-Cohesion: 0.67
-Nodes (3): [0.17.11] - 2025-09-03, Changed, Fixed
-
-### Community 575 - "[0.17.4] - 2025-06-10"
-Cohesion: 0.67
-Nodes (3): [0.17.4] - 2025-06-10, Changed, Fixed
+### Community 574 - "Task 2: `save()` and `delete()` use the model's session"
+Cohesion: 0.08
+Nodes (9): ModelIdentityMixin, BotocraftError, CannotCreateError, CannotDeleteError, NotUpdatableError, [0.17.2] - 2025-06-02, Changed, Fixed (+1 more)
 
 ### Community 576 - "[0.17.7] - 2025-08-06"
 Cohesion: 0.67
 Nodes (3): [0.17.7] - 2025-08-06, Changed, Fixed
 
-### Community 578 - "[0.20.0] - 2025-09-18"
-Cohesion: 0.67
-Nodes (3): [0.20.0] - 2025-09-18, Added, Fixed
+### Community 578 - "test_amplify.py"
+Cohesion: 0.07
+Nodes (17): _app_manager(), _app_payload(), _branch_manager(), _branch_payload(), _input_shape(), test_create_app_rejects_unknown_or_missing_fields(), test_create_app_sends_request_fields_only(), test_create_branch_stamps_app_id() (+9 more)
 
 ### Community 579 - "[0.20.1] - 2025-10-02"
 Cohesion: 0.67
@@ -2559,10 +2705,6 @@ Nodes (3): [0.21.3] - 2025-11-11, Changed, Fixed
 Cohesion: 0.67
 Nodes (3): [0.21.6] - 2026-01-20, Changed, Fixed
 
-### Community 584 - "[0.24.1] - 2026-04-06"
-Cohesion: 0.67
-Nodes (3): [0.24.1] - 2026-04-06, Changed, Fixed
-
 ### Community 585 - "[0.25.1] - 2026-04-22"
 Cohesion: 0.67
 Nodes (3): [0.25.1] - 2026-04-22, Changed, Fixed
@@ -2571,25 +2713,41 @@ Nodes (3): [0.25.1] - 2026-04-22, Changed, Fixed
 Cohesion: 0.67
 Nodes (3): [0.26.0] - 2026-05-14, Added, Fixed
 
-### Community 587 - "[0.27.0] - 2026-05-18"
-Cohesion: 0.67
-Nodes (3): [0.27.0] - 2026-05-18, Added, Fixed
-
 ### Community 588 - "[0.30.2] - 2026-06-11"
 Cohesion: 0.67
 Nodes (3): [0.30.2] - 2026-06-11, Added, Changed
-
-### Community 591 - "[0.35.2] - 2026-10-20"
-Cohesion: 0.67
-Nodes (3): [0.35.2] - 2026-10-20, Changed, Fixed
 
 ### Community 592 - "[0.7.0] - 2024-10-18"
 Cohesion: 0.67
 Nodes (3): [0.7.0] - 2024-10-18, Added, Changed
 
-### Community 611 - "OpenSearchPackageManager"
-Cohesion: 0.15
-Nodes (4): CreatePackageResponse, DeletePackageResponse, OpenSearchPackageManager, UpdatePackageResponse
+### Community 597 - "[0.14.0] - 2025-05-14"
+Cohesion: 0.67
+Nodes (3): [0.14.0] - 2025-05-14, Added, Fixed
+
+### Community 598 - "[0.17.11] - 2025-09-03"
+Cohesion: 0.67
+Nodes (3): [0.17.11] - 2025-09-03, Changed, Fixed
+
+### Community 599 - "[0.17.4] - 2025-06-10"
+Cohesion: 0.67
+Nodes (3): [0.17.4] - 2025-06-10, Changed, Fixed
+
+### Community 603 - "[0.20.0] - 2025-09-18"
+Cohesion: 0.67
+Nodes (3): [0.20.0] - 2025-09-18, Added, Fixed
+
+### Community 606 - "[0.27.0] - 2026-05-18"
+Cohesion: 0.67
+Nodes (3): [0.27.0] - 2026-05-18, Added, Fixed
+
+### Community 612 - "TestInstanceModelMixinTunnel"
+Cohesion: 0.12
+Nodes (3): _ssm_parameters(), TestInstanceModelMixinTunnel, capture_popen()
+
+### Community 613 - "[0.30.1] - 2026-06-09"
+Cohesion: 0.67
+Nodes (3): [0.30.1] - 2026-06-09, Added, Changed
 
 ### Community 614 - "put_acl"
 Cohesion: 0.67
@@ -2627,37 +2785,57 @@ Nodes (3): [0.17.6] - 2025-08-06, Changed, Fixed
 Cohesion: 0.67
 Nodes (3): [0.22.0] - 2026-02-06, Added, Changed
 
-### Community 644 - "[0.24.0] - 2026-04-03"
+### Community 637 - "[0.24.1] - 2026-04-06"
+Cohesion: 0.67
+Nodes (3): [0.24.1] - 2026-04-06, Changed, Fixed
+
+### Community 651 - "[0.30.4] - 2026-07-28"
+Cohesion: 0.67
+Nodes (3): [0.30.4] - 2026-07-28, Changed, Fixed
+
+### Community 727 - "[0.13.0] - 2025-05-02"
+Cohesion: 0.67
+Nodes (3): [0.13.0] - 2025-05-02, Changed, Fixed
+
+### Community 731 - "[0.24.0] - 2026-04-03"
 Cohesion: 0.67
 Nodes (3): [0.24.0] - 2026-04-03, Added, Fixed
 
+### Community 732 - "[0.35.2] - 2026-10-20"
+Cohesion: 0.67
+Nodes (3): [0.35.2] - 2026-10-20, Changed, Fixed
+
 ### Community 747 - "services/s3.py"
 Cohesion: 0.02
-Nodes (61): AccessControlPolicy, BucketLifecycleConfiguration, CommonPrefix, ContinuationEvent, CSVOutput, Delete, DeletedObject, DeleteMarkerEntry (+53 more)
+Nodes (60): AccessControlPolicy, BucketLifecycleConfiguration, CommonPrefix, ContinuationEvent, CSVOutput, Delete, DeletedObject, DeleteMarkerEntry (+52 more)
+
+### Community 796 - "stubbed"
+Cohesion: 0.33
+Nodes (3): _add(), stubbed(), test_list_versions_empty()
 
 ### Community 953 - "services/sesv2.py"
-Cohesion: 0.02
-Nodes (52): Attachment, ConfigurationOverrides, DefaultSigningScheme, DeleteConfigurationSetResponse, DeleteContactListResponse, DeleteDedicatedIpPoolResponse, DeleteEmailTemplateResponse, DeleteMultiRegionEndpointResponse (+44 more)
+Cohesion: 0.04
+Nodes (28): _as_payload(), configuration_set_names_to_models(), wrapper(), deliverability_test_report_response_to_model(), wrapper(), email_identity_response_to_model(), wrapper(), email_identity_summaries_to_models() (+20 more)
 
 ## Knowledge Gaps
 - **1 isolated node(s):** `botocraft`
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 7523 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **664 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 7990 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **622 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `Boto3Model` connect `Boto3Model` to `services/ec2.py`, `services/bedrock.py`, `services/bedrock_runtime.py`, `VpnGatewayManager`, `test_amplify.py`, `services/ecs.py`, `services/inspector2.py`, `wrapper`, `services/codebuild.py`, `PipelineManager`, `test_datasync.py`, `IAMRoleManager`, `services/codepipeline.py`, `DocDBClusterManager`, `EC2VpcEndpointManager`, `services/cloudwatch.py`, `AutomatedReasoningPolicyManager`, `QueueManager`, `ManagedGrafanaWorkspaceManager`, `EC2 examples (verified)`, `ECRImageManager`, `services/bedrock_agentcore_control.py`, `SESTemplate`, `Task`, `SecretManager`, `PrimaryBoto3ModelQuerySet`, `TaskDefinitionManager`, `IAMAccessKeyManager`, `ProvisionedModelThroughput`, `SyncBlockerContext`, `ConversationManager`, `mixins/sesv2.py`, `CapacityProvider`, `ProjectManager`, `test_ses.py`, `ACMCertificateManager`, `.sessionize`, `patch`, `EC2TagsManagerMixin`, `DocDBClusterParameterGroup`, `BuildBatch`, `amplify_stamp_app_id`, `AMIManager`, `LogGroupManager`, `TestValuesAndValuesList`, `test_datasync_workflow.py`, `mixins/kinesis.py`, `eventbridge/ecr.py`, `mixins/bedrock_runtime.py`, `FilterCriteria`, `test_sesv2.py`, `.serialize`, `AutomatedReasoningPolicyTestCaseManager`, `Boto3ModelManagerFilter`, `SESCustomVerificationEmailTemplate`, `BedrockEventStream`, `Boto3ModelManager`, `ServiceManager`, `NetworkInterfaceManager`, `SnapshotManager`, `FlowLogManager`, `MetricAlarmManager`, `botocraft/datasync.py`, `LogGroupField`, `BucketManager`, `test_s3_object.py`, `MountTarget`, `Daemon`, `unittest_mock`, `IAMGroupManager`, `single_docdb_instance_include_tags`, `Inspector2FilterManager`, `mixins/inspector2.py`, `ReplicationConfiguration`, `CacheParameterGroupManager`, `IAMUserManager`, `CodeConnectionsResponseHelper`, `EmailTemplate`, `object_create_return_model`, `MultiRegionEndpoint`, `ContactList`, `InstanceProfileManager`, `BucketManagerMixin`, `CacheClusterManager`, `ReplicationGroupManager`, `services/logs.py`, `DedicatedIpPoolManager`, `KinesisStream`, `Build`, `NetworkAclManager`, `RepositoryManager`, `ecs_service_deployments_only`, `EventBus`, `._get_bucket_logging_configuration`, `MarketplaceModelEndpointManager`, `ReportGroupManager`, `TestRelationshipValuesAndValuesList`, `add_attributes_for_list`, `SESConfigurationSet`, `.start_execution`, `test_abstract_filter.py`, `RecursionError workarounds`, `services/grafana.py`, `test_eventbridge.py`, `ec2_instance_only`, `ServiceRevisionManager`, `CacheSecurityGroupManager`, `AccessPoint`, `registry_response_to_registry`, `InstanceManager`, `IAMPolicyVersionManager`, `FileSystemManager`, `FoundationModelManager`, `AgentCoreGatewayRule`, `PolicyEngine`, `DataSyncLocationNfs`, `DataSyncLocationObjectStorage`, `Parameter`, `test_abstract_queryset.py`, `DataSyncLocationSmb`, `mixins/datasync.py`, `SchemaManager`, `discoverer_response_to_discoverer`, `test_bedrock_runtime.py`, `DataSyncLocationEfs`, `DeregisterEndPointsOutput`, `AppManager`, `EvaluationJobManager`, `DiscovererManager`, `VulnerabilityManagerMixin`, `GuardrailManager`, `ScheduledActionManager`, `AgentCoreHarnessManager`, `services/datasync.py`, `DataSyncLocationFsxOntap`, `DataSyncLocationFsxOpenZfs`, `LaunchTemplateManager`, `RelatedModel`, `.set_session`, `CognitoUserManager`, `DataSyncLocationFsxWindows`, `Global model-name collisions`, `ResponseStream`, `EventBusManager`, `Tenant`, `AutoScalingGroupManager`, `AgentCoreAgentRuntimeManager`, `AgentCoreAgentRuntimeEndpoint`, `FleetManager`, `SESReceiptRuleSet`, `PolicyManager`, `AgentCoreGatewayManager`, `AgentCoreMemoryManager`, `AgentCoreOauth2CredentialProviderManager`, `ModelCustomizationJobManager`, `AgentCoreHarnessEndpointManager`, `ExpressGatewayService`, `ScalableTargetManager`, `AgentCorePaymentCredentialProviderManager`, `.get`, `PrimaryBoto3Model`, `ConverseStreamOutput`, `ListenerManager`, `RuleManager`, `FindingsReportManager`, `SuppressedDestinationManager`, `ListLocationsResponse`, `AgentCoreApiKeyCredentialProvider`, `CustomModelManager`, `DhcpOptionsManager`, `PlacementGroupManager`, `RevokeSecurityGroupIngressResult`, `DescribeLoadBalancerPoliciesOutput`, `CisScanConfigurationManager`, `DelegatedAdminAccountManager`, `AgentCoreGatewayTargetManager`, `AgentCorePolicyGeneration`, `AgentCoreMemoryRecordManager`, `AddAvailabilityZonesOutput`, `AttachLoadBalancerToSubnetsOutput`, `DescribeClassicELBAttributesResponse`, `DescribeTagsOutput`, `DetachLoadBalancerFromSubnetsOutput`, `RemoveAvailabilityZonesOutput`, `DescribeEndPointStateOutput`, `ModifyLoadBalancerAttributesOutput`, `.list`, `InferenceProfileManager`, `PrimaryBoto3ModelQuerySet`, `ConfigurationSetManager`, `PromptRouterManager`, `EnforcedGuardrailsConfigurationManager`, `.list`, `LaunchTemplateVersionManager`, `CognitoUserPoolManager`, `.update_attributes`, `S3ObjectManager`, `.batch_delete`, `Model Collisions And Tags`, `test_schemas.py`, `ApplicationAutoscalingSuspendedState`, `Content`, `CognitoUserPoolClientManager`, `.list`, `DescribeLoadBalancerPolicyTypesOutput`, `RegisterEndPointsOutput`, `PredictiveScalingMetric`, `ECRAttribute`, `CognitoGroupManager`, `ClassicELB`, `CognitoIdentityProviderManager`, `CognitoResourceServerManager`, `IAMSSHPublicKeyManager`, `ApplySecurityGroupsToLoadBalancerOutput`, `OpenSearchVpcEndpointManager`, `AutoScalingAcceleratorCountRequest`, `SESReceiptFilterManager`, `HostedZoneManager`, `EventRule_purge_CreatedBy_attribute`, `DBInstanceManager`, `streams_include_tags`, `Quick reference`, `.create`, `.create`, `OpenSearchDomainManager`, `.list`, `TagSpecification`, `AutoScalingActivity`, `.list`, `ECSAttachment`, `NetworkConfiguration`, `CopyImageResult`, `LoadBalancerManager`, `TargetGroupManager`, `KinesisStreamManager`, `.list`, `.create`, `.delete`, `.disable_deregistration_protection`, `.enable_deregistration_protection`, `AmplifyWebhookManager`, `CreateSecurityGroupResult`, `DeleteSecurityGroupResult`, `.get`, `.list`, `.list`, `.get`, `.list`, `.list`, `.list`, `ACMRenewalSummary`, `ACMUpdateSummary`, `ExtendedKeyUsage`, `Backend`, `CacheConfig`, `JobConfig`, `JobSummary`, `ProductionBranch`, `SubDomain`, `Alarm`, `ApplicationAutoscalingPredefinedMetricSpecification`, `ApplicationAutoscalingPredictiveScalingPolicyConfiguration`, `ApplicationAutoscalingScalableTargetAction`, `.assume_with_saml`, `ApplicationAutoscalingStepScalingPolicyConfiguration`, `PredictiveScalingMetricDimension`, `PredictiveScalingPredefinedMetricPairSpecification`, `TargetTrackingMetricStat`, `OpenSearchPackageManager`, `StepAdjustment`, `AutoScalingAvailabilityZoneImpairmentPolicy`, `.change`, `AutoScalingCapacityReservationSpecification`, `AutoScalingCpuPerformanceFactorRequest`, `AutoScalingInstanceReusePolicy`, `AutoScalingLaunchTemplate`, `AutoScalingMixedInstancesPolicy`, `Filters`, `AutoScalingNetworkInterfaceCountRequest`, `WebsiteConfiguration`, `.send`, `AutoScalingOperator`, `.assume_with_web_identity`, `AutoScalingTagDescription`, `AutoScalingTotalLocalStorageGBRequest`, `MemoryGiBPerVCpuRequest`, `Amount`, `ApplicationAutoscalingCustomizedMetricSpecification`, `AuthorizeSecurityGroupIngressResult`, `Branch`, `BranchFilter`, `MetricDimension`, `PredictiveScalingMetricDataQuery`, `AgentCoreNetworkConfiguration`, `ApiGatewayToolFilter`, `AutoScalingCapacityReservationTarget`, `CedarPolicy`, `ConfigurationBundleReference`, `AutoScalingInstanceReference`, `IKEVersionsListValue`, `CustomTransformConfiguration`, `AutoScalingLaunchTemplateSpecification`, `FilesystemConfiguration`, `AutoScalingWarmPoolConfiguration`, `GatewayPolicyEngineConfiguration`, `IssuerConfigurationType`, `GithubOauth2ProviderConfigOutput`, `HarnessHookTarget`, `AvailableLimits`, `HarnessInlineFunctionConfig`, `HarnessMemoryConfiguration`, `IamPrincipal`, `InterceptorPayloadFilter`, `KinesisResource`, `McpTargetConfiguration`, `MessageBasedTrigger`, `OnBehalfOfTokenExchangeConfigType`, `EmbeddedCryptoWallet`, `PolicySummary`, `LinkedAccountEmail`, `PrivateKeySource`, `ProtocolConfiguration`, `AudioSource`, `NetworkCardInfo`, `GuardrailAutomatedReasoningLogicWarning`, `GuardrailAutomatedReasoningNoTranslationsFinding`, `GuardrailAutomatedReasoningTranslationOption`, `GuardrailManagedWord`, `ImageSource`, `InternalServerException`, `OutputFormat`, `GuardrailConverseImageBlock`, `ReasoningContentBlock`, `ToolSpecification`, `TimeBasedTriggerInput`, `UpdatedHarnessMemoryConfiguration`, `UpdatedDescription`, `SummaryMemoryStrategyInput`, `DeletePaymentSessionResponse`, `EventMetadataFilterExpression`, `ExtractionJob`, `ExtractionJobFilterInput`, `LeftExpression`, `LinkedAccount`, `LinkedAccountOAuth2`, `LinkedAccountSms`, `MemoryContent`, `MemoryJsonData`, `MemoryRecordOutput`, `MemoryRecordUpdateInput`, `MessageMetadata`, `PaymentInstrumentDetails`, `PaymentSessionSummary`, `UserAttributeUpdateSettingsType`, `TokenValidityUnitsType`, `AccountRecoverySettingType`, `AcrLevelConfigType`, `AdminGetUserResponse`, `AnalyticsConfigurationType`, `CustomSMSLambdaVersionConfigType`, `FailoverType`, `KeyConfigurationType`, `LambdaConfigType`, `DeleteLoadBalancerPolicyOutput`, `ListenerDescription`, `DnsEntry`, `MessageTemplateType`, `NumberAttributeConstraintsType`, `DescribeSecurityGroupsResult`, `PasswordPolicyType`, `HttpHeaderConditionConfig`, `ProviderDescription`, `DBClusterMember`, `SignInPolicyType`, `UserPoolAddOnsType`, `UsernameConfigurationType`, `ResourceServerScopeType`, `UserPoolDescriptionType`, `UserPoolClientDescription`, `DBClusterRole`, `EbsBlockDevice`, `DocDBPendingModifiedValues`, `AcceleratorCountRequest`, `CapacityReservationSpecification`, `AttachedPermissionsBoundary`, `CapacityReservationSpecificationResponse`, `EC2PrivateDnsNameOptionsOnLaunch`, `CpuPerformanceFactor`, `DeleteLaunchTemplateVersionsResponseSuccessItem`, `InstanceIpv4Prefix`, `services/s3.py`, `DnsOptionsSpecification`, `EC2BlockDeviceMapping`, `InstanceMetadataOptionsResponse`, `EC2BlockPublicAccessStates`, `EC2CpuOptions`, `EC2EbsOptimizedInfo`, `EC2EfaInfo`, `EC2FpgaInfo`, `EC2IamInstanceProfile`, `InstancePrivateIpAddress`, `EC2NetworkInfo`, `Ipv4PrefixSpecificationResponse`, `EC2NeuronInfo`, `Ipv6Range`, `EC2PlacementGroupInfo`, `EC2ProcessorInfo`, `EC2ProvisionedBandwidth`, `EC2ResponseError`, `ReplicationStatusType`, `ImageWatermark`, `InstanceAcceleratorCount`, `InstanceAcceleratorTotalMemoryMiB`, `DeleteMessageBatchResultEntry`, `LaunchTemplateInstanceMetadataOptions`, `ParameterMetadata`, `InstanceBlockDeviceMapping`, `InstanceBlockDeviceMappingSpecification`, `InstanceMaintenanceOptionsRequest`, `InstanceNetworkInterfaceAssociation`, `LaunchTemplateNetworkPerformanceOptionsRequest`, `InstanceNetworkInterfaceAttachment`, `InstanceNetworkPerformanceOptions`, `InstanceSecondaryInterfacePrivateIpAddress`, `InstanceTypeItem`, `InternetGatewayAttachment`, `Ipv4PrefixSpecificationRequest`, `LaunchTemplateBlockDeviceMapping`, `LaunchTemplateCpuOptions`, `LaunchTemplateEnaSrdUdpSpecification`, `LaunchTemplateHibernationOptions`, `NetworkInterfaceAssociation`, `LaunchTemplateIamInstanceProfileSpecificationRequest`, `Route53DelegationSet`, `NetworkInterfacePrivateIpAddress`, `Phase1DHGroupNumbersListValue`, `LaunchTemplateInstanceRequirements`, `LaunchTemplateInstanceSecondaryInterfaceSpecificationRequest`, `LaunchTemplatePrivateDnsNameOptions`, `ProductCode`, `NetworkInterfacePermission`, `OperatorResponse`, `PeeringConnectionOptions`, `Phase2DHGroupNumbersListValue`, `Phase2DHGroupNumbersRequestListValue`, `Phase2EncryptionAlgorithmsListValue`, `Phase2EncryptionAlgorithmsRequestListValue`, `RouteTableAssociation`, `ImageTagMutabilityExclusionFilter`, `DeleteReceiptFilterResponse`, `ListImagesFilter`, `FileSystemSize`, `AddTagsOutput`, `ClassicELBAccessLog`, `VpcPeeringConnectionOptionsDescription`, `VpcPeeringConnectionStateReason`, `SecurityGroupIdentifier`, `VpnTunnelLogOptions`, `CreateLoadBalancerListenerOutput`, `SpotMarketOptions`, `SubnetConfiguration`, `PolicyDescription`, `VpnAdditionalKeyExchangeRequest`, `VpcEncryptionControlExclusions`, `JwtValidationActionAdditionalClaim`, `JwtValidationActionConfig`, `EnhancedImageScanFinding`, `DestinationToCreate`, `EFSPosixUser`, `EventsNetworkConfiguration`, `EventsRetryPolicy`, `EFSRootDirectory`, `ModifyAdditionalStorageVolume`, `CloudWatchLogsDestinationDetails`, `EC2SecurityGroup`, `ElastiCacheAuthentication`, `ElastiCacheDestinationDetails`, `ElastiCacheEndpoint`, `CrossAccountPrimaryType`, `CrossAccountReplicaEntry`, `ElastiCacheScaleConfig`, `NodeGroupConfiguration`, `ReplicationGroupPendingModifiedValues`, `STSTrustedIdentityPropagationContext`, `BackendServerDescription`, `ClassicELBHealthCheck`, `ClassicELBInstanceState`, `DeleteAccessPointOutput`, `PolicyAttributeDescription`, `PolicyAttributeTypeDescription`, `RemoveTagsOutput`, `SetLoadBalancerPoliciesOfListenerOutput`, `ElbV2IpamPools`, `ElbV2TargetGroupStickinessConfig`, `HostHeaderConditionConfig`, `LoadBalancerAddress`, `PathPatternConditionConfig`, `TargetGroupTuple`, `SourceIpConditionConfig`, `ResponseCodeMatcher`, `EventsAppSyncParameters`, `HostedZoneSummary`, `EventsAwsVpcConfiguration`, `EventsHttpParameters`, `EventsKinesisParameters`, `EventsLogConfig`, `EventsPlacementConstraint`, `EventsSqsParameters`, `PutEventsRequestEntry`, `PutEventsResultEntry`, `RemoveTargetsResultEntry`, `RunCommandTarget`, `AuthenticationSummary`, `AwsSsoAuthentication`, `NetworkAccessConfiguration`, `PermissionEntry`, `SamlAuthentication`, `UpdateError`, `VpcConfiguration`, `PolicyRole`, `PolicyUser`, `SSHPublicKeyMetadata`, `AccountAggregation`, `AccountAggregationResponse`, `AggregationResponse`, `AmiAggregation`, `AwsEcrContainerAggregationResponse`, `AwsLambdaFunctionDetails`, `CisaData`, `CodeFilePath`, `CodeRepositoryAggregationResponse`, `CodeVulnerabilityDetails`, `ContainerImageAggregationResponse`, `Cvss2`, `Cvss3`, `CvssScore`, `CvssScoreAdjustment`, `CvssScoreDetails`, `Ec2InstanceAggregation`, `Ec2InstanceAggregationResponse`, `Epss`, `Evidence`, `ExploitObserved`, `FindingDetail`, `FindingDetailsError`, `FindingTypeAggregationResponse`, `ImageLayerAggregation`, `Inspector2Resource`, `LambdaFunctionAggregation`, `LambdaFunctionAggregationResponse`, `LambdaLayerAggregationResponse`, `LambdaVpcConfig`, `MachineImageDetails`, `NetworkPath`, `NetworkReachabilityDetails`, `PackageAggregation`, `PackageAggregationResponse`, `PortRange`, `PortRangeFilter`, `ServerlessFunction`, `VulnerablePackage`, `TitleAggregation`, `VmInstanceAggregation`, `RepositoryAggregationResponse`, `KinesisWarmThroughput`, `StreamDescriptionSummary`, `SequenceNumberRange`, `KeyListEntry`, `KMSMultiRegionConfiguration`, `AdvancedSecurityOptionsStatus`, `AIMLOptionsInput`, `AutomatedSnapshotPauseOptionsStatus`, `AutomatedSnapshotPauseRequestOptions`, `AutoTuneOptionsStatus`, `ClusterConfigStatus`, `DeploymentStrategyOptionsStatus`, `DescribePackagesFilter`, `EncryptionAtRestOptionsStatus`, `EngineModeStatus`, `Route53Coordinates`, `IdentityCenterOptionsStatus`, `IPAddressTypeStatus`, `JWTOptionsInput`, `LogPublishingOption`, `NaturalLanguageQueryGenerationOptionsInput`, `NaturalLanguageQueryGenerationOptionsOutput`, `NodeOption`, `NodeToNodeEncryptionOptionsStatus`, `OffPeakWindowOptionsStatus`, `OpenSearchAdvancedSecurityOptions`, `OpenSearchAutomatedSnapshotPauseOptions`, `services/sesv2.py`, `OpenSearchAutoTuneOptions`, `OpenSearchChangeProgressDetails`, `OpenSearchClusterConfig`, `OpenSearchCognitoOptions`, `OpenSearchColdStorageOptions`, `OpenSearchDeploymentStrategyOptions`, `OpenSearchDomainConfig`, `OpenSearchDryRunProgressStatus`, `OpenSearchDryRunResults`, `OpenSearchDuration`, `OpenSearchEBSOptions`, `OpenSearchErrorDetails`, `OpenSearchIdentityCenterOptions`, `OpenSearchMasterUserOptions`, `OpenSearchNodeConfig`, `OpenSearchPackageVendingOptions`, `OpenSearchServiceSoftwareOptions`, `OpenSearchSnapshotOptions`, `OpenSearchSoftwareUpdateOptions`, `OpenSearchVPCDerivedInfo`, `OpenSearchVpcEndpointSummary`, `OpenSearchZoneAwarenessConfig`, `VersionStatus`, `VPCDerivedInfoStatus`, `SoftwareUpdateOptionsStatus`, `UseCaseStatus`, `ValidationFailure`, `AdditionalStorageVolume`, `DBParameterGroupStatus`, `DBSecurityGroupMembership`, `DomainMembership`, `Outpost`, `RDSCertificateDetails`, `RDSAvailabilityZone`, `RDSPrimaryEndpoint`, `RDSPendingModifiedValues`, `Change`, `ChangeBatch`, `CidrCollectionChange`, `HostedZoneFeatures`, `ResourceRecord`, `Route53AliasTarget`, `Route53CidrRoutingConfig`, `Route53GeoProximityLocation`, `ReplicaRegionType`, `SecretsFilter`, `DeleteReceiptRuleSetResponse`, `EventDestination`, `GetCustomVerificationEmailTemplateResponse`, `SESCloudWatchDestination`, `SESSNSDestination`, `SESTrackingOptions`, `SESDeliveryOptions`, `SESReputationOptions`, `SESWorkmailAction`, `SESStopAction`, `SESAddHeaderAction`, `SESSNSAction`, `ReceiptAction`, `ReceiptRule`, `SESDeleteConfigurationSetResponse`, `ChangeMessageVisibilityBatchRequestEntry`, `DeleteMessageBatchRequestEntry`, `MessageSystemAttributeValue`, `STSAssumedRoleUser`, `EventsSageMakerPipelineParameters`?**
-  _High betweenness centrality (0.349) - this node is a cross-community bridge._
+- **Why does `Boto3Model` connect `Boto3Model` to `services/ec2.py`, `services/bedrock.py`, `services/bedrock_runtime.py`, `amplify_stamp_app_id`, `VpnGatewayManager`, `Job`, `services/ecs.py`, `DataSyncWorkspace`, `services/inspector2.py`, `TaskDefinitionManager`, `SourceCredentialsManager`, `test_bedrock.py`, `test_bedrock_runtime.py`, `test_datasync.py`, `.serialize`, `EC2VpcEndpointManager`, `services/cloudwatch.py`, `services/grafana.py`, `mixins/amplify.py`, `ManagedGrafanaWorkspaceManager`, `EC2 examples (verified)`, `services/bedrock_agentcore_control.py`, `SESTemplate`, `resolve_list_forward_ref_shadowing`, `services/iam.py`, `Task`, `SecretManager`, `CapacityProvider`, `ProvisionedModelThroughput`, `ConversationManager`, `single_docdb_cluster_include_tags`, `ProjectManager`, `test_ses.py`, `ACMCertificateManager`, `.sessionize`, `test_ecs.py`, `EC2TagsManagerMixin`, `Boto3ModelManagerFilter`, `mixins/inspector2.py`, `AutomatedReasoningPolicyBuildWorkflowManager`, `AMIManager`, `botocraft/datasync.py`, `QueryDefinition`, `TestValuesAndValuesList`, `botocraft/datasync.py`, `IAMPolicyManager`, `eventbridge/ecr.py`, `mixins/bedrock_runtime.py`, `TestEmailIdentityManager`, `AutoScalingGroupManager`, `SESCustomVerificationEmailTemplate`, `BedrockEventStream`, `test_inspector2_coverage.py`, `mixins/kinesis.py`, `ServiceManager`, `InstanceManager`, `SnapshotManager`, `FlowLogManager`, `LoadBalancerManager`, `mixins/grafana.py`, `MetricAlarmManager`, `AmplifyBranchManager`, `services/logs.py`, `BucketManager`, `test_s3_object.py`, `convert_log_group_tags`, `unittest_mock`, `mixins/iam.py`, `single_docdb_instance_include_tags`, `Inspector2FilterManager`, `CacheParameterGroupManager`, `CodeConnectionsResponseHelper`, `object_create_return_model`, `TaskSetManager`, `InstanceProfileManager`, `BucketManagerMixin`, `test_eventbridge.py`, `KinesisStream`, `test_grafana.py`, `LogGroup`, `mixins/kinesis.py`, `NetworkAclManager`, `ECRImageManager`, `.render`, `._get_bucket_logging_configuration`, `MarketplaceModelEndpointManager`, `services/codebuild.py`, `EvaluationJobManager`, `add_attributes_for_list`, `SESConfigurationSet`, `.start_execution`, `ManagedGrafanaServiceAccountTokenManager`, `test_abstract_filter.py`, `AgentCoreEventManager`, `DataSyncLocationFsxOpenZfs`, `ec2_instance_only`, `.list`, `DataSyncLocationHdfs`, `CacheSecurityGroupManager`, `registry_response_to_registry`, `test_efs.py`, `AutomatedReasoningPolicyManager`, `AgentCoreGatewayRule`, `test_model_reservation.py`, `DataSyncLocationNfs`, `amplify_sync_tags`, `Parameter`, `LogGroupManager`, `mixins/datasync.py`, `DataSyncLocationObjectStorage`, `test_schemas.py`, `ClassicELBManagerMixin`, `TestBedrockRuntimeMixins`, `DataSyncLocationEfs`, `DeregisterEndPointsOutput`, `AppManager`, `DataSyncLocationSmb`, `mixins/codepipeline.py`, `mixins/ses.py`, `Boto3ModelManager`, `DiscovererManager`, `ECRImageMixin`, `GuardrailManager`, `ScheduledActionManager`, `AgentCoreHarnessManager`, `services/datasync.py`, `test_codeconnections.py`, `services/docdb.py`, `LaunchTemplateManager`, `RelatedModel`, `CognitoUserManager`, `InternetGatewayManager`, `OpenSearchPackageManager`, `ResponseStream`, `TenantManager`, `AgentCoreAgentRuntimeManager`, `AgentCoreAgentRuntimeEndpoint`, `ConverseStreamOutput`, `TagsDictMixin`, `SESReceiptRuleSet`, `AgentCoreGateway`, `CacheClusterManager`, `AgentCoreOauth2CredentialProvider`, `AgentCoreHarnessEndpointManager`, `ExpressGatewayService`, `services/test_codepipeline.py`, `DataSyncLocationFsxOntap`, `AgentCorePaymentCredentialProviderManager`, `IAMLoginProfileManager`, `PrimaryBoto3Model`, `ReplicationGroupManager`, `CognitoIdentityProviderManager`, `DataSyncLocationAzureBlobManager`, `CognitoResourceServerManager`, `SuppressedDestinationManager`, `OpenSearchVpcEndpointManager`, `ListenerManager`, `RuleManager`, `AgentCoreApiKeyCredentialProvider`, `DhcpOptionsManager`, `PlacementGroupManager`, `ConfigurationSetManager`, `DescribeLoadBalancerPoliciesOutput`, `.list`, `DedicatedIpPoolManager`, `AgentCoreGatewayTargetManager`, `ScalingPolicyManager`, `AddAvailabilityZonesOutput`, `AttachLoadBalancerToSubnetsOutput`, `DescribeClassicELBAttributesResponse`, `DescribeTagsOutput`, `DetachLoadBalancerFromSubnetsOutput`, `RemoveAvailabilityZonesOutput`, `DescribeEndPointStateOutput`, `ModifyLoadBalancerAttributesOutput`, `wrapper`, `services/sesv2.py`, `PromptRouterManager`, `EnforcedGuardrailsConfigurationManager`, `sync_configuration_response_to_sync_configuration`, `ActionType`, `FindingManager`, `Route53CidrCollectionManager`, `PrimaryBoto3ModelQuerySet`, `Route53QueryLoggingConfigManager`, `Policy`, `S3ObjectManager`, `ModelInvocationLoggingConfigurationManager`, `LaunchTemplateVersionManager`, `ElastiCacheUserGroupManager`, `MultiRegionEndpoint`, `FoundationModelAgreementManager`, `DescribeLoadBalancerPolicyTypesOutput`, `RegisterEndPointsOutput`, `LaunchConfigurationManager`, `ECRAttribute`, `PolicyAttribute`, `ApplySecurityGroupsToLoadBalancerOutput`, `SESReceiptFilterManager`, `services/codepipeline.py`, `.list`, `HostedZoneManager`, `EventRuleManager`, `mixins/sqs.py`, `CognitoUserPoolDomainManager`, `ResourcePolicy`, `AgentCoreMemoryRecordManager`, `CreatePaymentInstrumentResponse`, `OpenSearchDomainManager`, `.list`, `AutoScalingActivity`, `ECSAttachment`, `NetworkConfiguration`, `.get`, `SyncBlockerManager`, `DBInstanceManager`, `services/kinesis.py`, `GetPaymentInstrumentResponse`, `CreateGroupResponse`, `GetPaymentSessionResponse`, `CreateRoleResponse`, `CreateUserResponse`, `.list_policies`, `Content`, `.list_attached_policies`, `StartPipelineExecutionOutput`, `CreatePaymentSessionResponse`, `.list_policies`, `CognitoListIdentitiesResponse`, `.list_attached_policies`, `ListUserPoolsResponse`, `TransformMixin`, `RevokeSecurityGroupIngressResult`, `AuthorizeSecurityGroupIngressResult`, `ACMResourceRecord`, `WebsiteConfiguration`, `.send`, `ACMUpdateSummary`, `MemoryGiBPerVCpuRequest`, `CertificateOptions`, `KeyUsage`, `CertificateSummary`, `AmplifyCertificate`, `AmplifyWafConfiguration`, `Backend`, `CacheConfig`, `JobConfig`, `AutoScalingInstanceMaintenancePolicy`, `ProductionBranch`, `SubDomainSetting`, `PredictiveScalingMetricStat`, `TargetTrackingMetricDataQuery`, `DistributionSegment`, `PredictiveScalingCustomizedMetricSpecification`, `TargetTrackingMetricStat`, `AutoScalingAvailabilityZoneDistribution`, `AutoScalingBlockDeviceMapping`, `ClassicELBInstance`, `AutoScalingAvailabilityZoneImpairmentPolicy`, `.get`, `AutoScalingCapacityReservationSpecification`, `AutoScalingInstanceLifecyclePolicy`, `ClassicELBListener`, `AutoScalingInstanceRequirements`, `AutoScalingMemoryMiBRequest`, `AutoScalingInstanceMonitoring`, `AutoScalingOperator`, `EnabledMetric`, `LaunchTemplateOverrides`, `SuspendedProcess`, `AutoScalingMixedInstancesPolicy`, `Branch`, `DeletePaymentSessionResponse`, `EbsMapping`, `TrafficSourceIdentifier`, `LinkedAccountEmail`, `Amount`, `MemoryRecordCreateInput`, `DeletePaymentInstrumentResponse`, `MemoryRecordMetadataValue`, `EventMetadataFilterExpression`, `AnalyticsConfigurationType`, `ExtractionJob`, `FailoverType`, `MetadataValue`, `PayloadType`, `LinkedAccountSms`, `PaymentInstrumentDetails`, `MemoryJsonData`, `MemoryMetadataFilterExpression`, `PaymentInstrumentSummary`, `DescribeSecurityGroupsResult`, `SessionLimits`, `RightExpression`, `ContentBlock`, `ConverseStreamMetadataEvent`, `DocumentChunkLocation`, `GuardrailConverseImageBlock`, `GuardrailConverseTextBlock`, `GuardrailTextBlock`, `GuardrailWordPolicyAssessment`, `ACMHttpRedirect`, `MessageStopEvent`, `ToolUseBlockStart`, `ToolResultBlockStart`, `Tool`, `BatchRestrictions`, `ActionTypeIdentifier`, `DebugSession`, `JobSummary`, `services/s3.py`, `DockerServer`, `EnvironmentImage`, `EnvironmentLanguage`, `FleetStatus`, `LogsConfig`, `PredictiveScalingMetricDimension`, `LogsLocation`, `AutoScalingAcceleratorCountRequest`, `AutoScalingAcceleratorTotalMemoryMiBRequest`, `PhaseContext`, `ProjectArtifacts`, `ProjectBadge`, `ProjectCache`, `StopExecutionTrigger`, `AutoScalingNetworkInterfaceCountRequest`, `AutoScalingPerformanceFactorReferenceRequest`, `StageDeclaration`, `CustomDomainConfigType`, `ProjectFileSystemLocation`, `ProjectSource`, `ProjectSourceVersion`, `VerificationMessageTemplateType`, `RoutingType`, `PullRequestBuildPolicy`, `RegistryCredential`, `S3LogsConfig`, `ResolvedArtifact`, `ScalingConfigurationOutput`, `ReportExportConfig`, `ConnectionTrackingSpecificationResponse`, `SandboxSession`, `SSMSession`, `TestCaseFilter`, `SyncBlockerContext`, `EC2IamInstanceProfile`, `ActionDeclaration`, `EC2ResponseError`, `ActionTypeDeclaration`, `ActionTypeProperty`, `ArtifactStore`, `BlockerDeclaration`, `CreatePipelineOutput`, `GitBranchFilterCriteria`, `GitPullRequestFilter`, `GitTagFilterCriteria`, `DocDBCertificateDetails`, `InstanceNetworkInterfaceCount`, `InputArtifact`, `LambdaExecutorConfiguration`, `ServerlessV2ScalingConfigurationInfo`, `ListPipelinesOutput`, `InstanceTotalLocalStorageGB`, `PipelineVariableDeclaration`, `UnprocessedIdentityId`, `AdminDisableUserResponse`, `Phase2EncryptionAlgorithmsRequestListValue`, `AdminEnableUserResponse`, `ImageTagMutabilityExclusionFilter`, `DeleteReceiptFilterResponse`, `LaunchTemplateBlockDeviceMapping`, `IssuerConfigurationType`, `KeyConfigurationType`, `DocumentPageLocation`, `MessageTemplateType`, `StringAttributeConstraintsType`, `SmsConfigurationType`, `UsernameConfigurationType`, `LaunchTemplateInstanceSecondaryInterfaceSpecification`, `RecoveryOptionType`, `LaunchTemplateSecondaryInterfaceIpv6Address`, `ResourceServerScopeType`, `UserPoolClientDescription`, `DBClusterRole`, `NetworkInterfaceCountRequest`, `DocDBPendingModifiedValues`, `EnhancedImageScanFinding`, `ServerlessV2ScalingConfiguration`, `AttachmentEnaSrdSpecification`, `CpuPerformanceFactorRequest`, `EC2CloudWatchLogOptions`, `EC2InstanceTypeSpecification`, `VpcPeeringConnectionVpcInfo`, `TunnelOption`, `EC2ConnectionTrackingConfiguration`, `EC2ConnectionTrackingSpecification`, `EC2CpuOptions`, `EC2EnclaveOptions`, `RequestLaunchTemplateData`, `EC2NeuronInfo`, `EC2PrivateDnsNameOptionsOnLaunch`, `EC2ProvisionedBandwidth`, `ImageFailure`, `ElasticGpuSpecification`, `ElasticInferenceAccelerator`, `FpgaDeviceMemoryInfo`, `GpuDeviceMemoryInfo`, `EFSRootDirectory`, `AuthenticationMode`, `ArtifactDetails`, `CacheSecurityGroupMembership`, `InstanceAcceleratorTotalMemoryMiB`, `LogDeliveryConfigurationRequest`, `NodeGroupConfiguration`, `InstanceAttachmentEnaSrdSpecification`, `LoadBalancerAddress`, `UserGroupPendingChanges`, `LBCookieStickinessPolicy`, `ListenerDescription`, `InstanceMaintenanceOptions`, `InstanceMetadataOptionsResponse`, `PolicyTypeDescription`, `InstanceNetworkInterfaceAssociation`, `ClientCertificateIdentityFilter`, `HostHeaderConditionConfig`, `LoadBalancerAttribute`, `InstanceSecondaryInterfaceIpv6Address`, `Ipv6CidrBlock`, `LaunchTemplateBlockDeviceMappingRequest`, `LaunchTemplateCpuOptions`, `LaunchTemplateCpuOptionsRequest`, `RewriteConfig`, `TargetDescription`, `LaunchTemplateEbsBlockDeviceRequest`, `LaunchTemplateElasticInferenceAccelerator`, `EventsCapacityProviderStrategyItem`, `PipelineTriggerDeclaration`, `LaunchTemplateEnclaveOptionsRequest`, `SucceededInStageFilter`, `LaunchTemplateHibernationOptions`, `EventsPlacementStrategy`, `PutEventsRequestEntry`, `LaunchTemplateLicenseConfigurationRequest`, `LaunchTemplatePrivateDnsNameOptionsRequest`, `LaunchTemplateSpotMarketOptions`, `LaunchTemplateTagSpecification`, `AdminResetUserPasswordResponse`, `LockedSnapshotsInfo`, `MediaDeviceInfo`, `NetworkCardInfo`, `CustomSMSLambdaVersionConfigType`, `NetworkInterfaceAssociation`, `NetworkInterfaceAttachment`, `NetworkInterfaceAttachmentChanges`, `NetworkInterfacePermission`, `NetworkInterfacePermissionState`, `NewDhcpConfiguration`, `Phase1DHGroupNumbersRequestListValue`, `PrefixListId`, `RouteTableAssociation`, `JWTOptionsOutput`, `NaturalLanguageQueryGenerationOptionsInput`, `VpcPeeringConnectionOptionsDescription`, `NodeOption`, `VpnTunnelLogOptions`, `PrivateDnsNameOptionsResponse`, `VpnAdditionalKeyExchange`, `RunInstancesMonitoringEnabled`, `UnsuccessfulItem`, `OpenSearchErrorDetails`, `SchemaAttributeType`, `VpcEncryptionControlExclusions`, `UserIdGroupPair`, `OpenSearchServiceSoftwareOptions`, `ImageScanFinding`, `S3TablesEncryptionConfiguration`, `ListImagesFilter`, `DBSecurityGroupMembership`, `Outpost`, `HostedZoneOwner`, `Route53AliasTarget`, `EC2SecurityGroup`, `ElastiCacheAuthentication`, `ElastiCacheEndpoint`, `ParameterNameValue`, `UserGroupsUpdateStatus`, `AppCookieStickinessPolicy`, `BackendServerDescription`, `SendMessageBatchRequestEntry`, `ParameterInlinePolicy`, `ClassicELBInstanceState`, `STSTransactionContext`, `ClassicELBPolicies`, `CreateLoadBalancerListenerOutput`, `DeleteAccessPointOutput`, `PolicyDescription`, `RemoveTagsOutput`, `EngineModeStatus`, `SetLoadBalancerListenerSSLCertificateOutput`, `IPAddressTypeStatus`, `ElbV2AdministrativeOverride`, `HttpHeaderConditionConfig`, `JwtValidationActionAdditionalClaim`, `ResponseCodeMatcher`, `TargetHealthInfo`, `EventsAppSyncParameters`, `EventsHttpParameters`, `EventsKinesisParameters`, `EventsRetryPolicy`, `services/sesv2.py`, `EventsSageMakerPipelineParameters`, `AutoTuneOptionsStatus`, `CatalogOptions`, `OpenSearchCognitoOptions`, `EnaSrdUdpSpecificationRequest`, `CognitoOptionsStatus`, `GpuDeviceInfo`, `DeploymentStrategyOptionsStatus`, `DescribePackagesFilter`, `IdentityCenterOptionsStatus`, `LogPublishingOptionsStatus`, `NodeToNodeEncryptionOptionsStatus`, `OpenSearchAutomatedSnapshotPauseOptions`, `OpenSearchChangeProgressDetails`, `InstanceCreditSpecification`, `OpenSearchDryRunResults`, `OpenSearchMasterUserOptions`, `OpenSearchModifyingProperties`, `OpenSearchOffPeakWindowOptions`, `OpenSearchPackageConfiguration`, `OpenSearchPackageVendingOptions`, `OpenSearchS3VectorsEngine`, `OpenSearchServerlessVectorAcceleration`, `OpenSearchSoftwareUpdateOptions`, `EventsDeadLetterConfig`, `OpenSearchVPCDerivedInfo`, `OpenSearchZoneAwarenessConfig`, `PackageSource`, `SnapshotOptionsStatus`, `SoftwareUpdateOptionsStatus`, `UseCaseStatus`, `ValidationFailure`, `ServiceManagedS3TablesCatalog`, `LaunchTemplateInstanceMarketOptions`, `SAMLOptionsOutput`, `AdditionalStorageVolumeOutput`, `DBInstanceRole`, `DBParameterGroupStatus`, `DomainMembership`, `ModifyAdditionalStorageVolume`, `OptionGroupMembership`, `RDSPrimaryEndpoint`, `AZAffinity`, `ChangeHistoryFeature`, `ChangeInfo`, `CidrCollectionChange`, `CreateVPCAssociationAuthorizationResponse`, `DeleteHostedZoneResponse`, `DeleteVPCAssociationAuthorizationResponse`, `GetHostedZoneCountResponse`, `GetHostedZoneResponse`, `HostedZoneFeatures`, `Route53GeoLocation`, `CrossAccountPrimaryType`, `EventDestination`, `GetCustomVerificationEmailTemplateResponse`, `ReceiptIpFilter`, `SESKinesisFirehoseDestination`, `SESCloudWatchDestination`, `SESTrackingOptions`, `SESLambdaAction`, `SESStopAction`, `SESConnectAction`, `BatchResultErrorEntry`, `ChangeMessageVisibilityBatchRequestEntry`, `DeleteMessageBatchRequestEntry`, `ParameterMetadata`, `IAMFederationOptionsOutput`, `ImageScanStatus`, `ScoreDetails`, `EFSCreationInfo`, `EFSDestination`, `ReshardingStatus`, `OpenSearchPackageEncryptionOptions`, `OpenSearchPluginProperties`, `CreateLoadBalancerPolicyOutput`, `DeleteLoadBalancerListenerOutput`, `SetLoadBalancerPoliciesForBackendServerOutput`, `AuthenticateCognitoActionConfig`, `EventsNetworkConfiguration`, `EBSOptionsStatus`, `OpenSearchAutoTuneOptions`, `OpenSearchEBSOptions`, `OpenSearchVpcEndpointSummary`, `VersionStatus`, `DeleteMessageBatchResultEntry`, `STSCredentials`?**
+  _High betweenness centrality (0.312) - this node is a cross-community bridge._
 - **Are the 6 inferred relationships involving `Boto3Model` (e.g. with `AmplifyJobManagerMixin` and `BedrockEventStream`) actually correct?**
   _`Boto3Model` has 6 INFERRED edges - model-reasoned connections that need verification._
 - **What connects `botocraft` to the rest of the system?**
   _1 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `services/ec2.py` be split into smaller, more focused modules?**
-  _Cohesion score 0.004705882352941176 - nodes in this community are weakly interconnected._
-- **Why does `PrimaryBoto3Model` connect `PrimaryBoto3Model` to `services/ec2.py`, `services/bedrock.py`, `Boto3Model`, `services/bedrock_runtime.py`, `CognitoGroup`, `test_amplify.py`, `CognitoUser`, `DataSyncWorkspace`, `VpnGatewayManager`, `services/ecs.py`, `services/codebuild.py`, `TestBedrockRelations`, `test_ecs.py`, `CognitoUserPoolDomain`, `services/inspector2.py`, `test_datasync.py`, `services/codepipeline.py`, `EC2VpcEndpointManager`, `services/cloudwatch.py`, `mixins/sqs.py`, `EC2 examples (verified)`, `Route53VPC`, `services/bedrock_agentcore_control.py`, `SESTemplate`, `Task`, `PrimaryBoto3ModelQuerySet`, `ProvisionedModelThroughput`, `mixins/sesv2.py`, `CapacityProvider`, `LaunchTemplateVersion`, `ProjectManager`, `test_ses.py`, `patch`, `EC2TagsManagerMixin`, `ContainerInstance`, `DataSyncLocationCatalog`, `DocDBClusterParameterGroup`, `BuildBatch`, `FoundationModel`, `LogGroupManager`, `test_datasync_workflow.py`, `patch`, `eventbridge/ecr.py`, `IAMGroup`, `mixins/bedrock_runtime.py`, `EventFactory`, `SESCustomVerificationEmailTemplate`, `FileSystem`, `Boto3ModelManager`, `SnapshotManager`, `FlowLogManager`, `LoadBalancer`, `botocraft/datasync.py`, `test_s3_object.py`, `Daemon`, `unittest_mock`, `ReplicationConfiguration`, `CodeConnectionsResponseHelper`, `EmailTemplate`, `MultiRegionEndpoint`, `ContactList`, `CloudWatchDashboardManager`, `services/logs.py`, `DedicatedIpPoolManager`, `IAMUser`, `EventBus`, `SESConfigurationSet`, `AutomatedReasoningPolicy`, `ModelCopyJob`, `services/grafana.py`, `ImportedModel`, `test_cloudwatch.py`, `KinesisStream`, `VpcPeeringConnection`, `AccessPoint`, `PolicyEngine`, `DataSyncLocationNfs`, `DataSyncLocationObjectStorage`, `Parameter`, `DataSyncLocationSmb`, `discoverer_response_to_discoverer`, `Listener`, `LaunchTemplate`, `BotocraftError`, `DataSyncLocationEfs`, `AgentCoreGatewayTarget`, `InstanceProfile`, `SESReceiptFilter`, `Route53CidrCollection`, `test_manager_session.py`, `services/datasync.py`, `DataSyncLocationFsxOntap`, `DataSyncLocationFsxOpenZfs`, `TargetGroup`, `CloudWatchMetricStreamManager`, `Inspector2Filter`, `services/s3.py`, `DataSyncLocationFsxWindows`, `MetricAlarm`, `CidrBlockSummary`, `HostedZone`, `Route53QueryLoggingConfig`, `ElastiCacheUser`, `ElastiCacheUserGroup`, `Tenant`, `AgentCoreCodeInterpreter`, `PlacementGroup`, `AgentCoreAgentRuntimeEndpoint`, `ScalableTarget`, `SESReceiptRuleSet`, `AMI`, `SourceCredentials`, `NetworkInterface`, `ExpressGatewayService`, `Rule`, `Secret`, `NetworkAcl`, `IAMAccessKey`, `Schema`, `AgentCoreAgentRuntime`, `AgentCoreApiKeyCredentialProvider`, `LaunchTemplateVersion`, `AgentCoreGateway`, `AgentCoreGatewayRule`, `AgentCorePolicyGeneration`, `Policy`, `CognitoUserPool`, `EventTarget`, `ScalingPolicy`, `InternetGateway`, `CognitoIdentity`, `AgentCoreHarness`, `AgentCoreMemory`, `CompositeAlarm`, `ModelCopyJob`, `AgentCorePaymentCredentialProvider`, `SuppressedDestination`, `CognitoResourceServer`, `AgentCoreHarnessEndpoint`, `CognitoUserPoolClient`, `DhcpOptions`, `VpnGateway`, `NatGateway`, `CisScanConfiguration`, `RouteTable`, `IAMLoginProfile`, `IAMPolicyVersion`, `Route53ResourceRecordSet`, `SecretVersion`, `ScheduledAction`, `services/sesv2.py`, `CognitoIdentityPool`, `ClassicELB`, `IAMSSHPublicKey`, `AgentCoreOauth2CredentialProvider`, `Task 2: `save()` and `delete()` use the model's session`, `Registry`, `[0.17.2] - 2025-06-02`, `Message`, `FoundationModelAgreement`, `AgentCoreEvent`, `AgentCoreMemoryRecord`, `AgentCorePaymentInstrument`, `AgentCorePaymentSession`?**
-  _High betweenness centrality (0.153) - this node is a cross-community bridge._
-- **Are the 87 inferred relationships involving `PrimaryBoto3ModelQuerySet` (e.g. with `_CrudFacade` and `DataSyncExecutionFacade`) actually correct?**
-  _`PrimaryBoto3ModelQuerySet` has 87 INFERRED edges - model-reasoned connections that need verification._
+  _Cohesion score 0.004484304932735426 - nodes in this community are weakly interconnected._
+- **Why does `PrimaryBoto3Model` connect `PrimaryBoto3Model` to `services/ec2.py`, `services/bedrock.py`, `Boto3Model`, `AgentCoreGatewayRule`, `services/bedrock_runtime.py`, `CognitoGroup`, `Job`, `AgentCoreOauth2CredentialProvider`, `DataSyncWorkspace`, `VpnGatewayManager`, `services/ecs.py`, `services/inspector2.py`, `test_bedrock.py`, `test_ecs.py`, `test_bedrock_runtime.py`, `CognitoUserPoolDomain`, `test_datasync.py`, `CognitoIdentityProvider`, `EC2VpcEndpointManager`, `services/cloudwatch.py`, `services/grafana.py`, `mixins/amplify.py`, `EC2 examples (verified)`, `Route53VPC`, `services/bedrock_agentcore_control.py`, `services/kinesis.py`, `SESTemplate`, `services/iam.py`, `Task`, `Daemon`, `CapacityProvider`, `ElastiCacheUser`, `ManagedGrafanaServiceAccount`, `ProjectManager`, `FoundationModel`, `test_ses.py`, `test_ecs.py`, `Task 2: `save()` and `delete()` use the model's session`, `DataSyncLocationCatalog`, `Host`, `mixins/inspector2.py`, `botocraft/datasync.py`, `QueryDefinition`, `patch`, `IAMGroup`, `IAMUser`, `ScalingPolicy`, `ScheduledAction`, `AgentCorePaymentCredentialProvider`, `SESCustomVerificationEmailTemplate`, `DhcpOptions`, `InternetGateway`, `NatGateway`, `VpnGateway`, `FlowLogManager`, `services/logs.py`, `test_s3_object.py`, `unittest_mock`, `LoadBalancer`, `EmailTemplate`, `KinesisResponseHelper`, `KinesisStream`, `CloudWatchDashboardManager`, `LogGroup`, `ContactList`, `IAMPolicy`, `Connection`, `EventBus`, `services/codebuild.py`, `SESConfigurationSet`, `AutomatedReasoningPolicy`, `MarketplaceModelEndpoint`, `DataSyncLocationFsxOpenZfs`, `CognitoUser`, `ImportedModel`, `test_cloudwatch.py`, `DataSyncLocationHdfs`, `ManagedGrafanaWorkspace`, `test_efs.py`, `test_model_reservation.py`, `DataSyncLocationNfs`, `Parameter`, `DataSyncLocationObjectStorage`, `Schema`, `Listener`, `CloudWatchInsightRuleManager`, `LaunchTemplate`, `DataSyncLocationEfs`, `AgentCoreGatewayTarget`, `DataSyncLocationSmb`, `mixins/codepipeline.py`, `TaskDefinition`, `mixins/ses.py`, `Route53CidrCollection`, `Boto3ModelManager`, `DiscovererManager`, `services/datasync.py`, `test_codeconnections.py`, `services/docdb.py`, `TargetGroup`, `CloudWatchMetricStreamManager`, `Inspector2Filter`, `services/s3.py`, `MetricAlarm`, `CidrBlockSummary`, `HostedZone`, `Route53QueryLoggingConfig`, `PlacementGroup`, `CloudWatchAnomalyDetectorManager`, `AgentCoreCodeInterpreter`, `Snapshot`, `TagsDictMixin`, `SESReceiptRuleSet`, `AMI`, `SourceCredentials`, `NetworkInterface`, `ExpressGatewayService`, `DataSyncLocationFsxOntap`, `Repository`, `NetworkAcl`, `IAMAccessKey`, `DataSyncLocationAzureBlobManager`, `AgentCoreAgentRuntime`, `DedicatedIpPoolManager`, `AgentCorePolicyGeneration`, `CacheParameterGroup`, `CognitoUserPool`, `EventTarget`, `services/sesv2.py`, `CognitoIdentity`, `AgentCoreHarness`, `AgentCoreMemory`, `ActionType`, `ModelCopyJob`, `VpcPeeringConnection`, `Policy`, `CognitoResourceServer`, `AgentCoreHarnessEndpoint`, `CognitoUserPoolClient`, `RouteTable`, `IAMLoginProfile`, `IAMPolicyVersion`, `Route53ResourceRecordSet`, `SecretVersion`, `MultiRegionEndpoint`, `SuppressedDestination`, `ScalableTarget`, `services/sesv2.py`, `AgentCoreAgentRuntimeEndpoint`, `CognitoIdentityPool`, `CompositeAlarm`, `InstanceProfile`, `IAMSSHPublicKey`, `ElastiCacheUserGroup`, `services/codepipeline.py`, `AgentCoreApiKeyCredentialProvider`, `VpnConnection`, `mixins/sqs.py`, `AmplifyBranch`, `ResourcePolicy`, `AgentCoreGateway`, `AgentCoreEvent`, `AgentCoreMemoryRecord`, `AgentCorePaymentInstrument`, `AgentCorePaymentSession`?**
+  _High betweenness centrality (0.119) - this node is a cross-community bridge._
+- **Are the 86 inferred relationships involving `PrimaryBoto3ModelQuerySet` (e.g. with `_CrudFacade` and `DataSyncExecutionFacade`) actually correct?**
+  _`PrimaryBoto3ModelQuerySet` has 86 INFERRED edges - model-reasoned connections that need verification._
 - **Should `services/bedrock.py` be split into smaller, more focused modules?**
-  _Cohesion score 0.005319148936170213 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.005376344086021506 - nodes in this community are weakly interconnected._
