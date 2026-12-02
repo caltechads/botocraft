@@ -918,11 +918,86 @@ class PortRangeFilter(Boto3Model):
     """
     The port number the port range ends at.
     """
+
+
+class RuntimeReachabilityFilter(Boto3Model):
+    """
+    An object that describes the details of a runtime reachability filter.
+    """
+
+    comparison: Literal["EQUALS", "NOT_EQUALS"]
+    """
+    The operator to use when comparing values in the filter.
+    """
+
+    value: Literal["REACHABLE", "NOT_REACHABLE", "UNKNOWN"]
+    """
+    The runtime reachability status to filter on.
+    """
+
+
+class RuntimeReachabilityReasonFilter(Boto3Model):
+    """
+    An object that describes the details of a runtime reachability reason filter.
+    """
+
+    comparison: Literal["EQUALS", "NOT_EQUALS"]
+    """
+    The operator to use when comparing values in the filter.
+    """
+
+    value: Literal[
+        "PACKAGE_IN_DOCKERFILE_WORKLOAD_PATH",
+        "PACKAGE_NOT_IN_DOCKERFILE_WORKLOAD_PATH",
+        "PROCESS_OBSERVED_IN_EC2_RUNTIME",
+        "PROCESS_NOT_OBSERVED_IN_EC2_RUNTIME",
+    ]
+    """
+    The runtime reachability reason to filter on.
+    """
+
+class PurlQualifierFilter(Boto3Model):
+    """
+    An object that describes the details of a package URL (purl) qualifier filter.
+    """
+
+    comparison: Literal["EQUALS"]
+    """
+    The operator to use when comparing values in the filter.
+    """
+
+    key: Literal[
+        "arch",
+        "collector",
+        "dev_dependency",
+        "distro",
+        "epoch",
+        "go_toolchain",
+        "hardened",
+        "private",
+        "rust_toolchain",
+        "scope",
+        "skip_chromium_download",
+        "source",
+        "stream",
+        "transitive_dependency",
+        "unresolved",
+        "vendor",
+    ]
+    """
+    The package URL (purl) qualifier key to filter on.
+    """
+
+    value: "str | None" = None
+    """
+    The package URL (purl) qualifier value to filter on.
+    """
+
+
 class PackageFilter(Boto3Model):
     """
     Contains information on the details of a package filter.
     """
-
     name: "StringFilter | None" = None
     """
     An object that contains details on the name of the package to filter on.
@@ -937,10 +1012,12 @@ class PackageFilter(Boto3Model):
     """
     An object that contains details on the package epoch to filter on.
     """
+
     release: "StringFilter | None" = None
     """
     An object that contains details on the package release to filter on.
     """
+
     architecture: "StringFilter | None" = None
     """
     An object that contains details on the package architecture type to filter on.
@@ -955,10 +1032,33 @@ class PackageFilter(Boto3Model):
     """
     An object that describes the details of a string filter.
     """
-
     filePath: "StringFilter | None" = None
     """
     An object that contains details on the package file path to filter on.
+    """
+
+    runtimeReachability: "RuntimeReachabilityFilter | None" = None
+    """
+    An object that contains details on the runtime reachability status of the package to
+    filter on.
+
+    For more information, see
+    `Understanding runtime reachability <https://docs.aws.amazon.com/inspector/latest/user/findings-understanding-
+    runtime-reachability.html>`_ in the Amazon Inspector user guide.
+    """
+
+    runtimeReachabilityReason: "RuntimeReachabilityReasonFilter | None" = None
+    """
+    An object that contains details on the runtime reachability reason of the package to
+    filter on.
+
+    For more information, see
+    `Understanding runtime reachability <https://docs.aws.amazon.com/inspector/latest/user/findings-understanding-
+    runtime-reachability.html>`_ in the Amazon Inspector user guide.
+    """
+    purlQualifier: "PurlQualifierFilter | None" = None
+    """
+    An object that contains details on the package URL (purl) qualifier to filter on.
     """
 
 
@@ -986,12 +1086,10 @@ class FilterCriteria(Boto3Model):
     """
     Details on the severity used to filter findings.
     """
-
     firstObservedAt: "builtins.list[DateFilter] | None" = Field(default_factory=list)
     """
     Details on the date and time a finding was first seen used to filter findings.
     """
-
     lastObservedAt: "builtins.list[DateFilter] | None" = Field(default_factory=list)
     """
     Details on the date and time a finding was last seen used to filter findings.
@@ -1042,10 +1140,12 @@ class FilterCriteria(Boto3Model):
     """
     Details of the Amazon EC2 instance image IDs used to filter findings.
     """
+
     ec2InstanceVpcId: "builtins.list[StringFilter] | None" = Field(default_factory=list)
     """
     Details of the Amazon EC2 instance VPC IDs used to filter findings.
     """
+
     ec2InstanceSubnetId: "builtins.list[StringFilter] | None" = Field(
         default_factory=list
     )
@@ -1081,12 +1181,10 @@ class FilterCriteria(Boto3Model):
     """
     The tags attached to the Amazon ECR container image.
     """
-
     ecrImageHash: "builtins.list[StringFilter] | None" = Field(default_factory=list)
     """
     Details of the Amazon ECR image hashes used to filter findings.
     """
-
     ecrImageLastInUseAt: "builtins.list[DateFilter] | None" = Field(
         default_factory=list
     )
@@ -1102,22 +1200,27 @@ class FilterCriteria(Boto3Model):
     Filter criteria indicating when details for an Amazon ECR image include when an
     Amazon ECR image is in use.
     """
+
     portRange: "builtins.list[PortRangeFilter] | None" = Field(default_factory=list)
     """
     Details on the port ranges used to filter findings.
     """
+
     networkProtocol: "builtins.list[StringFilter] | None" = Field(default_factory=list)
     """
     Details on network protocol used to filter findings.
     """
+
     componentId: "builtins.list[StringFilter] | None" = Field(default_factory=list)
     """
     Details of the component IDs used to filter findings.
     """
+
     componentType: "builtins.list[StringFilter] | None" = Field(default_factory=list)
     """
     Details of the component types used to filter findings.
     """
+
     vulnerabilityId: "builtins.list[StringFilter] | None" = Field(default_factory=list)
     """
     Details on the vulnerability ID used to filter findings.
@@ -1134,6 +1237,7 @@ class FilterCriteria(Boto3Model):
     """
     Details on the vendor severity used to filter findings.
     """
+
     vulnerablePackages: "builtins.list[PackageFilter] | None" = Field(
         default_factory=list
     )
@@ -1190,7 +1294,6 @@ Filters the list of Amazon Web Services Lambda functions by the date and time th
 user last updated the
 configuration, in `ISO 8601 format <https://www.iso.org/iso-8601-date-and-time-format.html>`_
     """
-
     lambdaFunctionExecutionRoleArn: "builtins.list[StringFilter] | None" = Field(
         default_factory=list
     )
@@ -1237,6 +1340,7 @@ configuration, in `ISO 8601 format <https://www.iso.org/iso-8601-date-and-time-f
     """
     The EPSS score used to filter findings.
     """
+
     codeRepositoryProjectName: "builtins.list[StringFilter] | None" = Field(
         default_factory=list
     )
@@ -1281,14 +1385,12 @@ configuration, in `ISO 8601 format <https://www.iso.org/iso-8601-date-and-time-f
     """
     Filter criteria for the cloud provider.
     """
-
     cloudProviderRegion: "builtins.list[StringFilter] | None" = Field(
         default_factory=list
     )
     """
     Filter criteria for the cloud provider region.
     """
-
     cloudProviderAccountId: "builtins.list[StringFilter] | None" = Field(
         default_factory=list
     )
@@ -1309,6 +1411,7 @@ configuration, in `ISO 8601 format <https://www.iso.org/iso-8601-date-and-time-f
     """
     Filter criteria for the image reference of a VM instance.
     """
+
     cloudVmNetworkId: "builtins.list[StringFilter] | None" = Field(default_factory=list)
     """
     Filter criteria for the network ID of a VM instance.
@@ -1318,6 +1421,7 @@ configuration, in `ISO 8601 format <https://www.iso.org/iso-8601-date-and-time-f
     """
     Filter criteria for the subnet IDs of a VM instance.
     """
+
     cloudImageRepositoryName: "builtins.list[StringFilter] | None" = Field(
         default_factory=list
     )
@@ -1341,16 +1445,19 @@ configuration, in `ISO 8601 format <https://www.iso.org/iso-8601-date-and-time-f
     """
     Filter criteria for the tags of a container image.
     """
+
     cloudImagePushedAt: "builtins.list[DateFilter] | None" = Field(default_factory=list)
     """
     Filter criteria for when a container image was pushed.
     """
+
     cloudImageArchitecture: "builtins.list[StringFilter] | None" = Field(
         default_factory=list
     )
     """
     Filter criteria for the architecture of a container image.
     """
+
     cloudImageLastInUseAt: "builtins.list[DateFilter] | None" = Field(
         default_factory=list
     )
@@ -1393,10 +1500,12 @@ configuration, in `ISO 8601 format <https://www.iso.org/iso-8601-date-and-time-f
     Filter criteria for the execution role of a serverless function.
     """
 
+
 class Inspector2Filter(PrimaryBoto3Model):
     """
     Details about a filter.
     """
+
     manager_class: ClassVar[ModelType[Boto3ModelManager]] = Inspector2FilterManager
 
     filterArn: str = Field(default=None, alias="arn")
@@ -1448,7 +1557,6 @@ class Inspector2Filter(PrimaryBoto3Model):
     """
     The reason for the filter.
     """
-
     @property
     def pk(self) -> str | None:
         """
@@ -1460,7 +1568,6 @@ class Inspector2Filter(PrimaryBoto3Model):
             The primary key of the model instance.
         """
         return self.filterArn
-
     @property
     def arn(self) -> str | None:
         """
@@ -1472,6 +1579,7 @@ class Inspector2Filter(PrimaryBoto3Model):
             The ARN of the model instance.
         """
         return self.filterArn
+
     def __hash__(self) -> int:
         """
         Return the hash of the model.
@@ -1502,7 +1610,6 @@ class Remediation(Boto3Model):
     """
     Information on how to remediate a finding.
     """
-
     recommendation: "Recommendation | None" = None
     """
     An object that contains information about the recommended course of action to
@@ -1533,12 +1640,10 @@ class AwsEc2InstanceDetails(Boto3Model):
     """
     The IPv6 addresses of the Amazon EC2 instance.
     """
-
     keyName: "str | None" = None
     """
     The name of the key pair used to launch the Amazon EC2 instance.
     """
-
     iamInstanceProfileArn: "str | None" = None
     """
     The IAM instance profile ARN of the Amazon EC2 instance.
@@ -1558,6 +1663,7 @@ class AwsEc2InstanceDetails(Boto3Model):
     """
     The date and time the Amazon EC2 instance was launched at.
     """
+
     platform: "str | None" = None
     """
     The platform of the Amazon EC2 instance.
@@ -1643,7 +1749,6 @@ class LambdaVpcConfig(Boto3Model):
     For more information, see
     `VPC Settings <https://docs.aws.amazon.com/lambda/latest/dg/configuration-vpc.html>`_.
     """
-
     vpcId: "str | None" = None
     """
     The ID of the VPC.
@@ -1697,6 +1802,7 @@ class AwsLambdaFunctionDetails(Boto3Model):
     """
     The runtime environment for the Amazon Web Services Lambda function.
     """
+
     codeSha256: str
     """
     The SHA256 hash of the Amazon Web Services Lambda function's deployment package.
@@ -1768,16 +1874,18 @@ class CodeRepositoryDetails(Boto3Model):
     """
     The type of repository provider (such as GitHub, GitLab, etc.).
     """
+
+
 class MachineImageDetails(Boto3Model):
     """
     Contains details about an Amazon Machine Image (AMI) that Amazon Inspector scanned
     directly.
     """
+
     machineImageId: str
     """
     The ID of the machine image, for example ``ami-0abcdef1234567890``.
     """
-
     name: "str | None" = None
     """
     The name of the machine image.
@@ -1792,6 +1900,7 @@ class MachineImageDetails(Boto3Model):
     """
     The operating system platform of the machine image.
     """
+
     architecture: "Literal['X86_64', 'ARM64'] | None" = None
     """
     The CPU architecture of the machine image, for example ``x86_64`` or ``arm64``.
@@ -1817,6 +1926,7 @@ class MachineImageDetails(Boto3Model):
     """
     The root device type of the machine image, either ``ebs`` or ``instance-store``.
     """
+
     virtualizationType: "str | None" = None
     """
     The virtualization type of the machine image, either ``hvm`` or ``paravirtual``.
@@ -1833,6 +1943,7 @@ class Vm(Boto3Model):
     """
     Contains details about a VM instance involved in a finding.
     """
+
     type: "str | None" = None
     """
     The type of the VM instance.
@@ -1872,7 +1983,6 @@ class Vm(Boto3Model):
     """
     The security group IDs associated with the VM instance.
     """
-
     launchedAt: "datetime | None" = None
     """
     The date and time the VM instance was launched.
@@ -1903,7 +2013,6 @@ class Image(Boto3Model):
     """
     The name of the repository the container image resides in.
     """
-
     registry: "str | None" = None
     """
     The registry for the container image.
@@ -1913,6 +2022,7 @@ class Image(Boto3Model):
     """
     The image tags attached to the container image.
     """
+
     imageDigest: "str | None" = None
     """
     The image digest of the container image.
@@ -1927,6 +2037,7 @@ class Image(Boto3Model):
     """
     The architecture of the container image.
     """
+
     author: "str | None" = None
     """
     The author of the container image.
@@ -1947,12 +2058,10 @@ class Image(Boto3Model):
     The platform of the container image.
     """
 
-
 class ServerlessFunction(Boto3Model):
     """
     Contains details about a serverless function involved in a finding.
     """
-
     serverlessFunctionName: "str | None" = None
     """
     The name of the serverless function.
@@ -1972,7 +2081,6 @@ class ServerlessFunction(Boto3Model):
     """
     The code digest of the serverless function.
     """
-
     lastModifiedAt: "datetime | None" = None
     """
     The date and time the serverless function was last modified.
@@ -2009,6 +2117,7 @@ class ServerlessFunction(Boto3Model):
     """
     The architectures of the serverless function.
     """
+
     layers: "builtins.list[str] | None" = Field(default_factory=list)
     """
     The layers of the serverless function.
@@ -2018,13 +2127,11 @@ class ResourceDetails(Boto3Model):
     """
     Contains details about the resource involved in the finding.
     """
-
     awsEc2Instance: "AwsEc2InstanceDetails | None" = None
     """
     An object that contains details about the Amazon EC2 instance involved in the
     finding.
     """
-
     awsEcrContainerImage: "AwsEcrContainerImageDetails | None" = None
     """
     An object that contains details about the Amazon ECR container image involved in the
@@ -2056,7 +2163,6 @@ class ResourceDetails(Boto3Model):
     """
     An object that contains details about a container image involved in the finding.
     """
-
     serverlessFunction: "ServerlessFunction | None" = None
     """
     An object that contains details about a serverless function involved in the finding.
@@ -2122,6 +2228,7 @@ class Inspector2Resource(Boto3Model):
 
     The value format depends on the cloud provider:
     """
+
     providerOrgId: "str | None" = None
     """
     The cloud provider organization ID of the resource.
@@ -2133,12 +2240,10 @@ class CvssScoreAdjustment(Boto3Model):
     """
     Details on adjustments Amazon Inspector made to the CVSS score for a finding.
     """
-
     metric: str
     """
     The metric used to adjust the CVSS score.
     """
-
     reason: str
     """
     The reason the CVSS score has been adjustment.
@@ -2159,6 +2264,7 @@ class CvssScoreDetails(Boto3Model):
     """
     The source of the CVSS data.
     """
+
     version: str
     """
     The CVSS version used in scoring.
@@ -2229,6 +2335,7 @@ class Step(Boto3Model):
 
     The ARN can be null and is not displayed in the Amazon Web Services console.
     """
+
 class NetworkPath(Boto3Model):
     """
     Information on the network path associated with a finding.
@@ -2238,7 +2345,6 @@ class NetworkPath(Boto3Model):
     """
     The details on the steps in the network path.
     """
-
 class NetworkReachabilityDetails(Boto3Model):
     """
     Contains the details of a network reachability finding.
@@ -2253,14 +2359,18 @@ class NetworkReachabilityDetails(Boto3Model):
     """
     The protocol associated with a finding.
     """
+
     networkPath: NetworkPath
     """
     An object that contains details about a network path associated with a finding.
     """
+
+
 class VulnerablePackage(Boto3Model):
     """
     Information on the vulnerable package identified by a finding.
     """
+
     packageManager: (
         Literal[
             "BUNDLER",
@@ -2299,15 +2409,16 @@ class VulnerablePackage(Boto3Model):
     """
     The package manager of the vulnerable package.
     """
+
     name: str
     """
     The name of the vulnerable package.
     """
+
     version: str
     """
     The version of the vulnerable package.
     """
-
     sourceLayerHash: "str | None" = None
     """
     The source layer hash of the vulnerable package.
@@ -2322,6 +2433,7 @@ class VulnerablePackage(Boto3Model):
     """
     The release of the vulnerable package.
     """
+
     arch: "str | None" = None
     """
     The architecture of the vulnerable package.
@@ -2340,10 +2452,35 @@ class VulnerablePackage(Boto3Model):
     """
     The code to run in your environment to update packages with a fix available.
     """
+
     sourceLambdaLayerArn: "str | None" = None
     """
     The Amazon Resource Number (ARN) of the Amazon Web Services Lambda function affected
     by a finding.
+    """
+    runtimeReachability: "Literal['REACHABLE', 'NOT_REACHABLE', 'UNKNOWN'] | None" = (
+        None
+    )
+    """
+    The runtime reachability status of the vulnerable package.
+
+    For more information, see
+    `Understanding runtime reachability <https://docs.aws.amazon.com/inspector/latest/user/findings-understanding-runtime-reachability.html>`_
+    in the
+    Amazon Inspector user guide.
+    """
+    runtimeReachabilityReason: "Literal['PACKAGE_IN_DOCKERFILE_WORKLOAD_PATH', 'PACKAGE_NOT_IN_DOCKERFILE_WORKLOAD_PATH', 'PROCESS_OBSERVED_IN_EC2_RUNTIME', 'PROCESS_NOT_OBSERVED_IN_EC2_RUNTIME'] | None" = None
+    """
+    The reason for the runtime reachability status of the vulnerable package.
+
+    For more information, see
+    `Understanding runtime reachability <https://docs.aws.amazon.com/inspector/latest/user/findings-understanding-runtime-
+    reachability.html>`_ in the Amazon Inspector user guide.
+    """
+
+    purl: "str | None" = None
+    """
+    The package URL (purl) of the vulnerable package.
     """
 
 class CvssScore(Boto3Model):
@@ -2360,7 +2497,6 @@ class CvssScore(Boto3Model):
     """
     The vector string of the CVSS score.
     """
-
     version: str
     """
     The version of CVSS used for the score.
@@ -2370,7 +2506,6 @@ class CvssScore(Boto3Model):
     """
     The source of the CVSS score.
     """
-
 
 class PackageVulnerabilityDetails(Boto3Model):
     """
@@ -2388,10 +2523,12 @@ class PackageVulnerabilityDetails(Boto3Model):
     """
     The packages impacted by this vulnerability.
     """
+
     source: str
     """
     The source of the vulnerability information.
     """
+
     cvss: "builtins.list[CvssScore] | None" = Field(default_factory=list)
     """
     An object that contains details about the CVSS score of a finding.
@@ -2411,21 +2548,19 @@ class PackageVulnerabilityDetails(Boto3Model):
     """
     The severity the vendor has given to this vulnerability type.
     """
-
     vendorCreatedAt: "datetime | None" = None
     """
     The date and time that this vulnerability was first added to the vendor's database.
     """
+
     vendorUpdatedAt: "datetime | None" = None
     """
     The date and time the vendor last updated this vulnerability in their database.
     """
-
     referenceUrls: "builtins.list[str] | None" = Field(default_factory=list)
     """
     One or more URLs that contain details about this vulnerability type.
     """
-
 class ExploitabilityDetails(Boto3Model):
     """
     The details of an exploit available for a finding discovered in your environment.
@@ -2447,14 +2582,17 @@ class CodeFilePath(Boto3Model):
     """
     The name of the file the code vulnerability was found in.
     """
+
     filePath: str
     """
     The file path to the code that a vulnerability was found in.
     """
+
     startLine: int
     """
     The line number of the first line of code that a vulnerability was found in.
     """
+
     endLine: int
     """
     The line number of the last line of code that a vulnerability was found in.
@@ -2465,6 +2603,7 @@ class CodeVulnerabilityDetails(Boto3Model):
     """
     Contains information on the code vulnerability identified in your Lambda function.
     """
+
     filePath: CodeFilePath
     """
     Contains information on where the code vulnerability is located in your code.
@@ -2565,7 +2704,6 @@ class Finding(ReadonlyPrimaryBoto3Model):
     """
     The title of the finding.
     """
-
     remediation: Remediation
     """
     An object that contains the details about how to remediate a finding.
@@ -2581,10 +2719,12 @@ class Finding(ReadonlyPrimaryBoto3Model):
     in the Amazon
     Inspector user guide.
     """
+
     firstObservedAt: datetime
     """
     The date and time that the finding was first observed.
     """
+
     lastObservedAt: datetime
     """
     The date and time the finding was last observed.
@@ -2730,7 +2870,6 @@ class FindingsReport(ReadonlyPrimaryBoto3Model):
             The primary key of the model instance.
         """
         return self.reportId
-
     @property
     def arn(self) -> str | None:
         """
@@ -2759,6 +2898,7 @@ class DelegatedAdminAccount(ReadonlyPrimaryBoto3Model):
     """
 
     manager_class: ClassVar[ModelType[Boto3ModelManager]] = DelegatedAdminAccountManager
+
     status: "Literal['ENABLED', 'DISABLE_IN_PROGRESS'] | None" = None
     """
     The status of the Amazon Inspector delegated administrator.
@@ -2790,7 +2930,6 @@ class DelegatedAdminAccount(ReadonlyPrimaryBoto3Model):
     """
     The status of the relationship.
     """
-
     @property
     def pk(self) -> str | None:
         """
@@ -2835,16 +2974,18 @@ class DelegatedAdminAccount(ReadonlyPrimaryBoto3Model):
                 cast("str", self.accountId),
             )
         )
+
+
 class CisaData(Boto3Model):
     """
     The Cybersecurity and Infrastructure Security Agency (CISA) details for a specific
     vulnerability.
     """
-
     dateAdded: "datetime | None" = None
     """
     The date and time CISA added this vulnerability to their catalogue.
     """
+
     dateDue: "datetime | None" = None
     """
     The date and time CISA expects a fix to have been provided vulnerability.
@@ -2886,7 +3027,6 @@ class Cvss4(Boto3Model):
     The Common Vulnerability Scoring System (CVSS) version 4 details for the
     vulnerability.
     """
-
     baseScore: "float | None" = None
     """
     The base CVSS v4 score for the vulnerability finding, which rates the severity of
@@ -2897,16 +3037,17 @@ class Cvss4(Boto3Model):
     The CVSS v4 scoring vector, which contains the metrics and measurements that were
     used to calculate the base score.
     """
+
 class Cvss3(Boto3Model):
     """
     The Common Vulnerability Scoring System (CVSS) version 3 details for the
     vulnerability.
     """
-
     baseScore: "float | None" = None
     """
     The CVSS v3 base score for the vulnerability.
     """
+
     scoringVector: "str | None" = None
     """
     The scoring vector associated with the CVSS v3 score.
@@ -2917,6 +3058,7 @@ class Cvss2(Boto3Model):
     The Common Vulnerability Scoring System (CVSS) version 2 details for the
     vulnerability.
     """
+
     baseScore: "float | None" = None
     """
     The CVSS v2 base score for the vulnerability.
@@ -2956,6 +3098,7 @@ class Vulnerability(ReadonlyPrimaryBoto3Model):
     """
     Contains details about a specific vulnerability Amazon Inspector can detect.
     """
+
     manager_class: ClassVar[ModelType[Boto3ModelManager]] = VulnerabilityManager
 
     id: str
@@ -2973,13 +3116,13 @@ class Vulnerability(ReadonlyPrimaryBoto3Model):
     An object that contains the Cybersecurity and Infrastructure Security Agency (CISA)
     details for the vulnerability.
     """
-
     source: "Literal['NVD'] | None" = None
     """
     The source of the vulnerability information.
 
     Possible results are ``RHEL``, ``AMAZON_CVE``, ``DEBIAN`` or ``NVD``.
     """
+
     description: "str | None" = None
     """
     A description of the vulnerability.
@@ -2990,11 +3133,11 @@ class Vulnerability(ReadonlyPrimaryBoto3Model):
     An object that contains information about the Amazon Web Services Threat Intel Group
     (ATIG) details for the vulnerability.
     """
-
     vendorSeverity: "str | None" = None
     """
     The severity assigned by the vendor.
     """
+
     cvss4: "Cvss4 | None" = None
     """
     An object that contains the Common Vulnerability Scoring System (CVSS) Version 4
@@ -3011,6 +3154,7 @@ class Vulnerability(ReadonlyPrimaryBoto3Model):
     """
     A list of related vulnerabilities.
     """
+
     cvss2: "Cvss2 | None" = None
     """
     An object that contains the Common Vulnerability Scoring System (CVSS) Version 2
@@ -3021,11 +3165,11 @@ class Vulnerability(ReadonlyPrimaryBoto3Model):
     """
     The date and time when the vendor created this vulnerability.
     """
-
     vendorUpdatedAt: "datetime | None" = None
     """
     The date and time when the vendor last updated this vulnerability.
     """
+
     sourceUrl: "str | None" = None
     """
     A link to the official source material for this vulnerability.
@@ -3040,17 +3184,16 @@ class Vulnerability(ReadonlyPrimaryBoto3Model):
     """
     An object that contains details on when the exploit was observed.
     """
-
     detectionPlatforms: "builtins.list[str] | None" = Field(default_factory=list)
     """
     Platforms that the vulnerability can be detected on.
     """
-
     epss: "Epss | None" = None
     """
     An object that contains the Exploit Prediction Scoring System (EPSS) score for a
     vulnerability.
     """
+
     @property
     def pk(self) -> str | None:
         """
@@ -3071,6 +3214,8 @@ class Vulnerability(ReadonlyPrimaryBoto3Model):
         :py:attr:`id` attribute.
         """
         return hash(self.id)
+
+
 # =======================
 # Request/Response Models
 # =======================
@@ -3109,7 +3254,6 @@ class UpdateCisTargets(Boto3Model):
     """
     Updates CIS targets.
     """
-
     accountIds: "builtins.list[str] | None" = Field(default_factory=list)
     """
     The target account ids.
@@ -3121,6 +3265,7 @@ class UpdateCisTargets(Boto3Model):
     """
     The target resource tags.
     """
+
 class UpdateCisScanConfigurationResponse(Boto3Model):
     scanConfigurationArn: str
     """
@@ -3142,13 +3287,10 @@ class CisStringFilter(Boto3Model):
     """
     The value of the CIS string filter.
     """
-
-
 class TagFilter(Boto3Model):
     """
     The tag filter.
     """
-
     comparison: Literal["EQUALS"]
     """
     The tag filter comparison value.
@@ -3182,7 +3324,6 @@ class ListCisScanConfigurationsFilterCriteria(Boto3Model):
     """
     The list of target resource tag filters.
     """
-
     scanConfigurationArnFilters: "builtins.list[CisStringFilter] | None" = Field(
         default_factory=list
     )
@@ -3209,8 +3350,6 @@ class CreateFilterResponse(Boto3Model):
     """
     The Amazon Resource Number (ARN) of the successfully created filter.
     """
-
-
 class DeleteFilterResponse(Boto3Model):
     arn: str
     """
@@ -3313,7 +3452,6 @@ class AccountAggregation(Boto3Model):
     """
     The sort order (ascending or descending).
     """
-
     sortBy: "Literal['CRITICAL', 'HIGH', 'ALL'] | None" = None
     """
     The value to sort by.
@@ -3344,14 +3482,17 @@ class AmiAggregation(Boto3Model):
     """
     The scan sources to filter the aggregation results by.
     """
+
 class AwsEcrContainerAggregation(Boto3Model):
     """
     An aggregation of information about Amazon ECR containers.
     """
+
     resourceIds: "builtins.list[StringFilter] | None" = Field(default_factory=list)
     """
     The container resource IDs.
     """
+
     imageShas: "builtins.list[StringFilter] | None" = Field(default_factory=list)
     """
     The image SHA values.
@@ -3366,16 +3507,15 @@ class AwsEcrContainerAggregation(Boto3Model):
     """
     The architecture of the containers.
     """
-
     imageTags: "builtins.list[StringFilter] | None" = Field(default_factory=list)
     """
     The image tags.
     """
-
     sortOrder: "Literal['ASC', 'DESC'] | None" = None
     """
     The sort order (ascending or descending).
     """
+
     sortBy: "Literal['CRITICAL', 'HIGH', 'ALL'] | None" = None
     """
     The value to sort by.
@@ -3396,12 +3536,10 @@ class Ec2InstanceAggregation(Boto3Model):
     """
     The details that define an aggregation based on Amazon EC2 instances.
     """
-
     amis: "builtins.list[StringFilter] | None" = Field(default_factory=list)
     """
     The AMI IDs associated with the Amazon EC2 instances to aggregate findings for.
     """
-
     operatingSystems: "builtins.list[StringFilter] | None" = Field(default_factory=list)
     """
     The operating system types to aggregate findings for.
@@ -3409,7 +3547,6 @@ class Ec2InstanceAggregation(Boto3Model):
     Valid values must be uppercase and underscore separated, examples are
     ``ORACLE_LINUX_7`` and ``ALPINE_LINUX_3_8``.
     """
-
     instanceIds: "builtins.list[StringFilter] | None" = Field(default_factory=list)
     """
     The Amazon EC2 instance IDs to aggregate findings for.
@@ -3419,11 +3556,11 @@ class Ec2InstanceAggregation(Boto3Model):
     """
     The Amazon EC2 instance tags to aggregate findings for.
     """
-
     sortOrder: "Literal['ASC', 'DESC'] | None" = None
     """
     The order to sort results by.
     """
+
     sortBy: "Literal['NETWORK_FINDINGS', 'CRITICAL', 'HIGH', 'ALL'] | None" = None
     """
     The value to sort results by.
@@ -3477,7 +3614,6 @@ class ImageLayerAggregation(Boto3Model):
     """
     The hashes associated with the layers.
     """
-
     cloudProviders: "builtins.list[StringFilter] | None" = Field(default_factory=list)
     """
     The cloud providers to aggregate findings for.
@@ -3508,6 +3644,7 @@ class ImageLayerAggregation(Boto3Model):
 
     Valid values:
     """
+
     sortOrder: "Literal['ASC', 'DESC'] | None" = None
     """
     The order to sort results by.
@@ -3522,6 +3659,7 @@ class PackageAggregation(Boto3Model):
     """
     The details that define an aggregation based on operating system package type.
     """
+
     packageNames: "builtins.list[StringFilter] | None" = Field(default_factory=list)
     """
     The names of packages to aggregate findings on.
@@ -3611,7 +3749,6 @@ class LambdaLayerAggregation(Boto3Model):
     """
     The resource IDs for the Amazon Web Services Lambda function layers.
     """
-
     layerArns: "builtins.list[StringFilter] | None" = Field(default_factory=list)
     """
     The Amazon Resource Name (ARN) of the Amazon Web Services Lambda function layer.
@@ -3632,7 +3769,6 @@ class LambdaFunctionAggregation(Boto3Model):
     The details that define a findings aggregation based on Amazon Web Services Lambda
     functions.
     """
-
     resourceIds: "builtins.list[StringFilter] | None" = Field(default_factory=list)
     """
     The resource IDs to include in the aggregation results.
@@ -3658,19 +3794,21 @@ class LambdaFunctionAggregation(Boto3Model):
     """
     The order to use for sorting the results.
     """
-
     sortBy: "Literal['CRITICAL', 'HIGH', 'ALL'] | None" = None
     """
     The finding severity to use for sorting the results.
     """
+
 class CodeRepositoryAggregation(Boto3Model):
     """
     The details that define an aggregation based on code repositories.
     """
+
     projectNames: "builtins.list[StringFilter] | None" = Field(default_factory=list)
     """
     The project names to include in the aggregation results.
     """
+
     providerTypes: "builtins.list[StringFilter] | None" = Field(default_factory=list)
     """
     The repository provider types to include in the aggregation results.
@@ -3743,10 +3881,12 @@ class VmInstanceAggregation(Boto3Model):
     """
     The cloud organization IDs to aggregate findings for.
     """
+
     cloudAccountIds: "builtins.list[StringFilter] | None" = Field(default_factory=list)
     """
     The cloud account IDs to aggregate findings for.
     """
+
     sortOrder: "Literal['ASC', 'DESC'] | None" = None
     """
     The order to sort results by.
@@ -3781,11 +3921,11 @@ class ContainerImageAggregation(Boto3Model):
     """
     The image repositories to aggregate findings for.
     """
+
     registries: "builtins.list[StringFilter] | None" = Field(default_factory=list)
     """
     The image registries to aggregate findings for.
     """
-
     architectures: "builtins.list[StringFilter] | None" = Field(default_factory=list)
     """
     The image architectures to aggregate findings for.
@@ -3802,13 +3942,13 @@ class ContainerImageAggregation(Boto3Model):
 
     Valid values:
     """
+
     cloudPartitions: "builtins.list[StringFilter] | None" = Field(default_factory=list)
     """
     The cloud partitions to aggregate findings for.
 
     Valid values:
     """
-
     cloudRegions: "builtins.list[StringFilter] | None" = Field(default_factory=list)
     """
     The cloud regions to aggregate findings for.
@@ -3830,11 +3970,11 @@ class ContainerImageAggregation(Boto3Model):
     """
     The last in-use timestamps to aggregate findings for.
     """
+
     inUseCount: "builtins.list[NumberFilter] | None" = Field(default_factory=list)
     """
     The in-use counts to aggregate findings for.
     """
-
     sortOrder: "Literal['ASC', 'DESC'] | None" = None
     """
     The order to sort results by.
@@ -3848,6 +3988,7 @@ class ContainerImageAggregation(Boto3Model):
     Specify a field name from the aggregation response, such as ``CRITICAL``, ``HIGH``,
     or ``ALL``.
     """
+
 class ServerlessFunctionAggregation(Boto3Model):
     """
     An aggregation of information about serverless functions.
@@ -3867,6 +4008,7 @@ class ServerlessFunctionAggregation(Boto3Model):
     """
     The runtimes to aggregate findings for.
     """
+
     functionTags: "builtins.list[MapFilter] | None" = Field(default_factory=list)
     """
     The function tags to aggregate findings for.
@@ -3878,13 +4020,13 @@ class ServerlessFunctionAggregation(Boto3Model):
 
     Valid values:
     """
+
     cloudPartitions: "builtins.list[StringFilter] | None" = Field(default_factory=list)
     """
     The cloud partitions to aggregate findings for.
 
     Valid values:
     """
-
     cloudRegions: "builtins.list[StringFilter] | None" = Field(default_factory=list)
     """
     The cloud regions to aggregate findings for.
@@ -3901,6 +4043,7 @@ class ServerlessFunctionAggregation(Boto3Model):
     """
     The cloud account IDs to aggregate findings for.
     """
+
     sortOrder: "Literal['ASC', 'DESC'] | None" = None
     """
     The order to sort results by.
@@ -4011,6 +4154,7 @@ class SeverityCounts(Boto3Model):
     """
     An object that contains the counts of aggregated finding per severity.
     """
+
     all: "int | None" = None
     """
     The total count of findings from all severities.
@@ -4035,7 +4179,6 @@ class SeverityCounts(Boto3Model):
     """
     The total count of low severity findings.
     """
-
     informational: "int | None" = None
     """
     The total count of informational severity findings.
@@ -4044,6 +4187,7 @@ class SeverityCounts(Boto3Model):
     """
     The total count of untriaged findings.
     """
+
 class AccountAggregationResponse(Boto3Model):
     """
     An aggregation of findings by Amazon Web Services account ID.
@@ -4073,7 +4217,6 @@ class AmiAggregationResponse(Boto3Model):
     """
     A response that contains the results of a finding aggregation by AMI.
     """
-
     ami: str
     """
     The ID of the AMI that findings were aggregated for.
@@ -4083,7 +4226,6 @@ class AmiAggregationResponse(Boto3Model):
     """
     The Amazon Web Services account ID for the AMI.
     """
-
     cloudProvider: "Literal['AWS', 'AZURE', 'GCP'] | None" = None
     """
     The cloud service provider associated with this Amazon Machine Image (AMI)
@@ -4097,6 +4239,7 @@ class AmiAggregationResponse(Boto3Model):
 
     Valid values:
     """
+
     cloudRegion: "str | None" = None
     """
     The cloud Region associated with this AMI aggregation.
@@ -4113,11 +4256,11 @@ class AmiAggregationResponse(Boto3Model):
     """
     The cloud account ID for the AMI aggregation.
     """
-
     severityCounts: "SeverityCounts | None" = None
     """
     An object that contains the count of matched findings per severity.
     """
+
     affectedInstances: "int | None" = None
     """
     The IDs of Amazon EC2 instances using this AMI.
@@ -4185,7 +4328,6 @@ class Ec2InstanceAggregationResponse(Boto3Model):
     A response that contains the results of a finding aggregation by Amazon EC2
     instance.
     """
-
     instanceId: str
     """
     The Amazon EC2 instance ID.
@@ -4262,13 +4404,13 @@ class FindingTypeAggregationResponse(Boto3Model):
     """
     The cloud organization ID for the finding type aggregation.
     """
-
     cloudRegion: "str | None" = None
     """
     The cloud Region associated with this finding type aggregation.
 
     The value format depends on the cloud provider:
     """
+
     cloudPartition: "str | None" = None
     """
     The cloud infrastructure partition associated with this finding type aggregation.
@@ -4280,7 +4422,6 @@ class ImageLayerAggregationResponse(Boto3Model):
     """
     A response that contains the results of a finding aggregation by image layer.
     """
-
     repository: str
     """
     The repository the layer resides in.
@@ -4308,11 +4449,11 @@ class ImageLayerAggregationResponse(Boto3Model):
 
     Valid values:
     """
-
     cloudAccountId: "str | None" = None
     """
     The cloud account ID for the image layer aggregation.
     """
+
     cloudOrgId: "str | None" = None
     """
     The cloud organization ID for the image layer aggregation.
@@ -4336,7 +4477,6 @@ class ImageLayerAggregationResponse(Boto3Model):
     """
     An object that represents the count of matched findings per severity.
     """
-
 class PackageAggregationResponse(Boto3Model):
     """
     A response that contains the results of a finding aggregation by image layer.
@@ -4366,7 +4506,6 @@ class RepositoryAggregationResponse(Boto3Model):
     """
     The name of the repository associated with the findings.
     """
-
     accountId: "str | None" = None
     """
     The ID of the Amazon Web Services account associated with the findings.
@@ -4377,6 +4516,7 @@ class RepositoryAggregationResponse(Boto3Model):
 
     Valid values:
     """
+
     cloudPartition: "str | None" = None
     """
     The cloud infrastructure partition associated with this repository aggregation.
@@ -4395,11 +4535,11 @@ class RepositoryAggregationResponse(Boto3Model):
     """
     The cloud organization ID for the repository aggregation.
     """
-
     cloudAccountId: "str | None" = None
     """
     The cloud account ID for the repository aggregation.
     """
+
     severityCounts: "SeverityCounts | None" = None
     """
     An object that represent the count of matched findings per severity.
@@ -4414,7 +4554,6 @@ class TitleAggregationResponse(Boto3Model):
     """
     A response that contains details on the results of a finding aggregation by title.
     """
-
     title: str
     """
     The title that the findings were aggregated on.
@@ -4424,7 +4563,6 @@ class TitleAggregationResponse(Boto3Model):
     """
     The vulnerability ID of the finding.
     """
-
     accountId: "str | None" = None
     """
     The ID of the Amazon Web Services account associated with the findings.
@@ -4433,17 +4571,16 @@ class TitleAggregationResponse(Boto3Model):
     """
     An object that represent the count of matched findings per severity.
     """
+
 class LambdaLayerAggregationResponse(Boto3Model):
     """
     A response that contains the results of an Amazon Web Services Lambda function layer
     finding aggregation.
     """
-
     functionName: str
     """
     The names of the Amazon Web Services Lambda functions associated with the layers.
     """
-
     resourceId: str
     """
     The Resource ID of the Amazon Web Services Lambda function layer.
@@ -4469,10 +4606,12 @@ class LambdaFunctionAggregationResponse(Boto3Model):
     A response that contains the results of an Amazon Web Services Lambda function
     finding aggregation.
     """
+
     resourceId: str
     """
     The resource IDs included in the aggregation results.
     """
+
     functionName: "str | None" = None
     """
     The Amazon Web Services Lambda function names included in the aggregation results.
@@ -4493,7 +4632,6 @@ class LambdaFunctionAggregationResponse(Boto3Model):
     The ID of the Amazon Web Services account that owns the Amazon Web Services Lambda
     function.
     """
-
     severityCounts: "SeverityCounts | None" = None
     """
     An object that contains the counts of aggregated finding per severity.
@@ -4503,6 +4641,7 @@ class LambdaFunctionAggregationResponse(Boto3Model):
     The date that the Amazon Web Services Lambda function included in the aggregation
     results was last changed.
     """
+
 class CodeRepositoryAggregationResponse(Boto3Model):
     """
     A response that contains the results of a finding aggregation by code repository.
@@ -4528,7 +4667,6 @@ class CodeRepositoryAggregationResponse(Boto3Model):
     The number of active findings that have an exploit available for the code
     repository.
     """
-
     fixAvailableActiveFindingsCount: "int | None" = None
     """
     The number of active findings that have a fix available for the code repository.
@@ -4537,6 +4675,7 @@ class CodeRepositoryAggregationResponse(Boto3Model):
     """
     The Amazon Web Services account ID associated with the code repository.
     """
+
     resourceId: "str | None" = None
     """
     The resource ID of the code repository.
@@ -4551,7 +4690,6 @@ class VmInstanceAggregationResponse(Boto3Model):
     """
     The tags attached to the VM instance.
     """
-
     resourceId: str
     """
     The resource ID for the VM instance.
@@ -4563,7 +4701,6 @@ class VmInstanceAggregationResponse(Boto3Model):
 
     Valid values:
     """
-
     cloudAccountId: "str | None" = None
     """
     The cloud account ID for the VM instance aggregation.
@@ -4574,6 +4711,7 @@ class VmInstanceAggregationResponse(Boto3Model):
 
     Valid values:
     """
+
     cloudRegion: "str | None" = None
     """
     The cloud Region associated with this VM instance aggregation.
@@ -4605,7 +4743,6 @@ class VmInstanceAggregationResponse(Boto3Model):
     """
     An object that contains the counts of aggregated finding per severity.
     """
-
     networkFindings: "int | None" = None
     """
     The number of network findings for the VM instance.
@@ -4616,6 +4753,7 @@ class VmInstanceAggregationResponse(Boto3Model):
     """
     The number of active findings with an exploit available for the VM instance.
     """
+
     fixAvailableActiveFindingsCount: "int | None" = None
     """
     The number of active findings with a fix available for the VM instance.
@@ -4649,13 +4787,13 @@ class ContainerImageAggregationResponse(Boto3Model):
 
     Valid values:
     """
-
     cloudRegion: "str | None" = None
     """
     The cloud Region associated with this container image aggregation.
 
     The value format depends on the cloud provider:
     """
+
     cloudOrgId: "str | None" = None
     """
     The cloud organization ID for the container image aggregation.
@@ -4685,6 +4823,7 @@ class ContainerImageAggregationResponse(Boto3Model):
     """
     The image tags attached to the container image.
     """
+
     accountId: "str | None" = None
     """
     The account ID associated with the container image.
@@ -4724,7 +4863,6 @@ class ServerlessFunctionAggregationResponse(Boto3Model):
     """
     The tags attached to the serverless function.
     """
-
     resourceId: str
     """
     The resource ID for the serverless function.
@@ -4749,13 +4887,13 @@ class ServerlessFunctionAggregationResponse(Boto3Model):
 
     Valid values:
     """
-
     cloudRegion: "str | None" = None
     """
     The cloud Region associated with this serverless function aggregation.
 
     The value format depends on the cloud provider:
     """
+
     cloudOrgId: "str | None" = None
     """
     The cloud organization ID for the serverless function aggregation.
@@ -4780,11 +4918,11 @@ class ServerlessFunctionAggregationResponse(Boto3Model):
     """
     An object that contains the counts of aggregated finding per severity.
     """
-
     lastModifiedAt: "datetime | None" = None
     """
     The date and time the serverless function was last modified.
     """
+
     exploitAvailableActiveFindingsCount: "int | None" = None
     """
     The number of active findings with an exploit available for the serverless function.
@@ -4794,7 +4932,6 @@ class ServerlessFunctionAggregationResponse(Boto3Model):
     """
     The number of active findings with a fix available for the serverless function.
     """
-
 class AggregationResponse(Boto3Model):
     """
     A structure that contains details about the results of an aggregation type.
@@ -4805,12 +4942,12 @@ class AggregationResponse(Boto3Model):
     An object that contains details about an aggregation response based on Amazon Web
     Services account IDs.
     """
-
     amiAggregation: "AmiAggregationResponse | None" = None
     """
     An object that contains details about an aggregation response based on Amazon
     Machine Images (AMIs).
     """
+
     awsEcrContainerAggregation: "AwsEcrContainerAggregationResponse | None" = None
     """
     An object that contains details about an aggregation response based on Amazon ECR
@@ -4822,18 +4959,17 @@ class AggregationResponse(Boto3Model):
     An object that contains details about an aggregation response based on Amazon EC2
     instances.
     """
-
     findingTypeAggregation: "FindingTypeAggregationResponse | None" = None
     """
     An object that contains details about an aggregation response based on finding
     types.
     """
+
     imageLayerAggregation: "ImageLayerAggregationResponse | None" = None
     """
     An object that contains details about an aggregation response based on container
     image layers.
     """
-
     packageAggregation: "PackageAggregationResponse | None" = None
     """
     An object that contains details about an aggregation response based on operating
@@ -4844,6 +4980,7 @@ class AggregationResponse(Boto3Model):
     An object that contains details about an aggregation response based on Amazon ECR
     repositories.
     """
+
     titleAggregation: "TitleAggregationResponse | None" = None
     """
     An object that contains details about an aggregation response based on finding
@@ -4943,11 +5080,11 @@ class FindingDetail(Boto3Model):
     """
     Details of the vulnerability identified in a finding.
     """
-
     findingArn: "str | None" = None
     """
     The finding ARN that the vulnerability details are associated with.
     """
+
     cisaData: "CisaData | None" = None
     """
     The Cybersecurity and Infrastructure Security Agency (CISA) details for a specific

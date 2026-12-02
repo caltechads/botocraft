@@ -64,6 +64,7 @@ class OpenSearchDomainManager(OpenSearchDomainManagerMixin, Boto3ModelManager):
             NodeToNodeEncryptionOptions=data.get("NodeToNodeEncryptionOptions"),
             AdvancedOptions=data.get("AdvancedOptions"),
             LogPublishingOptions=data.get("LogPublishingOptions"),
+            CatalogOptions=data.get("CatalogOptions"),
             DomainEndpointOptions=data.get("DomainEndpointOptions"),
             AdvancedSecurityOptions=data.get("AdvancedSecurityOptions"),
             IdentityCenterOptions=data.get("IdentityCenterOptions"),
@@ -132,6 +133,7 @@ class OpenSearchDomainManager(OpenSearchDomainManagerMixin, Boto3ModelManager):
             AccessPolicies=data.get("AccessPolicies"),
             IPAddressType=data.get("IPAddressType"),
             LogPublishingOptions=data.get("LogPublishingOptions"),
+            CatalogOptions=data.get("CatalogOptions"),
             EncryptionAtRestOptions=data.get("EncryptionAtRestOptions"),
             DomainEndpointOptions=data.get("DomainEndpointOptions"),
             NodeToNodeEncryptionOptions=data.get("NodeToNodeEncryptionOptions"),
@@ -436,6 +438,70 @@ class OpenSearchPackageManager(OpenSearchPackageManagerMixin, Boto3ModelManager)
 # ==============
 
 
+class S3TablesEncryptionConfiguration(Boto3Model):
+    """
+    Encryption settings for the tables in a service-managed Amazon S3 Tables catalog.
+    """
+
+    Enabled: "bool | None" = None
+    """
+    Whether to encrypt the tables with the AWS KMS key specified in ``KmsKeyArn``.
+    """
+
+    KmsKeyArn: "str | None" = None
+    """
+    The ARN of the AWS KMS key to encrypt the tables with.
+
+    Takes the form ``arn:aws:kms:region:account-id:key/key-id``.
+    """
+
+
+class ServiceManagedS3TablesCatalog(Boto3Model):
+    """
+    Configuration for an Amazon S3 Tables catalog that OpenSearch Service creates and
+    manages for the domain.
+    """
+
+    EncryptionConfiguration: "S3TablesEncryptionConfiguration | None" = None
+    """
+    Encryption settings for the tables in the catalog.
+    """
+
+
+class CatalogConfiguration(Boto3Model):
+    """
+    The catalog that a domain publishes to.
+
+    Specify exactly one catalog type.
+    """
+
+    ServiceManagedS3Tables: "ServiceManagedS3TablesCatalog | None" = None
+    """
+    An Amazon S3 Tables catalog that OpenSearch Service creates and manages for the
+    domain.
+    """
+
+
+class CatalogOptions(Boto3Model):
+    """
+    Container for the parameters that configure the domain's integration with a data
+    catalog, so that the domain can publish its data as tables.
+
+    The only supported catalog is an Amazon S3 Tables catalog that OpenSearch Service
+    creates and manages for the domain.
+    """
+
+    Enabled: bool
+    """
+    Whether the domain publishes data to the catalog.
+    """
+
+    Catalog: "CatalogConfiguration | None" = None
+    """
+    The catalog that the domain publishes to.
+    """
+
+
 class OpenSearchZoneAwarenessConfig(Boto3Model):
     """
     The zone awareness configuration for an Amazon OpenSearch Service domain.
@@ -499,7 +565,6 @@ class NodeOption(Boto3Model):
     """
     Defines the type of node, such as coordinating nodes.
     """
-
     NodeConfig: "OpenSearchNodeConfig | None" = None
     """
     Configuration options for defining the setup of any node type.
@@ -513,23 +578,23 @@ class OpenSearchClusterConfig(Boto3Model):
     For more information, see `Creating and managing Amazon OpenSearch Service domains <https://docs.aws.amazon.com/opensearch-
     service/latest/developerguide/createupdatedomains.html>`_.
     """
-
     InstanceType: "Literal['m3.medium.search', 'm3.large.search', 'm3.xlarge.search', 'm3.2xlarge.search', 'm4.large.search', 'm4.xlarge.search', 'm4.2xlarge.search', 'm4.4xlarge.search', 'm4.10xlarge.search', 'm5.large.search', 'm5.xlarge.search', 'm5.2xlarge.search', 'm5.4xlarge.search', 'm5.12xlarge.search', 'm5.24xlarge.search', 'r5.large.search', 'r5.xlarge.search', 'r5.2xlarge.search', 'r5.4xlarge.search', 'r5.12xlarge.search', 'r5.24xlarge.search', 'c5.large.search', 'c5.xlarge.search', 'c5.2xlarge.search', 'c5.4xlarge.search', 'c5.9xlarge.search', 'c5.18xlarge.search', 't3.nano.search', 't3.micro.search', 't3.small.search', 't3.medium.search', 't3.large.search', 't3.xlarge.search', 't3.2xlarge.search', 'or1.medium.search', 'or1.large.search', 'or1.xlarge.search', 'or1.2xlarge.search', 'or1.4xlarge.search', 'or1.8xlarge.search', 'or1.12xlarge.search', 'or1.16xlarge.search', 'ultrawarm1.medium.search', 'ultrawarm1.large.search', 'ultrawarm1.xlarge.search', 't2.micro.search', 't2.small.search', 't2.medium.search', 'r3.large.search', 'r3.xlarge.search', 'r3.2xlarge.search', 'r3.4xlarge.search', 'r3.8xlarge.search', 'i2.xlarge.search', 'i2.2xlarge.search', 'd2.xlarge.search', 'd2.2xlarge.search', 'd2.4xlarge.search', 'd2.8xlarge.search', 'c4.large.search', 'c4.xlarge.search', 'c4.2xlarge.search', 'c4.4xlarge.search', 'c4.8xlarge.search', 'r4.large.search', 'r4.xlarge.search', 'r4.2xlarge.search', 'r4.4xlarge.search', 'r4.8xlarge.search', 'r4.16xlarge.search', 'i3.large.search', 'i3.xlarge.search', 'i3.2xlarge.search', 'i3.4xlarge.search', 'i3.8xlarge.search', 'i3.16xlarge.search', 'r6g.large.search', 'r6g.xlarge.search', 'r6g.2xlarge.search', 'r6g.4xlarge.search', 'r6g.8xlarge.search', 'r6g.12xlarge.search', 'm6g.large.search', 'm6g.xlarge.search', 'm6g.2xlarge.search', 'm6g.4xlarge.search', 'm6g.8xlarge.search', 'm6g.12xlarge.search', 'c6g.large.search', 'c6g.xlarge.search', 'c6g.2xlarge.search', 'c6g.4xlarge.search', 'c6g.8xlarge.search', 'c6g.12xlarge.search', 'r6gd.large.search', 'r6gd.xlarge.search', 'r6gd.2xlarge.search', 'r6gd.4xlarge.search', 'r6gd.8xlarge.search', 'r6gd.12xlarge.search', 'r6gd.16xlarge.search', 't4g.small.search', 't4g.medium.search'] | None" = None
     """
     Instance type of data nodes in the cluster.
     """
-
     InstanceCount: "int | None" = None
     """
     Number of data nodes in the cluster.
 
     This number must be greater than 1, otherwise you receive a validation exception.
     """
+
     DedicatedMasterEnabled: "bool | None" = None
     """
     Indicates whether dedicated master nodes are enabled for the cluster.``True`` if the
     cluster will use a dedicated master node.``False`` if the cluster will not.
     """
+
     ZoneAwarenessEnabled: "bool | None" = None
     """
     Indicates whether multiple Availability Zones are enabled.
@@ -562,16 +627,15 @@ class OpenSearchClusterConfig(Boto3Model):
     """
     Whether to enable warm storage for the cluster.
     """
-
     WarmType: "Literal['ultrawarm1.medium.search', 'ultrawarm1.large.search', 'ultrawarm1.xlarge.search'] | None" = None
     """
     The instance type for the cluster's warm nodes.
     """
-
     WarmCount: "int | None" = None
     """
     The number of warm nodes in the cluster.
     """
+
     ColdStorageOptions: "OpenSearchColdStorageOptions | None" = None
     """
     Container for cold storage configuration options.
@@ -589,8 +653,6 @@ class OpenSearchClusterConfig(Boto3Model):
     """
     List of node options for the domain.
     """
-
-
 class OpenSearchEBSOptions(Boto3Model):
     """
     Container for the parameters required to enable EBS-based storage for an OpenSearch
@@ -621,12 +683,14 @@ class OpenSearchEBSOptions(Boto3Model):
     Applicable only for the
     ``gp3`` and provisioned IOPS EBS volume types.
     """
+
     Throughput: "int | None" = None
     """
     Specifies the throughput (in MiB/s) of the EBS volumes attached to data nodes.
 
     Applicable only for the ``gp3`` volume type.
     """
+
 
 class OpenSearchSnapshotOptions(Boto3Model):
     """
@@ -636,6 +700,7 @@ class OpenSearchSnapshotOptions(Boto3Model):
     Default is
     ``0`` hours.
     """
+
     AutomatedSnapshotStartHour: "int | None" = None
     """
     The time, in UTC format, when OpenSearch Service takes a daily automated snapshot of
@@ -644,6 +709,7 @@ class OpenSearchSnapshotOptions(Boto3Model):
     Default is
     ``0`` hours.
     """
+
 
 class OpenSearchVPCDerivedInfo(Boto3Model):
     """
@@ -655,6 +721,7 @@ class OpenSearchVPCDerivedInfo(Boto3Model):
     This information only exists if the
     domain was created with ``VPCOptions``.
     """
+
     VPCId: "str | None" = None
     """
     The ID for your VPC.
@@ -666,7 +733,6 @@ class OpenSearchVPCDerivedInfo(Boto3Model):
     """
     A list of subnet IDs associated with the VPC endpoints for the domain.
     """
-
     AvailabilityZones: "builtins.list[str] | None" = Field(default_factory=list)
     """
     The list of Availability Zones associated with the VPC subnets.
@@ -684,8 +750,6 @@ class OpenSearchVPCDerivedInfo(Boto3Model):
     When ``true``, outbound traffic flows through the VPC. When ``false``, outbound
     traffic goes through the public internet.
     """
-
-
 class OpenSearchCognitoOptions(Boto3Model):
     """
     Container for the parameters required to enable Cognito authentication for an
@@ -706,18 +770,18 @@ class OpenSearchCognitoOptions(Boto3Model):
     The Amazon Cognito user pool ID that you want OpenSearch Service to use for
     OpenSearch Dashboards authentication.
     """
-
     IdentityPoolId: "str | None" = None
     """
     The Amazon Cognito identity pool ID that you want OpenSearch Service to use for
     OpenSearch Dashboards authentication.
     """
-
     RoleArn: "str | None" = None
     """
     The ``AmazonOpenSearchServiceCognitoAccess`` role that allows OpenSearch Service to
     configure your user pool and identity pool.
     """
+
+
 class OpenSearchEncryptionAtRestOptions(Boto3Model):
     """
     Specifies whether the domain should encrypt data at rest, and if so, the Key
@@ -732,12 +796,14 @@ class OpenSearchEncryptionAtRestOptions(Boto3Model):
     """
     True to enable encryption at rest.
     """
+
     KmsKeyId: "str | None" = None
     """
     The KMS key ID.
 
     Takes the form ``1a2a3a4-1a2a-3a4a-5a6a-1a2a3a4a5a6a``.
     """
+
     EncryptionMode: "Literal['DISK', 'NATIVE'] | None" = None
     """
     The type of encryption at rest applied to the domain's data.
@@ -747,8 +813,6 @@ class OpenSearchEncryptionAtRestOptions(Boto3Model):
     encryption at rest to be enabled and OpenSearch version 3.3 or later. After the mode
     is set to ``NATIVE``, it can't be changed back to ``DISK``.
     """
-
-
 class OpenSearchNodeToNodeEncryptionOptions(Boto3Model):
     """
     Enables or disables node-to-node encryption.
@@ -756,6 +820,7 @@ class OpenSearchNodeToNodeEncryptionOptions(Boto3Model):
     For more information, see `Node-to-node encryption for Amazon OpenSearch Service
     <https://docs.aws.amazon.com/opensearch-service/latest/developerguide/ntn.html>`_.
     """
+
     Enabled: "bool | None" = None
     """
     True to enable node-to-node encryption.
@@ -790,10 +855,12 @@ class OpenSearchServiceSoftwareOptions(Boto3Model):
     For more information, see `Service software updates in Amazon OpenSearch Service <https://docs.aws.amazon.com/opensearch-
     service/latest/developerguide/service-software.html>`_.
     """
+
     CurrentVersion: "str | None" = None
     """
     The current service software version present on the domain.
     """
+
     NewVersion: "str | None" = None
     """
     The new service software version, if one is available.
@@ -817,10 +884,12 @@ class OpenSearchServiceSoftwareOptions(Boto3Model):
     """
     The status of your service software update.
     """
+
     Description: "str | None" = None
     """
     A description of the service software update status.
     """
+
     AutomatedUpdateDate: "datetime | None" = None
     """
     The timestamp, in Epoch time, until which you can manually request a service
@@ -828,6 +897,7 @@ class OpenSearchServiceSoftwareOptions(Boto3Model):
 
     After this date, we automatically update your service software.
     """
+
     OptionalDeployment: "bool | None" = None
     """
     True if a service software is never automatically updated.
@@ -841,7 +911,6 @@ class OpenSearchDomainEndpointOptions(Boto3Model):
     """
     Options to configure a custom endpoint for an OpenSearch Service domain.
     """
-
     EnforceHTTPS: "bool | None" = None
     """
     True to require that all traffic to the domain arrive over HTTPS.
@@ -859,6 +928,7 @@ class OpenSearchDomainEndpointOptions(Boto3Model):
     """
     Whether to enable a custom endpoint for the domain.
     """
+
     CustomEndpoint: "str | None" = None
     """
     The fully qualified URL for the custom endpoint.
@@ -875,14 +945,17 @@ class SAMLIdp(Boto3Model):
     """
     The SAML identity povider information.
     """
+
     MetadataContent: str
     """
     The metadata of the SAML application, in XML format.
     """
+
     EntityId: str
     """
     The unique entity ID of the application in the SAML identity provider.
     """
+
 class SAMLOptionsOutput(Boto3Model):
     """
     Describes the SAML application configured for the domain.
@@ -892,14 +965,17 @@ class SAMLOptionsOutput(Boto3Model):
     """
     True if SAML is enabled.
     """
+
     Idp: "SAMLIdp | None" = None
     """
     Describes the SAML identity provider's information.
     """
+
     SubjectKey: "str | None" = None
     """
     The key used for matching the SAML subject attribute.
     """
+
     RolesKey: "str | None" = None
     """
     The key used for matching the SAML roles attribute.
@@ -947,26 +1023,25 @@ class IAMFederationOptionsOutput(Boto3Model):
     """
     Output parameters showing the current IAM identity federation configuration.
     """
-
     Enabled: "bool | None" = None
     """
     Indicates whether IAM identity federation is currently enabled for the domain.
     """
-
     SubjectKey: "str | None" = None
     """
     The configured key in the SAML assertion for the user's subject identifier.
     """
+
     RolesKey: "str | None" = None
     """
     The configured key in the SAML assertion for the user's role information.
     """
 
+
 class OpenSearchAdvancedSecurityOptions(Boto3Model):
     """
     Container for fine-grained access control settings.
     """
-
     Enabled: "bool | None" = None
     """
     True if fine-grained access control is enabled.
@@ -1000,7 +1075,6 @@ class OpenSearchAdvancedSecurityOptions(Boto3Model):
     Only necessary when `enabling fine-grained access control on an existing domain <https://docs.aws.amazon.com/opensearch-service/latest/developerguide/fgac.html#fgac-enabling-
     existing>`_.
     """
-
     AnonymousAuthEnabled: "bool | None" = None
     """
     True if a 30-day migration period is enabled, during which administrators can create
@@ -1009,6 +1083,7 @@ class OpenSearchAdvancedSecurityOptions(Boto3Model):
     Only necessary when `enabling fine-grained access control on an existing domain <https://docs.aws.amazon.com/opensearch-
     service/latest/developerguide/fgac.html#fgac-enabling-existing>`_.
     """
+
 class OpenSearchIdentityCenterOptions(Boto3Model):
     """
     Settings container for integrating IAM Identity Center with OpenSearch UI
@@ -1023,14 +1098,17 @@ class OpenSearchIdentityCenterOptions(Boto3Model):
     """
     Indicates whether IAM Identity Center is enabled for the application.
     """
+
     IdentityCenterInstanceARN: "str | None" = None
     """
     The Amazon Resource Name (ARN) of the IAM Identity Center instance.
     """
+
     IdentityCenterInstanceRegion: "str | None" = None
     """
     The Region of the IAM Identity Center instance.
     """
+
     SubjectKey: "Literal['UserName', 'UserId', 'Email'] | None" = None
     """
     Specifies the attribute that contains the subject identifier (such as username, user
@@ -1042,17 +1120,16 @@ class OpenSearchIdentityCenterOptions(Boto3Model):
     Specifies the attribute that contains the backend role identifier (such as group
     name or group ID) in IAM Identity Center.
     """
-
     IdentityCenterApplicationARN: "str | None" = None
     """
     The ARN of the IAM Identity Center application that integrates with Amazon
     OpenSearch Service.
     """
-
     IdentityStoreId: "str | None" = None
     """
     The identifier of the IAM Identity Store.
     """
+
 class AutoTuneOptionsOutput(Boto3Model):
     """
     The Auto-Tune settings for a domain, displayed when enabling or disabling Auto-Tune.
@@ -1067,7 +1144,6 @@ class AutoTuneOptionsOutput(Boto3Model):
     """
     Any errors that occurred while enabling or disabling Auto-Tune.
     """
-
     UseOffPeakWindow: "bool | None" = None
     """
     Whether the domain's off-peak window will be used to deploy Auto-Tune changes rather
@@ -1079,6 +1155,7 @@ class OpenSearchChangeProgressDetails(Boto3Model):
     """
     Container for information about a configuration change happening on a domain.
     """
+
     ChangeId: "str | None" = None
     """
     The ID of the configuration change.
@@ -1088,12 +1165,10 @@ class OpenSearchChangeProgressDetails(Boto3Model):
     """
     A message corresponding to the status of the configuration change.
     """
-
     ConfigChangeStatus: "Literal['Pending', 'Initializing', 'Validating', 'ValidationFailed', 'ApplyingChanges', 'Completed', 'PendingUserInput', 'Cancelled'] | None" = None
     """
     The current status of the configuration change.
     """
-
     InitiatedBy: "Literal['CUSTOMER', 'SERVICE'] | None" = None
     """
     The IAM principal who initiated the configuration change.
@@ -1129,6 +1204,7 @@ class OpenSearchWindowStartTime(Boto3Model):
     The start minute of the window, in UTC.
     """
 
+
 class OpenSearchOffPeakWindow(Boto3Model):
     """
     A custom 10-hour, low-traffic window during which OpenSearch Service can perform
@@ -1159,24 +1235,26 @@ class OpenSearchOffPeakWindowOptions(Boto3Model):
     Service can perform mandatory configuration
     changes on the domain.
     """
-
     Enabled: "bool | None" = None
     """
     Whether to enable an off-peak window.
     """
-
     OffPeakWindow: "OpenSearchOffPeakWindow | None" = None
     """
     Off-peak window settings for the domain.
     """
+
+
 class OpenSearchSoftwareUpdateOptions(Boto3Model):
     """
     Options for configuring service software updates for a domain.
     """
+
     AutoSoftwareUpdateEnabled: "bool | None" = None
     """
     Whether automatic service software updates are enabled for the domain.
     """
+
     UseLatestServiceSoftwareForBlueGreen: "bool | None" = None
     """
     Whether the domain should use the latest service software version during a
@@ -1186,14 +1264,17 @@ class OpenSearchSoftwareUpdateOptions(Boto3Model):
     when a blue/green deployment is triggered.
     """
 
+
 class OpenSearchModifyingProperties(Boto3Model):
     """
     Information about the domain properties that are currently being modified.
     """
+
     Name: "str | None" = None
     """
     The name of the property that is currently being modified.
     """
+
     ActiveValue: "str | None" = None
     """
     The current value of the domain property that is being modified.
@@ -1224,17 +1305,16 @@ class NaturalLanguageQueryGenerationOptionsOutput(Boto3Model):
 
     Valid values are ENABLED and DISABLED.
     """
-
     CurrentState: "Literal['NOT_ENABLED', 'ENABLE_COMPLETE', 'ENABLE_IN_PROGRESS', 'ENABLE_FAILED', 'DISABLE_COMPLETE', 'DISABLE_IN_PROGRESS', 'DISABLE_FAILED'] | None" = None
     """
     The current state of the natural language query generation feature, indicating
     completion, in progress, or failure.
     """
+
 class OpenSearchS3VectorsEngine(Boto3Model):
     """
     Options for enabling S3 vectors engine features on the specified domain.
     """
-
     Enabled: "bool | None" = None
     """
     Enables S3 vectors engine features.
@@ -1251,8 +1331,6 @@ class OpenSearchServerlessVectorAcceleration(Boto3Model):
     """
     Specifies whether serverless vector acceleration is enabled for the domain.
     """
-
-
 class AIMLOptionsOutput(Boto3Model):
     """
     Container for parameters representing the state of machine learning features on the
@@ -1275,8 +1353,6 @@ class AIMLOptionsOutput(Boto3Model):
     """
     The current serverless vector acceleration configuration for the domain.
     """
-
-
 class OpenSearchDeploymentStrategyOptions(Boto3Model):
     """
     Specifies the deployment strategy options for the domain.
@@ -1302,7 +1378,6 @@ class OpenSearchAutomatedSnapshotPauseOptions(Boto3Model):
     """
     Whether automated snapshot pause is enabled for the domain.
     """
-
     StartTime: "datetime | None" = None
     """
     The timestamp at which the automated snapshot pause begins.
@@ -1312,7 +1387,6 @@ class OpenSearchAutomatedSnapshotPauseOptions(Boto3Model):
     """
     The timestamp at which the automated snapshot pause ends.
     """
-
     State: "Literal['Active', 'Completed', 'Scheduled', 'Disabled'] | None" = None
     """
     The current state of the automated snapshot pause.
@@ -1328,6 +1402,11 @@ class OpenSearchDomain(TagsDictMixin, DomainModelMixin, PrimaryBoto3Model):
 
     tag_class: ClassVar[ModelType[Boto3Model]] = Tag
     manager_class: ClassVar[ModelType[Boto3ModelManager]] = OpenSearchDomainManager
+
+    CatalogOptionsConfig: CatalogOptions = Field(default=None, alias="CatalogOptions")
+    """
+    The catalog options for the domain.
+    """
 
     DomainId: str = Field(frozen=True)
     """
@@ -1351,7 +1430,6 @@ class OpenSearchDomain(TagsDictMixin, DomainModelMixin, PrimaryBoto3Model):
     in the *Amazon Web Services
     Identity and Access Management User Guide*.
     """
-
     Created: bool = Field(default=None, frozen=True)
     """
     Creation status of an OpenSearch Service domain.
@@ -1366,11 +1444,13 @@ class OpenSearchDomain(TagsDictMixin, DomainModelMixin, PrimaryBoto3Model):
     True if domain deletion is complete. False if domain deletion is still in progress.
     Once deletion is complete, the status of the domain is no longer returned.
     """
+
     Endpoint: str = Field(default=None, frozen=True)
     """
     Domain-specific endpoint used to submit index, search, and data upload requests to
     the domain.
     """
+
     EndpointV2: str = Field(default=None, frozen=True)
     """
     If ``IPAddressType`` to set to ``dualstack``, a version 2 domain endpoint is
@@ -1379,7 +1459,6 @@ class OpenSearchDomain(TagsDictMixin, DomainModelMixin, PrimaryBoto3Model):
     This endpoint functions like a normal endpoint, except that it works with both IPv4
     and IPv6 IP addresses. Normal endpoints work only with IPv4 IP addresses.
     """
-
     Endpoints: dict[str, str] = Field(default_factory=dict, frozen=True)
     """
     The key-value pair that exists if the OpenSearch Service domain uses VPC endpoints.
@@ -1391,7 +1470,6 @@ class OpenSearchDomain(TagsDictMixin, DomainModelMixin, PrimaryBoto3Model):
     """
     The dual stack hosted zone ID for the domain.
     """
-
     Processing: bool = Field(default=None, frozen=True)
     """
     The status of the domain configuration.
@@ -1399,6 +1477,7 @@ class OpenSearchDomain(TagsDictMixin, DomainModelMixin, PrimaryBoto3Model):
     True if OpenSearch Service is processing configuration changes. False if the
     configuration is active.
     """
+
     UpgradeProcessing: bool = Field(default=None, frozen=True)
     """
     The status of a domain version upgrade to a new version of OpenSearch or
@@ -1429,12 +1508,10 @@ class OpenSearchDomain(TagsDictMixin, DomainModelMixin, PrimaryBoto3Model):
     Identity and Access Management (IAM) policy document specifying the access policies
     for the domain.
     """
-
     IPAddressType: "Literal['ipv4', 'dualstack'] | None" = None
     """
     The type of IP addresses supported by the endpoint for the domain.
     """
-
     SnapshotOptions: "OpenSearchSnapshotOptions | None" = None
     """
     DEPRECATED.
@@ -1447,6 +1524,7 @@ class OpenSearchDomain(TagsDictMixin, DomainModelMixin, PrimaryBoto3Model):
     """
     The VPC configuration for the domain.
     """
+
     CognitoOptions: "OpenSearchCognitoOptions | None" = None
     """
     Key-value pairs to configure Amazon Cognito authentication for OpenSearch
@@ -1462,6 +1540,7 @@ class OpenSearchDomain(TagsDictMixin, DomainModelMixin, PrimaryBoto3Model):
     """
     Whether node-to-node encryption is enabled or disabled.
     """
+
     AdvancedOptions: "dict[str, str] | None" = Field(default_factory=dict)
     """
     Key-value pairs that specify advanced configuration options.
@@ -1486,7 +1565,6 @@ class OpenSearchDomain(TagsDictMixin, DomainModelMixin, PrimaryBoto3Model):
     Additional options for the domain endpoint, such as whether to require HTTPS for all
     traffic.
     """
-
     AdvancedSecurityOptions: "OpenSearchAdvancedSecurityOptions | None" = None
     """
     Settings for fine-grained access control.
@@ -1561,6 +1639,7 @@ class OpenSearchDomain(TagsDictMixin, DomainModelMixin, PrimaryBoto3Model):
     """
     The engine mode for the domain.
     """
+
     Tags: "builtins.list[Tag] | None" = Field(default_factory=list)
     """
     The tags associated with the OpenSearch domain.
@@ -1656,7 +1735,6 @@ class OpenSearchDomain(TagsDictMixin, DomainModelMixin, PrimaryBoto3Model):
         except AttributeError:
             return []
         return Subnet.objects.using(self.session).list(**pk)  # type: ignore[arg-type]
-
     @cached_property
     def security_groups(self) -> "list[SecurityGroup] | None":
         """
@@ -1680,6 +1758,7 @@ class OpenSearchDomain(TagsDictMixin, DomainModelMixin, PrimaryBoto3Model):
         except AttributeError:
             return []
         return SecurityGroup.objects.using(self.session).list(**pk)  # type: ignore[arg-type]
+
 class OpenSearchVpcEndpoint(PrimaryBoto3Model):
     """
     The connection endpoint for connecting to an Amazon OpenSearch Service domain
@@ -1687,6 +1766,7 @@ class OpenSearchVpcEndpoint(PrimaryBoto3Model):
     """
 
     manager_class: ClassVar[ModelType[Boto3ModelManager]] = OpenSearchVpcEndpointManager
+
     VpcEndpointId: "str | None" = None
     """
     The unique identifier of the endpoint.
@@ -1865,6 +1945,7 @@ class OpenSearchErrorDetails(Boto3Model):
     """
     A message describing the error.
     """
+
 class OpenSearchPluginProperties(Boto3Model):
     """
     Basic information about the plugin.
@@ -1874,10 +1955,12 @@ class OpenSearchPluginProperties(Boto3Model):
     """
     The name of the plugin.
     """
+
     Description: "str | None" = None
     """
     The description of the plugin.
     """
+
     Version: "str | None" = None
     """
     The version of the plugin.
@@ -1887,6 +1970,7 @@ class OpenSearchPluginProperties(Boto3Model):
     """
     The name of the class to load.
     """
+
     UncompressedSizeInBytes: "int | None" = None
     """
     The uncompressed size of the plugin.
@@ -1901,12 +1985,10 @@ class OpenSearchPackageConfiguration(Boto3Model):
     """
     The license requirements for the package.
     """
-
     LicenseFilepath: "str | None" = None
     """
     The relative file path for the license associated with the package.
     """
-
     ConfigurationRequirement: Literal["REQUIRED", "OPTIONAL", "NONE"]
     """
     The configuration requirements for the package.
@@ -1923,7 +2005,6 @@ class OpenSearchPackageVendingOptions(Boto3Model):
     Configuration options for determining whether a package can be made available for
     use by other users.
     """
-
     VendingEnabled: bool
     """
     Indicates whether the package vending feature is enabled, allowing the package to be
@@ -1935,6 +2016,7 @@ class OpenSearchPackageEncryptionOptions(Boto3Model):
     """
     Encryption options for a package.
     """
+
     KmsKeyIdentifier: "str | None" = None
     """
     KMS key ID for encrypting the package.
@@ -1961,7 +2043,6 @@ class OpenSearchPackage(PrimaryBoto3Model):
     """
     The user-specified name of the package.
     """
-
     PackageType: "Literal['TXT-DICTIONARY', 'ZIP-PLUGIN', 'PACKAGE-LICENSE', 'PACKAGE-CONFIG'] | None" = None
     """
     The type of package.
@@ -1971,7 +2052,6 @@ class OpenSearchPackage(PrimaryBoto3Model):
     """
     User-specified description of the package.
     """
-
     PackageStatus: "Literal['COPYING', 'COPY_FAILED', 'VALIDATING', 'VALIDATION_FAILED', 'AVAILABLE', 'DELETING', 'DELETED', 'DELETE_FAILED'] | None" = Field(
         default=None, frozen=True
     )
@@ -1981,10 +2061,12 @@ class OpenSearchPackage(PrimaryBoto3Model):
     The available options are ``AVAILABLE``, ``COPYING``, ``COPY_FAILED``,
     ``VALIDATNG``, ``VALIDATION_FAILED``, ``DELETING``, and ``DELETE_FAILED``.
     """
+
     CreatedAt: datetime = Field(default=None, frozen=True)
     """
     The timestamp when the package was created.
     """
+
     LastUpdatedAt: datetime = Field(default=None, frozen=True)
     """
     Date and time when the package was last updated.
@@ -2001,7 +2083,6 @@ class OpenSearchPackage(PrimaryBoto3Model):
 
     Null otherwise.
     """
-
     EngineVersion: "str | None" = None
     """
     Version of OpenSearch or Elasticsearch, in the format Elasticsearch_X.Y or
@@ -2024,19 +2105,18 @@ class OpenSearchPackage(PrimaryBoto3Model):
     """
     This represents the available configuration parameters for the package.
     """
-
     AllowListedUserList: "builtins.list[str]" = Field(default_factory=list, frozen=True)
     """
     A list of users who are allowed to view and associate the package.
 
     This field is only visible to the owner of a package.
     """
+
     PackageOwner: str = Field(default=None, frozen=True)
     """
     The owner of the package who is allowed to create and update a package and add users
     to the package scope.
     """
-
     PackageVendingOptions: "OpenSearchPackageVendingOptions | None" = None
     """
     Package Vending Options for a package.
@@ -2058,6 +2138,7 @@ class OpenSearchPackage(PrimaryBoto3Model):
             The primary key of the model instance.
         """
         return self.PackageID
+
     @property
     def name(self) -> str | None:
         """
@@ -2078,7 +2159,7 @@ class OpenSearchPackage(PrimaryBoto3Model):
         :py:attr:`PackageID` attribute.
         """
         return hash(self.PackageID)
-                         
+# =======================
 # Request/Response Models
 # =======================
 
@@ -2100,6 +2181,7 @@ class OpenSearchVPCOptions(Boto3Model):
     If your domain uses multiple Availability Zones, you need to provide two subnet IDs,
     one per zone. Otherwise, provide only one.
     """
+
     SecurityGroupIds: "builtins.list[str] | None" = Field(default_factory=list)
     """
     The list of security group IDs associated with the VPC endpoints for the domain.
@@ -2107,7 +2189,6 @@ class OpenSearchVPCOptions(Boto3Model):
     If you do not provide a security group ID, OpenSearch Service uses the default
     security group for the VPC.
     """
-
     EgressEnabled: "bool | None" = None
     """
     Controls whether egress traffic from the domain is routed through the customer VPC.
@@ -2115,7 +2196,6 @@ class OpenSearchVPCOptions(Boto3Model):
     When ``true``, outbound traffic flows through the VPC. When ``false``, outbound
     traffic goes through the public internet.
     """
-
 class OpenSearchMasterUserOptions(Boto3Model):
     """
     Credentials for the master user for a domain.
@@ -2156,14 +2236,17 @@ class SAMLOptionsInput(Boto3Model):
     """
     The SAML Identity Provider's information.
     """
+
     MasterUserName: "str | None" = None
     """
     The SAML master user name, which is stored in the domain's internal user database.
     """
+
     MasterBackendRole: "str | None" = None
     """
     The backend role that the SAML master user is mapped to.
     """
+
     SubjectKey: "str | None" = None
     """
     Element of the SAML assertion to use for the user name.
@@ -2190,6 +2273,7 @@ class JWTOptionsInput(Boto3Model):
     The JWT authentication and authorization configuration for an Amazon OpenSearch
     Service domain.
     """
+
     Enabled: "bool | None" = None
     """
     True to enable JWT authentication and authorization for a domain.
@@ -2204,13 +2288,11 @@ class JWTOptionsInput(Boto3Model):
     """
     Element of the JWT assertion to use for roles.
     """
-
     JwksUrl: "str | None" = None
     """
     The URL endpoint that hosts the JSON Web Key Set (JWKS) containing public keys used
     to verify JWT signatures.
     """
-
     PublicKey: "str | None" = None
     """
     Element of the JWT assertion used by the cluster to verify JWT signatures.
@@ -2235,6 +2317,7 @@ class IAMFederationOptionsInput(Boto3Model):
     """
     The key in the SAML assertion that contains the user's role information.
     """
+
 class AdvancedSecurityOptionsInput(Boto3Model):
     """
     Options for enabling and configuring fine-grained access control.
@@ -2252,21 +2335,21 @@ class AdvancedSecurityOptionsInput(Boto3Model):
     """
     True to enable the internal user database.
     """
+
     MasterUserOptions: "OpenSearchMasterUserOptions | None" = None
     """
     Container for information about the master user.
     """
+
     SAMLOptions: "SAMLOptionsInput | None" = None
     """
     Container for information about the SAML configuration for OpenSearch Dashboards.
     """
-
     JWTOptions: "JWTOptionsInput | None" = None
     """
     Container for information about the JWT configuration of the Amazon OpenSearch
     Service.
     """
-
     IAMFederationOptions: "IAMFederationOptionsInput | None" = None
     """
     Input configuration for IAM identity federation within advanced security options.
@@ -2280,6 +2363,7 @@ class AdvancedSecurityOptionsInput(Boto3Model):
     Only necessary when `enabling fine-grained access control on an existing domain <https://docs.aws.amazon.com/opensearch-
     service/latest/developerguide/fgac.html#fgac-enabling-existing>`_.
     """
+
 class IdentityCenterOptionsInput(Boto3Model):
     """
     Configuration settings for enabling and managing IAM Identity Center.
@@ -2290,11 +2374,13 @@ class IdentityCenterOptionsInput(Boto3Model):
     Indicates whether IAM Identity Center is enabled for API access in Amazon OpenSearch
     Service.
     """
+
     IdentityCenterInstanceARN: "str | None" = None
     """
     The ARN of the IAM Identity Center instance used to create an OpenSearch UI
     application that uses IAM Identity Center for authentication.
     """
+
     IdentityCenterInstanceRegion: "str | None" = None
     """
     The Region of the IAM Identity Center instance.
@@ -2311,7 +2397,6 @@ class IdentityCenterOptionsInput(Boto3Model):
     Specifies the attribute that contains the backend role identifier (such as group
     name or group ID) in IAM Identity Center.
     """
-
 class OpenSearchDuration(Boto3Model):
     """
     The duration of a maintenance schedule.
@@ -2319,11 +2404,11 @@ class OpenSearchDuration(Boto3Model):
     For more information, see `Auto-Tune for Amazon OpenSearch Service
     <https://docs.aws.amazon.com/opensearch-service/latest/developerguide/auto-tune.html>`_.
     """
+
     Value: "int | None" = None
     """
     Integer to specify the value of a maintenance schedule duration.
     """
-
     Unit: "Literal['HOURS'] | None" = None
     """
     The unit of measurement for the duration of a maintenance schedule.
@@ -2355,11 +2440,13 @@ class AutoTuneMaintenanceSchedule(Boto3Model):
 
     For example, ``"Duration": {"Value": 2, "Unit": "HOURS"}``.
     """
+
     CronExpressionForRecurrence: "str | None" = None
     """
     A cron expression for a recurring maintenance schedule during which Auto-Tune can
     deploy changes.
     """
+
 class AutoTuneOptionsInput(Boto3Model):
     """
     Options for configuring Auto-Tune.
@@ -2388,6 +2475,7 @@ class AutoTuneOptionsInput(Boto3Model):
     Whether to schedule Auto-Tune optimizations that require blue/green deployments
     during the domain's configured daily off-peak window.
     """
+
 class NaturalLanguageQueryGenerationOptionsInput(Boto3Model):
     """
     Container for parameters required to enable the natural language query generation
@@ -2400,21 +2488,23 @@ class NaturalLanguageQueryGenerationOptionsInput(Boto3Model):
 
     Valid values are ENABLED and DISABLED.
     """
+
 class AIMLOptionsInput(Boto3Model):
     """
     Container for parameters required to enable all machine learning features.
     """
+
     NaturalLanguageQueryGenerationOptions: "NaturalLanguageQueryGenerationOptionsInput | None" = None
     """
     Container for parameters required for natural language query generation on the
     specified domain.
     """
+
     S3VectorsEngine: "OpenSearchS3VectorsEngine | None" = None
     """
     Container for parameters required to enable S3 vectors engine features on the
     specified domain.
     """
-
     ServerlessVectorAcceleration: "OpenSearchServerlessVectorAcceleration | None" = None
     """
     Specifies whether to enable serverless vector acceleration for the domain.
@@ -2422,7 +2512,6 @@ class AIMLOptionsInput(Boto3Model):
     When enabled, provides `GPU- accelerated <https://docs.aws.amazon.com/opensearch-service/latest/developerguide/gpu-acceleration-vector-index.html>`_
     vector search capabilities for improved performance on vector workloads.
     """
-
 class AutomatedSnapshotPauseRequestOptions(Boto3Model):
     """
     Specifies the automated snapshot pause request options for the domain.
@@ -2434,16 +2523,15 @@ class AutomatedSnapshotPauseRequestOptions(Boto3Model):
 
     Maximum suspension duration: 3 days.
     """
-
     Enabled: bool
     """
     Whether to enable or disable automated snapshot pause for the domain.
     """
-
     StartTime: "datetime | None" = None
     """
     The timestamp at which the automated snapshot pause should begin.
     """
+
     EndTime: "datetime | None" = None
     """
     The timestamp at which the automated snapshot pause should end.
@@ -2457,6 +2545,7 @@ class CreateDomainResponse(Boto3Model):
 
     Contains the status of the newly created domain.
     """
+
     DomainStatus: "OpenSearchDomain | None" = None
     """
     The status of the newly created domain.
@@ -2493,7 +2582,6 @@ class OpenSearchAutoTuneOptions(Boto3Model):
     Use `off-peak window <https://docs.aws.amazon.com/opensearch-service/latest/developerguide/off-peak.html>`_
     instead.
     """
-
     UseOffPeakWindow: "bool | None" = None
     """
 Whether to use the domain's `off-peak window <https://docs.aws.amazon.com/opensearch-
@@ -2511,6 +2599,7 @@ class OptionStatus(Boto3Model):
     """
     The timestamp when the entity was created.
     """
+
     UpdateDate: datetime
     """
     The timestamp of the last time the entity was updated.
@@ -2520,7 +2609,6 @@ class OptionStatus(Boto3Model):
     """
     The latest version of the entity.
     """
-
     State: Literal["RequiresIndexDocuments", "Processing", "Active"]
     """
     The state of the entity.
@@ -2536,10 +2624,12 @@ class VersionStatus(Boto3Model):
     The status of the the OpenSearch or Elasticsearch version options for the specified
     Amazon OpenSearch Service domain.
     """
+
     Options: str
     """
     The OpenSearch or Elasticsearch version for the specified domain.
     """
+
     Status: OptionStatus
     """
     The status of the version options for the specified domain.
@@ -2550,6 +2640,7 @@ class ClusterConfigStatus(Boto3Model):
     """
     The cluster configuration status for a domain.
     """
+
     Options: OpenSearchClusterConfig
     """
     Cluster configuration options for the specified domain.
@@ -2559,8 +2650,6 @@ class ClusterConfigStatus(Boto3Model):
     """
     The status of cluster configuration options for the specified domain.
     """
-
-
 class EBSOptionsStatus(Boto3Model):
     """
     The status of the EBS options for the specified OpenSearch Service domain.
@@ -2575,14 +2664,11 @@ class EBSOptionsStatus(Boto3Model):
     """
     The status of the EBS options for the specified domain.
     """
-
-
 class AccessPoliciesStatus(Boto3Model):
     """
     The configured access rules for the domain's search endpoint, and the current status
     of those rules.
     """
-
     Options: str
     """
     The access policy configured for the domain.
@@ -2595,7 +2681,6 @@ class AccessPoliciesStatus(Boto3Model):
     """
     The status of the access policy for the domain.
     """
-
 
 class IPAddressTypeStatus(Boto3Model):
     """
@@ -2611,6 +2696,8 @@ class IPAddressTypeStatus(Boto3Model):
     """
     Provides the current status of an entity.
     """
+
+
 class SnapshotOptionsStatus(Boto3Model):
     """
     Container for information about a daily automated snapshot for an OpenSearch Service
@@ -2751,11 +2838,24 @@ class LogPublishingOptionsStatus(Boto3Model):
     The status of the log publishing options for the domain.
     """
 
+class CatalogOptionsStatus(Boto3Model):
+    """
+    The configured catalog options for the domain and their current status.
+    """
+    Options: "CatalogOptions | None" = None
+    """
+    The catalog options configured for the domain.
+    """
+
+    Status: "OptionStatus | None" = None
+    """
+    The status of the catalog options for the domain.
+    """
+
 class DomainEndpointOptionsStatus(Boto3Model):
     """
     The configured endpoint options for a domain and their current status.
     """
-
     Options: OpenSearchDomainEndpointOptions
     """
     Options to configure the endpoint for a domain.
@@ -2765,6 +2865,8 @@ class DomainEndpointOptionsStatus(Boto3Model):
     """
     The status of the endpoint options for a domain.
     """
+
+
 class AdvancedSecurityOptionsStatus(Boto3Model):
     """
     The status of fine-grained access control settings for a domain.
@@ -2779,12 +2881,11 @@ class AdvancedSecurityOptionsStatus(Boto3Model):
     """
     Status of the fine-grained access control settings for a domain.
     """
-
-
 class IdentityCenterOptionsStatus(Boto3Model):
     """
     The status of IAM Identity Center configuration settings for a domain.
     """
+
     Options: OpenSearchIdentityCenterOptions
     """
     Configuration settings for IAM Identity Center integration.
@@ -2803,7 +2904,6 @@ class AutoTuneStatus(Boto3Model):
     For more information, see `Auto-Tune for Amazon OpenSearch Service
     <https://docs.aws.amazon.com/opensearch-service/latest/developerguide/auto-tune.html>`_.
     """
-
     CreationDate: datetime
     """
     Date and time when Auto-Tune was enabled for the domain.
@@ -2833,7 +2933,6 @@ class AutoTuneStatus(Boto3Model):
     """
     The current state of Auto-Tune on the domain.
     """
-
     ErrorMessage: "str | None" = None
     """
     Any errors that occurred while enabling or disabling Auto-Tune.
@@ -2848,25 +2947,24 @@ class AutoTuneOptionsStatus(Boto3Model):
     """
     The Auto-Tune status for the domain.
     """
-
     Options: "OpenSearchAutoTuneOptions | None" = None
     """
     Auto-Tune settings for updating a domain.
     """
+
     Status: "AutoTuneStatus | None" = None
     """
     The current status of Auto-Tune for a domain.
     """
-
 class OffPeakWindowOptionsStatus(Boto3Model):
     """The status of `off-peak window <https://docs.aws.amazon.com/opensearch-
     service/latest/APIReference/API_OffPeakWindow.html>`_ options for a domain.
     """
-
     Options: "OpenSearchOffPeakWindowOptions | None" = None
     """
     The domain's off-peak window configuration.
     """
+
     Status: "OptionStatus | None" = None
     """
     The current status of off-peak window options.
@@ -2881,21 +2979,21 @@ class SoftwareUpdateOptionsStatus(Boto3Model):
     """
     The service software update options for a domain.
     """
+
     Status: "OptionStatus | None" = None
     """
     The status of service software update options, including creation date and last
     updated date.
     """
+
 class AIMLOptionsStatus(Boto3Model):
     """
     The status of machine learning options on the specified domain.
     """
-
     Options: "AIMLOptionsOutput | None" = None
     """
     Machine learning options on the specified domain.
     """
-
     Status: "OptionStatus | None" = None
     """
     Provides the current status of an entity.
@@ -2916,39 +3014,39 @@ class DeploymentStrategyOptionsStatus(Boto3Model):
     The current status of the deployment strategy options for the domain.
     """
 
+
 class AutomatedSnapshotPauseOptionsStatus(Boto3Model):
     """
     The status of automated snapshot pause options for the domain.
     """
-
     Options: OpenSearchAutomatedSnapshotPauseOptions
     """
     Automated snapshot pause options for the domain.
     """
-
     Status: OptionStatus
     """
     The current status of the automated snapshot pause options for the domain.
     """
-
-
 class UseCaseStatus(Boto3Model):
     """
     The status of the use case for the domain.
     """
+
     Options: Literal["SEARCH", "VECTOR", "OBSERVABILITY", "MIXED"]
     """
     The use case configured for the domain.
     """
+
     Status: OptionStatus
     """
     The current status of the use case for the domain.
     """
+
+
 class EngineModeStatus(Boto3Model):
     """
     The status of the engine mode for the domain.
     """
-
     Options: Literal["GENERAL", "OPTIMIZED"]
     """
     The engine mode configured for the domain.
@@ -2959,11 +3057,11 @@ class EngineModeStatus(Boto3Model):
     The current status of the engine mode for the domain.
     """
 
+
 class OpenSearchDomainConfig(Boto3Model):
     """
     Container for the configuration of an OpenSearch Service domain.
     """
-
     EngineVersion: "VersionStatus | None" = None
     """
     The OpenSearch or Elasticsearch version that the domain is running.
@@ -2973,6 +3071,7 @@ class OpenSearchDomainConfig(Boto3Model):
     """
     Container for the cluster configuration of a the domain.
     """
+
     EBSOptions: "EBSOptionsStatus | None" = None
     """
     Container for EBS options configured for the domain.
@@ -2982,7 +3081,6 @@ class OpenSearchDomainConfig(Boto3Model):
     """
     Specifies the access policies for the domain.
     """
-
     IPAddressType: "IPAddressTypeStatus | None" = None
     """
     Choose either dual stack or IPv4 as your IP address type.
@@ -2991,7 +3089,6 @@ class OpenSearchDomainConfig(Boto3Model):
     and is the recommended option. If you set your IP address type to dual stack, you
     can't change your address type later.
     """
-
     SnapshotOptions: "SnapshotOptionsStatus | None" = None
     """
     DEPRECATED.
@@ -2999,7 +3096,6 @@ class OpenSearchDomainConfig(Boto3Model):
     Container for parameters required to configure automated snapshots of domain
     indexes.
     """
-
     VPCOptions: "VPCDerivedInfoStatus | None" = None
     """
     The current VPC options for the domain and the status of any updates to their
@@ -3029,11 +3125,16 @@ class OpenSearchDomainConfig(Boto3Model):
     `Advanced options <https://docs.aws.amazon.com/opensearch-service/latest/developerguide/createupdatedomains.html#createdomain-
     configure-advanced-options>`_.
     """
+
     LogPublishingOptions: "LogPublishingOptionsStatus | None" = None
     """
     Key-value pairs to configure log publishing.
     """
 
+    CatalogOptions: "CatalogOptionsStatus | None" = None
+    """
+    The catalog options configured for the domain and their current status.
+    """
     DomainEndpointOptions: "DomainEndpointOptionsStatus | None" = None
     """
     Additional options for the domain endpoint, such as whether to require HTTPS for all
@@ -3050,7 +3151,6 @@ class OpenSearchDomainConfig(Boto3Model):
     Configuration options for enabling and managing IAM Identity Center integration
     within a domain.
     """
-
     AutoTuneOptions: "AutoTuneOptionsStatus | None" = None
     """
     Container for Auto-Tune settings for the domain.
@@ -3060,11 +3160,11 @@ class OpenSearchDomainConfig(Boto3Model):
     """
     Container for information about the progress of an existing configuration change.
     """
+
     OffPeakWindowOptions: "OffPeakWindowOptionsStatus | None" = None
     """
     Container for off-peak window options for the domain.
     """
-
     SoftwareUpdateOptions: "SoftwareUpdateOptionsStatus | None" = None
     """
     Software update options for the domain.
@@ -3096,6 +3196,7 @@ class OpenSearchDomainConfig(Boto3Model):
     """
     The use case configured for the domain.
     """
+
     EngineMode: "EngineModeStatus | None" = None
     """
     The engine mode configured for the domain.
@@ -3105,7 +3206,6 @@ class OpenSearchDryRunResults(Boto3Model):
     """
     Results of a dry run performed in an update domain request.
     """
-
     DeploymentType: "str | None" = None
     """
     Specifies the way in which OpenSearch Service will apply an update.
@@ -3123,12 +3223,10 @@ class ValidationFailure(Boto3Model):
     A validation failure that occurred as the result of a pre-update validation check
     (verbose dry run) on a domain.
     """
-
     Code: "str | None" = None
     """
     The error code of the failure.
     """
-
     Message: "str | None" = None
     """
     A message corresponding to the failure.
@@ -3153,6 +3251,7 @@ class OpenSearchDryRunProgressStatus(Boto3Model):
     """
     The current status of the dry run.
     """
+
     CreationDate: str
     """
     The timestamp when the dry run was initiated.
@@ -3162,12 +3261,14 @@ class OpenSearchDryRunProgressStatus(Boto3Model):
     """
     The timestamp when the dry run was last updated.
     """
+
     ValidationFailures: "builtins.list[ValidationFailure] | None" = Field(
         default_factory=list
     )
     """
     The validation failures that occurred as a result of the dry run.
     """
+
     AcceptedWarnings: "builtins.list[str] | None" = Field(default_factory=list)
     """
     The list of advisory warning codes that were accepted for the configuration change.
@@ -3179,6 +3280,7 @@ class UpdateDomainConfigResponse(Boto3Model):
 
     Contains the status of the domain being updated.
     """
+
     DomainConfig: OpenSearchDomainConfig
     """
     The status of the updated domain.
@@ -3211,12 +3313,11 @@ class DescribeDomainResponse(Boto3Model):
     """
     Contains the status of the domain specified in the request.
     """
+
     DomainStatus: OpenSearchDomain
     """
     List that contains the status of each specified OpenSearch Service domain.
     """
-
-
 class CreateVpcEndpointResponse(Boto3Model):
     VpcEndpoint: OpenSearchVpcEndpoint
     """
@@ -3262,6 +3363,8 @@ class DeleteVpcEndpointResponse(Boto3Model):
     Information about the deleted endpoint, including its current status (``DELETING``
     or ``DELETE_FAILED``).
     """
+
+
 class VpcEndpointError(Boto3Model):
     """
     Error information when attempting to describe an Amazon OpenSearch Service-managed

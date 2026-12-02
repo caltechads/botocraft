@@ -780,6 +780,10 @@ secondary:
     fields:
       VpnGateway:
         rename: VpnGatewayInstance
+  Route:
+    fields:
+      IgwFirewall:
+        rename: IgwFirewallInstance
   CreateInternetGatewayResult:
     fields:
       InternetGateway:

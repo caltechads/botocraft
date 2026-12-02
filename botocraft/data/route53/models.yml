@@ -59,6 +59,11 @@ primary:
       - CreateQueryLoggingConfigRequest
   ResourceRecordSet:
     alternate_name: Route53ResourceRecordSet
+    fields:
+      # The field type is also named ``AZAffinity``, and an optional field
+      # whose type equals its name fails pydantic validation.
+      AZAffinity:
+        rename: AZAffinityConfig
     primary_key: Name
     id_key: SetIdentifier
     name_key: Name

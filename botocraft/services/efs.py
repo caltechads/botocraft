@@ -653,14 +653,18 @@ class MountTargetManager(MountTargetManagerMixin, Boto3ModelManager):
         Creates a mount target for a file system.
 
         You can then mount the file system on EC2 instances by using the mount target.
+        For more information about mount targets, see `Managing mount
+        targets <https://docs.aws.amazon.com/efs/latest/ug/accessing-fs.html>`_.
 
         Args:
             model: The :py:class:`MountTargetDescription` to create.
 
         Keyword Args:
-            IpAddressType: Specify the type of IP address of the mount target you are
-                creating. Options are IPv4, dual stack, or
-                IPv6. If you don’t specify an IpAddressType, then IPv4 is used.
+            IpAddressType: The IP address type for the mount target. The possible values
+                are ``IPV4_ONLY`` (only IPv4
+                addresses), ``IPV6_ONLY`` (only IPv6 addresses), and ``DUAL_STACK``
+                (dual-stack, both IPv4 and IPv6 addresses). If
+                you don’t specify an ``IpAddressType``, then ``IPV4_ONLY`` is used.
         """
         data = model.model_dump(exclude_none=True, by_alias=True)
         args = dict(
@@ -1215,7 +1219,9 @@ class FileSystem(TagsDictMixin, PrimaryBoto3Model):
 
     Encrypted: "bool | None" = None
     """
-    A Boolean value that, if true, indicates that the file system is encrypted.
+    Specifies whether the file system is encrypted.
+
+    As of September 4, 2026, Amazon EFS encrypts all new file systems.
     """
 
     KmsKeyId: "str | None" = None
@@ -1852,7 +1858,7 @@ class MountTarget(MountTargetModelMixin, PrimaryBoto3Model):
 
     IpAddress: "str | None" = None
     """
-    Address at which the file system can be mounted by using the mount target.
+    The IPv4 address for the mount target.
     """
 
     Ipv6Address: "str | None" = None
@@ -1888,6 +1894,14 @@ class MountTarget(MountTargetModelMixin, PrimaryBoto3Model):
     VpcId: str = Field(default=None, frozen=True)
     """
     The virtual private cloud (VPC) ID that the mount target is configured in.
+    """
+
+    StatusMessage: str = Field(default=None, frozen=True)
+    """
+    Message that provides details about the current lifecycle state of the mount target,
+    such as the reason a mount target is in the ``error`` state.
+
+    This field is returned only when a message is available.
     """
 
     SecurityGroups: builtins.list[str] | None = Field(default_factory=list)
@@ -1981,11 +1995,11 @@ class MountTarget(MountTargetModelMixin, PrimaryBoto3Model):
             return None
         return Vpc.objects.using(self.session).get(**pk)  # type: ignore[arg-type]
 
+
 class EFSDestination(Boto3Model):
     """
     Describes the destination file system in the replication configuration.
     """
-
     Status: "Literal['ENABLED', 'ENABLING', 'DELETING', 'ERROR', 'PAUSED', 'PAUSING'] | None" = None
     """
     Describes the status of the replication configuration.
@@ -1998,6 +2012,7 @@ class EFSDestination(Boto3Model):
     """
     The ID of the destination Amazon EFS file system.
     """
+
     LastReplicatedTimestamp: "datetime | None" = None
     """
     The time when the most recent sync was successfully completed on the destination
@@ -2035,7 +2050,6 @@ class EFSDestination(Boto3Model):
     """
     The Amazon Web Services Region in which the destination file system is located.
     """
-
 class ReplicationConfiguration(PrimaryBoto3Model):
     """
     Describes the replication configuration for a specific file system.
@@ -2049,6 +2063,7 @@ class ReplicationConfiguration(PrimaryBoto3Model):
     """
     The Amazon Web Services Region in which the source EFS file system is located.
     """
+
     SourceFileSystemArn: "str | None" = None
     """
     The Amazon Resource Name (ARN) of the current source file system in the replication
@@ -2081,6 +2096,7 @@ class ReplicationConfiguration(PrimaryBoto3Model):
     """
     ID of the Amazon Web Services account in which the source file system resides.
     """
+
     @property
     def pk(self) -> str | None:
         """
@@ -2167,6 +2183,7 @@ class DescribeFileSystemsResponse(Boto3Model):
     """
     Present if provided by caller in the request (String).
     """
+
     FileSystems: "builtins.list[FileSystem] | None" = Field(default_factory=list)
     """
     An array of file system descriptions.
@@ -2190,6 +2207,7 @@ class DescribeAccessPointsResponse(Boto3Model):
     """
     An array of access point descriptions.
     """
+
     NextToken: "str | None" = None
     """
     Present if there are more access points than returned in the response.

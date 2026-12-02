@@ -32,6 +32,7 @@ _ABSENT_WHEN_EMPTY: frozenset[str] = frozenset(
         "compositeIdentifier",
         "connections",
         "contentConfigurations",
+        "cpuConfigurations",
         "customClaims",
         "customParameters",
         "dimensions",

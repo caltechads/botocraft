@@ -766,11 +766,10 @@ class IAMLoginProfileManager(Boto3ModelManager):
         Keyword Args:
             Password: The new password for the specified IAM user.
             ResetMaxSigninSessionDuration: Specifies whether to clear the maximum
-                sign-in session duration for the specified IAM
-                user. Set this value to ``true`` to return the setting to its unset
-                state, so that the existing sign-in session
-                behavior applies. When the setting is unset, the user's
-                ``MaxSigninSessionDuration`` is omitted from responses.
+                sign-in session duration on the specified IAM
+                user's login profile. Set this value to ``true`` to return the setting
+                to its unset state, so that the existing
+                sign-in session behavior applies.
         """
         data = model.model_dump(exclude_none=True, by_alias=True)
         args = dict(
@@ -1496,8 +1495,6 @@ class IAMRoleManager(Boto3ModelManager):
                 sign-in session duration. Set this
                 value to ``true`` to return the setting to its unset state, so that the
                 existing sign-in session behavior applies.
-                When the setting is unset, the role's ``MaxSigninSessionDuration`` is
-                omitted from responses.
         """
         data = model.model_dump(exclude_none=True, by_alias=True)
         args = dict(
@@ -2693,8 +2690,8 @@ class IAMLoginProfile(PrimaryBoto3Model):
 
     MaxSigninSessionDuration: "int | None" = None
     """
-    The maximum duration (in seconds) of an Amazon Web Services Sign-In session for the
-    user.
+    The maximum duration (in seconds) of an Amazon Web Services Sign-In session that
+    uses this login profile (the user name and password).
     """
 
     @property
@@ -3102,10 +3099,14 @@ The date and time, in `ISO 8601 date-time format <http://www.iso.org/iso/iso8601
     """
     MaxSigninSessionDuration: "int | None" = None
     """
-    The maximum duration (in seconds) of an Amazon Web Services Sign-In session for
-    users who sign in with this role.
+    The maximum Amazon Web Services Sign-In duration (in seconds) for users who
+    authenticate with the specified role through OAuth-based flows
+    (``signin:CreateOAuth2Token``), such as the AWS CLI (``aws login``), Amazon Web
+    Services SDKs, and MCP clients.
 
-    This value is independent of ``MaxSessionDuration``.
+    This setting does not affect Amazon Web Services Management Console browser sessions
+    or traditional STS sessions. This setting is independent of ``MaxSessionDuration``.
+    If this setting is not set, the existing session duration behavior applies.
     """
 
     PermissionsBoundary: "AttachedPermissionsBoundary | None" = None

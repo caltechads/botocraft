@@ -37,6 +37,7 @@ class ConversationManager(ConversationManagerMixin, ReadonlyBoto3ModelManager):
         inferenceConfig: "InferenceConfiguration | None" = None,
         toolConfig: "ToolConfiguration | None" = None,
         guardrailConfig: "GuardrailConfiguration | None" = None,
+        projectIdentifier: "str | None" = None,
         additionalModelRequestFields: "Document | None" = None,
         promptVariables: "dict[str, PromptVariableValues] | None" = None,
         additionalModelResponseFieldPaths: "builtins.list[str] | None" = None,
@@ -77,6 +78,11 @@ class ConversationManager(ConversationManagerMixin, ReadonlyBoto3ModelManager):
                 messages. If you include no ``guardContent`` blocks, the guardrail
                 operates on all messages in the request body and
                 in any included prompt resource.
+            projectIdentifier: The ID or Amazon Resource Name (ARN) of the project to
+                use for this invocation. The project must
+                be active and belong to your AWS account and the AWS Region to which you
+                send the request. Specify ``default`` or
+                omit this field to use the default project for your account.
             additionalModelRequestFields: Additional inference parameters that the model
                 supports, beyond the base set of
                 inference parameters that ``Converse`` and ``ConverseStream`` support in
@@ -106,6 +112,7 @@ class ConversationManager(ConversationManagerMixin, ReadonlyBoto3ModelManager):
             inferenceConfig=self.serialize(inferenceConfig),
             toolConfig=self.serialize(toolConfig),
             guardrailConfig=self.serialize(guardrailConfig),
+            projectIdentifier=self.serialize(projectIdentifier),
             additionalModelRequestFields=self.serialize(additionalModelRequestFields),
             promptVariables=self.serialize(promptVariables),
             additionalModelResponseFieldPaths=self.serialize(
@@ -137,6 +144,7 @@ class ConversationManager(ConversationManagerMixin, ReadonlyBoto3ModelManager):
         inferenceConfig: "InferenceConfiguration | None" = None,
         toolConfig: "ToolConfiguration | None" = None,
         guardrailConfig: "GuardrailStreamConfiguration | None" = None,
+        projectIdentifier: "str | None" = None,
         additionalModelRequestFields: "Document | None" = None,
         promptVariables: "dict[str, PromptVariableValues] | None" = None,
         additionalModelResponseFieldPaths: "builtins.list[str] | None" = None,
@@ -179,6 +187,11 @@ class ConversationManager(ConversationManagerMixin, ReadonlyBoto3ModelManager):
                 messages. If you include no ``guardContent`` blocks, the guardrail
                 operates on all messages in the request body and
                 in any included prompt resource.
+            projectIdentifier: The ID or Amazon Resource Name (ARN) of the project to
+                use for this invocation. The project must
+                be active and belong to your AWS account and the AWS Region to which you
+                send the request. Specify ``default`` or
+                omit this field to use the default project for your account.
             additionalModelRequestFields: Additional inference parameters that the model
                 supports, beyond the base set of
                 inference parameters that ``Converse`` and ``ConverseStream`` support in
@@ -208,6 +221,7 @@ class ConversationManager(ConversationManagerMixin, ReadonlyBoto3ModelManager):
             inferenceConfig=self.serialize(inferenceConfig),
             toolConfig=self.serialize(toolConfig),
             guardrailConfig=self.serialize(guardrailConfig),
+            projectIdentifier=self.serialize(projectIdentifier),
             additionalModelRequestFields=self.serialize(additionalModelRequestFields),
             promptVariables=self.serialize(promptVariables),
             additionalModelResponseFieldPaths=self.serialize(
@@ -275,6 +289,7 @@ class ConversationManager(ConversationManagerMixin, ReadonlyBoto3ModelManager):
         performanceConfigLatency: "Literal['standard', 'optimized'] | None" = None,
         serviceTier: "Literal['priority', 'default', 'flex', 'reserved'] | None" = None,
         requestMetadata: "str | None" = None,
+        projectIdentifier: "str | None" = None,
     ) -> "InvokeModelResponse":
         """
         Invokes the specified Amazon Bedrock model to run inference using the prompt and
@@ -307,6 +322,11 @@ class ConversationManager(ConversationManagerMixin, ReadonlyBoto3ModelManager):
             serviceTier: Specifies the processing tier type used for serving the
                 request.
             requestMetadata: Key-value pairs that you can use to filter invocation logs.
+            projectIdentifier: The ID or Amazon Resource Name (ARN) of the project to
+                use for this invocation. The project must
+                be active and belong to your AWS account and the AWS Region to which you
+                send the request. Specify ``default`` or
+                omit this field to use the default project for your account.
         """
         args: dict[str, Any] = dict(
             modelId=self.serialize(modelId),
@@ -319,6 +339,7 @@ class ConversationManager(ConversationManagerMixin, ReadonlyBoto3ModelManager):
             performanceConfigLatency=self.serialize(performanceConfigLatency),
             serviceTier=self.serialize(serviceTier),
             requestMetadata=self.serialize(requestMetadata),
+            projectIdentifier=self.serialize(projectIdentifier),
         )
         _response = self.client.invoke_model(
             **{k: v for k, v in args.items() if v is not None}
@@ -345,6 +366,7 @@ class ConversationManager(ConversationManagerMixin, ReadonlyBoto3ModelManager):
         performanceConfigLatency: "Literal['standard', 'optimized'] | None" = None,
         serviceTier: "Literal['priority', 'default', 'flex', 'reserved'] | None" = None,
         requestMetadata: "str | None" = None,
+        projectIdentifier: "str | None" = None,
     ) -> "InvokeModelWithResponseStreamResponse":
         """
         Invoke the specified Amazon Bedrock model to run inference using the prompt and
@@ -377,6 +399,11 @@ class ConversationManager(ConversationManagerMixin, ReadonlyBoto3ModelManager):
             serviceTier: Specifies the processing tier type used for serving the
                 request.
             requestMetadata: Key-value pairs that you can use to filter invocation logs.
+            projectIdentifier: The ID or Amazon Resource Name (ARN) of the project to
+                use for this invocation. The project must
+                be active and belong to your AWS account and the AWS Region to which you
+                send the request. Specify ``default`` or
+                omit this field to use the default project for your account.
         """
         args: dict[str, Any] = dict(
             modelId=self.serialize(modelId),
@@ -389,6 +416,7 @@ class ConversationManager(ConversationManagerMixin, ReadonlyBoto3ModelManager):
             performanceConfigLatency=self.serialize(performanceConfigLatency),
             serviceTier=self.serialize(serviceTier),
             requestMetadata=self.serialize(requestMetadata),
+            projectIdentifier=self.serialize(projectIdentifier),
         )
         _response = self.client.invoke_model_with_response_stream(
             **{k: v for k, v in args.items() if v is not None}
@@ -1606,15 +1634,17 @@ class GuardrailContentFilter(Boto3Model):
     Indicates whether content that breaches the guardrail configuration is detected.
     """
 
-
 class GuardrailContentPolicyAssessment(Boto3Model):
     """
     An assessment of a content policy for a guardrail.
     """
+
     filters: "builtins.list[GuardrailContentFilter]"
     """
     The content policy filters.
     """
+
+
 class GuardrailCustomWord(Boto3Model):
     """
     A custom word configured in a guardrail.
@@ -1784,7 +1814,6 @@ class GuardrailContextualGroundingFilter(Boto3Model):
     """
     The details for the guardrails contextual grounding filter.
     """
-
     type: Literal["GROUNDING", "RELEVANCE"]
     """
     The contextual grounding filter type.
@@ -1795,6 +1824,7 @@ class GuardrailContextualGroundingFilter(Boto3Model):
     The threshold used by contextual grounding filter to determine whether the content
     is grounded or not.
     """
+
     score: float
     """
     The score generated by contextual grounding filter.
@@ -1815,7 +1845,6 @@ class GuardrailContextualGroundingPolicyAssessment(Boto3Model):
     """
     The policy assessment details for the guardrails contextual grounding filter.
     """
-
     filters: "builtins.list[GuardrailContextualGroundingFilter] | None" = Field(
         default_factory=list
     )
@@ -1828,6 +1857,7 @@ class GuardrailAutomatedReasoningStatement(Boto3Model):
     A logical statement that includes both formal logic representation and natural
     language explanation.
     """
+
     logic: "str | None" = None
     """
     The formal logical representation of the statement.
@@ -1861,7 +1891,6 @@ class GuardrailAutomatedReasoningTranslation(Boto3Model):
     """
     The logical statements that serve as the foundation or assumptions for the claims.
     """
-
     claims: "builtins.list[GuardrailAutomatedReasoningStatement] | None" = Field(
         default_factory=list
     )
@@ -1896,7 +1925,6 @@ class GuardrailAutomatedReasoningScenario(Boto3Model):
     Represents a logical scenario where claims can be evaluated as true or false,
     containing specific logical assignments.
     """
-
     statements: "builtins.list[GuardrailAutomatedReasoningStatement] | None" = Field(
         default_factory=list
     )
@@ -1909,6 +1937,7 @@ class GuardrailAutomatedReasoningRule(Boto3Model):
     References a specific automated reasoning policy rule that was applied during
     evaluation.
     """
+
     identifier: "str | None" = None
     """
     The unique identifier of the automated reasoning rule.
@@ -1950,12 +1979,10 @@ class GuardrailAutomatedReasoningValidFinding(Boto3Model):
     Indicates that the claims are definitively true and logically implied by the
     premises, with no possible alternative interpretations.
     """
-
     translation: "GuardrailAutomatedReasoningTranslation | None" = None
     """
     The logical translation of the input that this finding validates.
     """
-
     claimsTrueScenario: "GuardrailAutomatedReasoningScenario | None" = None
     """
     An example scenario demonstrating how the claims are logically true.
@@ -1980,7 +2007,6 @@ class GuardrailAutomatedReasoningInvalidFinding(Boto3Model):
     Indicates that the claims are logically false and contradictory to the established
     rules or premises.
     """
-
     translation: "GuardrailAutomatedReasoningTranslation | None" = None
     """
     The logical translation of the input that this finding invalidates.
@@ -1998,6 +2024,7 @@ class GuardrailAutomatedReasoningInvalidFinding(Boto3Model):
     Indication of a logic issue with the translation without needing to consider the
     automated reasoning policy rules.
     """
+
 class GuardrailAutomatedReasoningSatisfiableFinding(Boto3Model):
     """
     Indicates that the claims could be either true or false depending on additional
@@ -2060,6 +2087,7 @@ class GuardrailAutomatedReasoningTranslationOption(Boto3Model):
     """
     Example translations that provide this possible interpretation of the input.
     """
+
 class GuardrailAutomatedReasoningTranslationAmbiguousFinding(Boto3Model):
     """
     Indicates that the input has multiple valid logical interpretations, requiring
@@ -2109,6 +2137,7 @@ class GuardrailAutomatedReasoningFinding(Boto3Model):
     claims in the input are logically valid and definitively true based on the provided
     premises and policy rules.
     """
+
     invalid: "GuardrailAutomatedReasoningInvalidFinding | None" = None
     """
     Contains the result when the automated reasoning evaluation determines that the
@@ -2122,6 +2151,7 @@ class GuardrailAutomatedReasoningFinding(Boto3Model):
     claims in the input could be either true or false depending on additional
     assumptions not provided in the input context.
     """
+
     impossible: "GuardrailAutomatedReasoningImpossibleFinding | None" = None
     """
     Contains the result when the automated reasoning evaluation determines that no valid
@@ -2177,6 +2207,7 @@ class GuardrailUsage(Boto3Model):
     """
     The content policy units processed by the guardrail.
     """
+
     wordPolicyUnits: int
     """
     The word policy units processed by the guardrail.
@@ -2236,6 +2267,7 @@ class GuardrailImageCoverage(Boto3Model):
     """
     The count (integer) of images guardrails guarded.
     """
+
     total: "int | None" = None
     """
     Represents the total number of images (integer) that were in the request (guarded
@@ -2271,6 +2303,7 @@ class GuardrailInvocationMetrics(Boto3Model):
     """
     The usage details for the guardrail invocation metrics.
     """
+
     guardrailCoverage: "GuardrailCoverage | None" = None
     """
     The coverage details for the guardrail invocation metrics.
@@ -2415,6 +2448,7 @@ class ConverseTrace(Boto3Model):
     """
     The guardrail trace object.
     """
+
     promptRouter: "PromptRouterTrace | None" = None
     """
     The request's prompt router.
@@ -2428,7 +2462,6 @@ class PerformanceConfiguration(Boto3Model):
     """
     To use a latency-optimized version of the model, set to ``optimized``.
     """
-
 class ServiceTier(Boto3Model):
     """
     Specifies the processing tier configuration used for serving the request.
@@ -2442,6 +2475,7 @@ class ServiceTier(Boto3Model):
 
 class Conversation(ReadonlyPrimaryBoto3Model):
     manager_class: ClassVar[ModelType[Boto3ModelManager]] = ConversationManager
+
     output: ConverseOutput
     """
     The result from the call to ``Converse``.
@@ -2494,7 +2528,6 @@ class Conversation(ReadonlyPrimaryBoto3Model):
     """
     Specifies the processing tier configuration used for serving the request.
     """
-
     @property
     def pk(self) -> str | None:
         """
@@ -2515,7 +2548,6 @@ class Conversation(ReadonlyPrimaryBoto3Model):
         :py:attr:`stopReason` attribute.
         """
         return hash(self.stopReason)
-
 
 class GuardrailOutputContent(Boto3Model):
     """
@@ -2570,7 +2602,6 @@ class GuardrailApplication(ReadonlyPrimaryBoto3Model):
             The primary key of the model instance.
         """
         return self.action
-
     def __hash__(self) -> int:
         """
         Return the hash of the model.
@@ -2585,6 +2616,7 @@ class MessageStartEvent(Boto3Model):
     """
     The start of a message.
     """
+
     role: Literal["user", "assistant", "system"]
     """
     The role for the message.
@@ -2623,6 +2655,7 @@ class ToolResultBlockStart(Boto3Model):
     `Call a tool with the Converse API <https://docs.aws.amazon.com/bedrock/latest/userguide/tool-use.html>`_
     in the Amazon Bedrock User Guide.
     """
+
     toolUseId: str
     """
     The ID of the tool that was used to generate this tool result block.
@@ -2648,7 +2681,6 @@ class ImageBlockStart(Boto3Model):
     """
     The format of the image data that will be streamed in subsequent delta events.
     """
-
 class ContentBlockStart(Boto3Model):
     """
     Content block start information.
@@ -2678,6 +2710,7 @@ class ContentBlockStartEvent(Boto3Model):
     """
     Start information about a content block start event.
     """
+
     contentBlockIndex: int
     """
     The index for a content block start event.
@@ -2702,6 +2735,7 @@ class ToolResultBlockDelta(Boto3Model):
     This allows clients to build up tool results data progressively as the response is
     generated.
     """
+
     jsonData: Document = Field(default=None, alias="json")
     """
     The JSON schema for the tool result content block.
@@ -2764,6 +2798,7 @@ class CitationsDelta(Boto3Model):
     This allows clients to build up citation data progressively as the response is
     generated.
     """
+
     title: "str | None" = None
     """
     The title or identifier of the source document being cited.
@@ -2828,7 +2863,6 @@ class ContentBlockDelta(Boto3Model):
     """
     An incremental update that contains the results from a tool call.
     """
-
     reasoningContent: "ReasoningContentBlockDelta | None" = None
     """
     Contains content regarding the reasoning that is carried out by the model.
@@ -2842,10 +2876,12 @@ class ContentBlockDelta(Boto3Model):
     Incremental citation information that is streamed as part of the response generation
     process.
     """
+
     image: "ImageBlockDelta | None" = None
     """
     A streaming delta event containing incremental image data.
     """
+
 class ContentBlockDeltaEvent(Boto3Model):
     """
     The content block delta event.
@@ -2927,6 +2963,7 @@ class ConverseStreamMetadataEvent(Boto3Model):
     """
     A conversation stream metadata event.
     """
+
     usage: TokenUsage
     """
     Usage information for the conversation stream event.
@@ -2962,7 +2999,10 @@ class InternalServerException(Boto3Model):
     `InternalFailure <https://docs.aws.amazon.com/bedrock/latest/userguide/troubleshooting-api-error-codes.html#ts-internal-
     failure>`_ in the Amazon Bedrock User Guide
     """
+
     message: "str | None" = None
+
+
 class ModelStreamErrorException(Boto3Model):
     """
     An error occurred while streaming the response.
@@ -2989,6 +3029,7 @@ class ValidationException(Boto3Model):
     `ValidationError <https://docs.aws.amazon.com/bedrock/latest/userguide/troubleshooting-api-error-codes.html#ts-
     validation-error>`_ in the Amazon Bedrock User Guide
     """
+
     message: "str | None" = None
 
 
@@ -3045,6 +3086,7 @@ class ConverseStreamOutput(Boto3Model):
     """
     Message stop information.
     """
+
     metadata: "ConverseStreamMetadataEvent | None" = None
     """
     Metadata for the converse output stream.
@@ -3055,7 +3097,6 @@ class ConverseStreamOutput(Boto3Model):
 
     Retry your request.
     """
-
     modelStreamErrorException: "ModelStreamErrorException | None" = None
     """
     A streaming error occurred.
@@ -3089,6 +3130,7 @@ class ConverseStreamOutput(Boto3Model):
     `ServiceUnavailable <https://docs.aws.amazon.com/bedrock/latest/userguide/troubleshooting-api-error-codes.html#ts-
     service-unavailable>`_ in the Amazon Bedrock User Guide
     """
+
 class PayloadPart(Boto3Model):
     """
     Payload content included in the response.
@@ -3098,6 +3140,7 @@ class PayloadPart(Boto3Model):
     """
     Base64-encoded bytes of payload data.
     """
+
 class ModelTimeoutException(Boto3Model):
     """
     The request took too long to process.
@@ -3173,11 +3216,11 @@ class SystemContentBlock(Boto3Model):
     To learn more, see
     `Using the Converse API <https://docs.aws.amazon.com/bedrock/latest/userguide/conversation-inference-call.html>`_.
     """
+
     text: "str | None" = None
     """
     A system prompt for the model.
     """
-
     guardContent: "GuardrailConverseContentBlock | None" = None
     """
     A content block to assess with the guardrail.
@@ -3208,7 +3251,6 @@ class InferenceConfiguration(Boto3Model):
     `Model
     parameters <https://docs.aws.amazon.com/bedrock/latest/userguide/model-parameters.html>`_.
     """
-
     maxTokens: "int | None" = None
     """
     The maximum number of tokens to allow in the generated response.
@@ -3304,7 +3346,6 @@ class SystemTool(Boto3Model):
     """
     The name of the system-defined tool that you want to call.
     """
-
 class Tool(Boto3Model):
     """
     Information about a tool that you can use with the Converse API.
@@ -3407,6 +3448,7 @@ class ToolConfiguration(Boto3Model):
     """
     An array of tools that you want to pass to a model.
     """
+
     toolChoice: "ToolChoice | None" = None
     """
     If supported by model, forces the model to request a tool.
@@ -3421,6 +3463,7 @@ class GuardrailConfiguration(Boto3Model):
     """
     The identifier for the guardrail.
     """
+
     guardrailVersion: "str | None" = None
     """
     The version of the guardrail.
@@ -3439,6 +3482,7 @@ class PromptVariableValues(Boto3Model):
     For more information, see
     `How Prompt management works <https://docs.aws.amazon.com/bedrock/latest/userguide/prompt-management-how.html>`_.
     """
+
     text: "str | None" = None
     """
     The text value that the variable maps to.
@@ -3455,7 +3499,6 @@ class JsonSchemaDefinition(Boto3Model):
     For more information, see `JSON Schema Reference <https://json-
     schema.org/understanding-json-schema/reference>`_.
     """
-
     name: "str | None" = None
     """
     The name of the JSON schema.
@@ -3465,6 +3508,7 @@ class JsonSchemaDefinition(Boto3Model):
     """
     A description of the JSON schema.
     """
+
 class OutputFormatStructure(Boto3Model):
     """
     The structure that the model's output must adhere to.
@@ -3489,7 +3533,6 @@ class OutputFormat(Boto3Model):
     """
     The structure that the model's output must adhere to.
     """
-
 
 class OutputConfig(Boto3Model):
     """Output configuration for a model response in a call to
@@ -3529,6 +3572,7 @@ class GuardrailStreamConfiguration(Boto3Model):
     """
     The trace behavior for the guardrail.
     """
+
     streamProcessingMode: "Literal['sync', 'async'] | None" = None
     """
     The processing mode.
@@ -3566,7 +3610,6 @@ class ConverseTokensRequest(Boto3Model):
     This structure mirrors the input format for the ``Converse`` operation, allowing you
     to count tokens for conversation- based inference requests.
     """
-
     messages: "builtins.list[BedrockMessage] | None" = Field(default_factory=list)
     """
     An array of messages to count tokens for.
@@ -3650,6 +3693,7 @@ class InvokeModelResponse(Boto3Model):
     """
     Model performance settings for the request.
     """
+
     serviceTier: "Literal['priority', 'default', 'flex', 'reserved'] | None" = None
     """
     Specifies the processing tier type used for serving the request.
@@ -3684,6 +3728,8 @@ class InvokeModelWithResponseStreamResponse(
 
 class ModelInputPayload(Boto3Model):
     pass
+
+
 class AsyncInvokeS3OutputDataConfig(Boto3Model):
     """
     Asynchronous invocation output data settings.
@@ -3712,6 +3758,7 @@ class AsyncInvokeOutputDataConfig(Boto3Model):
     """
     A storage location for the output data in an S3 bucket.
     """
+
 class StartAsyncInvokeResponse(Boto3Model):
     invocationArn: str
     """
@@ -3734,7 +3781,6 @@ class GetAsyncInvokeResponse(Boto3Model):
     """
     The invocation's idempotency token.
     """
-
     status: Literal["InProgress", "Completed", "Failed"]
     """
     The invocation's status.

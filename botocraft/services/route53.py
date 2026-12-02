@@ -32,6 +32,8 @@ class HostedZoneManager(Boto3ModelManager):
         VPC: "Route53VPC | None" = None,
         HostedZoneConfig: "HostedZoneConfig | None" = None,
         DelegationSetId: "str | None" = None,
+        EnablePublicDNSFallback: "bool | None" = None,
+        ChangeGuardrails: "builtins.list[ChangeGuardrail] | None" = None,
     ) -> "HostedZone":
         """
         Creates a new public or private hosted zone.
@@ -58,6 +60,18 @@ class HostedZoneManager(Boto3ModelManager):
                 For more information about reusable delegation
                 sets, see `CreateReusableDel egationSet
                 <https://docs.aws.amazon.com/Route53/latest/APIReference/API_CreateReusableDelegationSet.html>`_.
+            EnablePublicDNSFallback: Specifies whether to enable public DNS fallback for
+                the hosted zone. When public DNS
+                fallback is enabled and a query for a domain name in the private hosted
+                zone matches no existing name
+                (``NXDOMAIN``), Route 53 retries the query against public DNS instead of
+                returning a negative response. Fallback
+                does not occur when the name exists but has no record of the requested
+                type.
+            ChangeGuardrails: Specify the optional Change Guardrails to turn on for the
+                hosted zone. Each entry specifies the
+                name and status of a guardrail. For the guardrail names and statuses,
+                see ``ChangeGuardrail``.
         """
         data = model.model_dump(exclude_none=True, by_alias=True)
         args = dict(
@@ -66,6 +80,8 @@ class HostedZoneManager(Boto3ModelManager):
             VPC=self.serialize(VPC),
             HostedZoneConfig=self.serialize(HostedZoneConfig),
             DelegationSetId=self.serialize(DelegationSetId),
+            EnablePublicDNSFallback=self.serialize(EnablePublicDNSFallback),
+            ChangeGuardrails=self.serialize(ChangeGuardrails),
         )
         _response = self.client.create_hosted_zone(
             **{k: v for k, v in args.items() if v is not None}
@@ -1078,6 +1094,15 @@ class HostedZoneConfig(Boto3Model):
     A value that indicates whether this is a private hosted zone.
     """
 
+    HostedZoneTier: "Literal['STANDARD', 'ADVANCED'] | None" = None
+    """
+    The tier of the hosted zone.
+
+    The tier controls which features you get and which optional features you can turn
+    on. Valid
+    values are the following:
+    """
+
 class Route53LinkedService(Boto3Model):
     """
     If a health check or hosted zone was created by another service, ``LinkedService``
@@ -1105,6 +1130,26 @@ class Route53LinkedService(Boto3Model):
     Amazon Route 53.
     """
 
+class ChangeHistoryFeature(Boto3Model):
+    """
+    The status of Change History for the hosted zone.
+    """
+
+    Status: "Literal['ENABLED', 'DISABLED'] | None" = None
+    """
+    Indicates whether Change History is turned on for the hosted zone.
+
+    Valid values are the following:
+    """
+
+    RetentionStartsAt: "datetime | None" = None
+    """
+    The earliest date and time from which you can read the change history of the hosted
+    zone.
+
+    Route 53 returns this value only when ``Status`` is ``ENABLED``.
+    """
+
 class HostedZoneFailureReasons(Boto3Model):
     """
     Contains information about why certain features failed to be enabled or configured
@@ -1117,6 +1162,45 @@ class HostedZoneFailureReasons(Boto3Model):
     zone, if applicable.
     """
 
+class ChangeGuardrail(Boto3Model):
+    """
+    A Change Guardrail and its status.
+
+    A Change Guardrail checks each change to the records in a hosted zone, and rejects
+    the change if the check fails.
+
+    When you submit a ``ChangeResourceRecordSets`` request, Route 53 checks each change
+    against every guardrail that is turned on. If a check fails, Route 53 rejects the
+    whole request and returns an error that identifies the guardrail. If every check
+    passes, Route 53 applies the changes.
+
+    For example, suppose that ``ALIAS_TARGET_CHECK`` is turned on, and an alias record
+    points to ``www.example.com``. If you try to delete ``www.example.com``, Route 53
+    rejects the request. To delete the record, first delete or change the alias record.
+    """
+
+    Name: Literal[
+        "NS_FORMAT_CHECK",
+        "NS_DELEGATION_AUTHORITY_CHECK",
+        "NS_OCCLUSION_CHECK",
+        "ALIAS_TARGET_CHECK",
+        "ACTIVE_RECORD_CHECK",
+        "ACTIVE_DELEGATION_CHECK",
+    ]
+    """
+    The name of the guardrail.
+
+    Valid values are the following:
+    """
+
+    Status: Literal["ENABLED", "DISABLED"]
+    """
+    The status of the guardrail.
+
+    Valid values are the following:
+    """
+
+
 class HostedZoneFeatures(Boto3Model):
     """
     Represents the features configuration for a hosted zone, including the status of
@@ -1128,10 +1212,32 @@ class HostedZoneFeatures(Boto3Model):
     The current status of accelerated recovery for the hosted zone.
     """
 
+    PublicDNSFallbackStatus: "Literal['ENABLED', 'DISABLED', 'ENABLING', 'DISABLING'] | None" = None
+    """
+    The current status of public DNS fallback for the hosted zone.
+
+    Valid values:
+    """
+
+    ChangeHistory: "ChangeHistoryFeature | None" = None
+    """
+    The status of Change History for the hosted zone, and the earliest time from which
+    you can read its change history.
+    """
+
     FailureReasons: "HostedZoneFailureReasons | None" = None
     """
     Information about any failures that occurred when attempting to enable or configure
     features for the hosted zone.
+    """
+
+    ChangeGuardrails: "builtins.list[ChangeGuardrail] | None" = Field(
+        default_factory=list
+    )
+    """
+    The name and status of each Change Guardrail for the hosted zone.
+
+    For the guardrail names and statuses, see ``ChangeGuardrail``.
     """
 
 class HostedZone(HostedZoneModelMixin, PrimaryBoto3Model):
@@ -1211,7 +1317,6 @@ class HostedZone(HostedZoneModelMixin, PrimaryBoto3Model):
             The name of the model instance.
         """
         return self.Name
-
     def __hash__(self) -> int:
         """
         Return the hash of the model.
@@ -1220,7 +1325,6 @@ class HostedZone(HostedZoneModelMixin, PrimaryBoto3Model):
         :py:attr:`Id` attribute.
         """
         return hash(self.Id)
-
     @cached_property
     def records(self) -> "list[Route53ResourceRecordSet] | None":
         """
@@ -1260,8 +1364,6 @@ class HostedZone(HostedZoneModelMixin, PrimaryBoto3Model):
                 Comment,
             )
         )
-
-
 class Route53VPC(PrimaryBoto3Model):
     """
     (Private hosted zones only) A complex type that contains information about an Amazon
@@ -1304,8 +1406,6 @@ class Route53VPC(PrimaryBoto3Model):
         :py:attr:`VPCId` attribute.
         """
         return hash(self.VPCId)
-
-
 class Route53CidrCollection(PrimaryBoto3Model):
     """
     A complex type that identifies a CIDR collection.
@@ -1320,10 +1420,12 @@ class Route53CidrCollection(PrimaryBoto3Model):
     Can be used to reference the collection in IAM policy or in another Amazon Web
     Services account.
     """
+
     Id: "str | None" = None
     """
     The unique ID of the CIDR collection.
     """
+
     Name: "str | None" = None
     """
     The name of a CIDR collection.
@@ -1334,7 +1436,6 @@ class Route53CidrCollection(PrimaryBoto3Model):
     A sequential counter that Route 53 sets to 1 when you create a CIDR collection and
     increments by 1 each time you update settings for the CIDR collection.
     """
-
     @property
     def pk(self) -> str | None:
         """
@@ -1346,7 +1447,6 @@ class Route53CidrCollection(PrimaryBoto3Model):
             The primary key of the model instance.
         """
         return self.Id
-
     @property
     def arn(self) -> str | None:
         """
@@ -1358,7 +1458,6 @@ class Route53CidrCollection(PrimaryBoto3Model):
             The ARN of the model instance.
         """
         return self.Arn
-
     @property
     def name(self) -> str | None:
         """
@@ -1397,7 +1496,6 @@ class CidrBlockSummary(PrimaryBoto3Model):
     """
     The location name of the CIDR block.
     """
-
     @property
     def pk(self) -> str | None:
         """
@@ -1409,7 +1507,6 @@ class CidrBlockSummary(PrimaryBoto3Model):
             The primary key of the model instance.
         """
         return self.CidrBlock
-
     @property
     def name(self) -> str | None:
         """
@@ -1430,6 +1527,8 @@ class CidrBlockSummary(PrimaryBoto3Model):
         :py:attr:`CidrBlock` attribute.
         """
         return hash(self.CidrBlock)
+
+
 class Route53QueryLoggingConfig(PrimaryBoto3Model):
     """
     A complex type that contains information about a configuration for DNS query
@@ -1444,6 +1543,7 @@ class Route53QueryLoggingConfig(PrimaryBoto3Model):
     """
     The ID for a configuration for DNS query logging.
     """
+
     HostedZoneId: str
     """
     The ID of the hosted zone that CloudWatch Logs is logging queries for.
@@ -1454,7 +1554,6 @@ class Route53QueryLoggingConfig(PrimaryBoto3Model):
     The Amazon Resource Name (ARN) of the CloudWatch Logs log group that Amazon Route 53
     is publishing logs to.
     """
-
     @property
     def pk(self) -> str | None:
         """
@@ -1466,7 +1565,6 @@ class Route53QueryLoggingConfig(PrimaryBoto3Model):
             The primary key of the model instance.
         """
         return self.Id
-
     @property
     def name(self) -> str | None:
         """
@@ -1478,6 +1576,7 @@ class Route53QueryLoggingConfig(PrimaryBoto3Model):
             The name of the model instance.
         """
         return self.Id
+
     def __hash__(self) -> int:
         """
         Return the hash of the model.
@@ -1486,6 +1585,42 @@ class Route53QueryLoggingConfig(PrimaryBoto3Model):
         :py:attr:`Id` attribute.
         """
         return hash(self.Id)
+
+
+class AZAffinity(Boto3Model):
+    """
+    Specifies the location that an AZ-affinity resource record set answers DNS queries
+    from.
+
+    For the location types, from most to least specific, see ``LocationType``. A query
+    matches a location when Route 53 VPC Resolver reports that the query came from an
+    Availability Zone (AZ) in that location. If Route 53 doesn't know which AZ a query
+    came from, the query matches only the record for the ``Global`` location type. AZ-
+    affinity routing chooses which record to return. It doesn't restrict which clients
+    can get a record. You must specify both ``LocationType`` and ``LocationId``.
+
+    To have Route 53 fall back to a less specific location when a resource is unhealthy,
+    associate a health check with each record, or set ``EvaluateTargetHealth`` to
+    ``true`` for alias records. If every record that matches a query is unhealthy,
+    Route 53 responds with the most specific one.
+    """
+
+    LocationType: "Literal['AvailabilityZone', 'AvailabilityZoneGroup', 'Region', 'Partition', 'Global'] | None" = None
+    """
+    The level of the location that ``LocationId`` identifies.
+
+    Valid values, from most to least specific:
+    """
+
+    LocationId: "str | None" = None
+    """
+    The ID of the location.
+
+    You can specify only generally available Availability Zones and Zone Groups. Zone
+    Group, Region, and partition IDs must belong to a partition that you can use.
+    Specify the ID in lowercase, in the format that corresponds to ``LocationType``:
+    """
+
 class Route53GeoLocation(Boto3Model):
     """
     A complex type that contains information about a geographic location.
@@ -1510,14 +1645,12 @@ class Route53GeoLocation(Boto3Model):
         State and
     Possession Abbreviations <https://pe.usps.com/text/pub28/28apb.htm>`_ on the United States Postal Service website.
     """
-
 class ResourceRecord(Boto3Model):
     """
     Information specific to the resource record.
 
     If you're creating an alias resource record set, omit ``ResourceRecord``.
     """
-
     Value: str
     """
     The current or new DNS record value, not to exceed 4,000 characters.
@@ -1529,8 +1662,6 @@ class ResourceRecord(Boto3Model):
     in the *Amazon Route 53
     Developer Guide*.
     """
-
-
 class Route53AliasTarget(Boto3Model):
     """
     *Alias resource record sets only:* Information about the Amazon Web Services
@@ -1543,7 +1674,6 @@ class Route53AliasTarget(Boto3Model):
     zone, see `Configuring Failover in a
       Private Hosted Zone <https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/dns-failover-private-hosted-zones.html>`_.
     """
-
     HostedZoneId: str
     """
     *Alias resource records sets only*: The value used depends on where you want to
@@ -1558,11 +1688,11 @@ class Route53AliasTarget(Boto3Model):
 
     EvaluateTargetHealth: bool
     """
-    *Applies only to alias, failover alias, geolocation alias, latency alias, and
-    weighted alias resource record sets:* When ``EvaluateTargetHealth`` is ``true``, an
-    alias resource record set inherits the health of the referenced Amazon Web Services
-    resource, such as an ELB load balancer or another resource record set in the hosted
-    zone.
+    *Applies only to alias, az-affinity alias, failover alias, geolocation alias,
+    latency alias, and weighted alias resource record sets:* When
+    ``EvaluateTargetHealth`` is ``true``, an alias resource record set inherits the
+    health of the referenced Amazon Web Services resource, such as an ELB load balancer
+    or another resource record set in the hosted zone.
     """
 
 
@@ -1622,7 +1752,6 @@ class Route53GeoProximityLocation(Boto3Model):
     """
     The Amazon Web Services Region the resource you are directing DNS traffic to, is in.
     """
-
     LocalZoneGroup: "str | None" = None
     """
     Specifies an Amazon Web Services Local Zone Group.
@@ -1632,6 +1761,7 @@ class Route53GeoProximityLocation(Boto3Model):
     """
     Contains the longitude and latitude for a geographic region.
     """
+
     Bias: "int | None" = None
     """
     The bias increases or decreases the size of the geographic region from which
@@ -1646,6 +1776,20 @@ class Route53ResourceRecordSet(PrimaryBoto3Model):
     manager_class: ClassVar[ModelType[Boto3ModelManager]] = (
         Route53ResourceRecordSetManager
     )
+
+    AZAffinityConfig: AZAffinity = Field(default=None, alias="AZAffinity")
+    """
+    *AZ-affinity resource record sets only:* The location that this resource record set
+    answers DNS queries from, such as an Availability Zone (AZ) or an Amazon Web
+    Services Region.
+
+    For each query, Route 53 starts with the most specific location that the query
+    matches and falls back to a less specific location when there's no record for that
+    location or the record is unhealthy (its health check fails or, for an alias record
+    that has ``EvaluateTargetHealth`` set to ``true``, its target is unhealthy). You
+    must also specify ``SetIdentifier``, and you can't specify another routing policy
+    element, such as ``Weight``, in the same resource record set.
+    """
 
     Name: str = Field(frozen=True)
     """
@@ -1801,7 +1945,6 @@ class Route53ResourceRecordSet(PrimaryBoto3Model):
     control how Route 53 responds to DNS queries based on the geographic origin of the
     query and your resources.
     """
-
     @property
     def pk(self) -> str | None:
         """
@@ -1813,6 +1956,7 @@ class Route53ResourceRecordSet(PrimaryBoto3Model):
             The primary key of the model instance.
         """
         return self.Name
+
     @property
     def name(self) -> str | None:
         """
@@ -1833,7 +1977,7 @@ class Route53ResourceRecordSet(PrimaryBoto3Model):
         :py:attr:`Name` attribute.
         """
         return hash(self.Name)
-# =======================
+                         
 # Request/Response Models
 # =======================
 
@@ -1858,6 +2002,7 @@ information about the change.
     ``PENDING`` indicates that this request has not yet been applied to all Amazon Route
     53 DNS servers.
     """
+
     SubmittedAt: datetime
     """
 The date and time that the change request was submitted in `ISO 8601 format <https://en.wikipedia.org/wiki/ISO_8601>`_ and
@@ -1886,6 +2031,7 @@ class Route53DelegationSet(Boto3Model):
     The value that you specified for ``CallerReference`` when you created the reusable
     delegation set.
     """
+
     NameServers: "builtins.list[str]"
     """
     A complex type that contains a list of the authoritative name servers for a hosted
@@ -1917,12 +2063,10 @@ class CreateHostedZoneResponse(Boto3Model):
     A complex type that contains information about an Amazon VPC that you associated
     with this hosted zone.
     """
-
     Location: str
     """
     The unique URL representing the new hosted zone.
     """
-
 class DeleteHostedZoneResponse(Boto3Model):
     """
     A complex type that contains the response to a ``DeleteHostedZone`` request.
@@ -1933,11 +2077,12 @@ class DeleteHostedZoneResponse(Boto3Model):
     A complex type that contains the ID, the status, and the date and time of a request
     to delete a hosted zone.
     """
+
+
 class GetHostedZoneResponse(Boto3Model):
     """
     A complex type that contain the response to a ``GetHostedZone`` request.
     """
-
     HostedZone: "HostedZone"
     """
     A complex type that contains general information about the specified hosted zone.
@@ -2025,10 +2170,12 @@ class ListResourceRecordSetsResponse(Boto3Model):
     truncated for a given DNS name and type, the value of ``SetIdentifier`` for the next
     resource record set that has the current DNS name and type.
     """
+
     MaxItems: str
     """
     The maximum number of records you requested.
     """
+
 class ListHostedZonesByNameResponse(Boto3Model):
     """
     A complex type that contains the response information for the request.
@@ -2079,7 +2226,6 @@ class ListHostedZonesByNameResponse(Boto3Model):
     ``NextHostedZoneId`` in the ``dnsname`` and ``hostedzoneid`` parameters,
     respectively.
     """
-
     MaxItems: str
     """
     The value that you specified for the ``maxitems`` parameter in the call to
@@ -2152,8 +2298,6 @@ class GetHostedZoneLimitResponse(Boto3Model):
     the request, the value of ``Count`` is the current number of records that you have
     created in the specified hosted zone.
     """
-
-
 class AssociateVPCWithHostedZoneResponse(Boto3Model):
     """
     A complex type that contains the response information for the
@@ -2164,8 +2308,6 @@ class AssociateVPCWithHostedZoneResponse(Boto3Model):
     """
     A complex type that describes the changes made to your hosted zone.
     """
-
-
 class DisassociateVPCFromHostedZoneResponse(Boto3Model):
     """
     A complex type that contains the response information for the disassociate request.
@@ -2204,7 +2346,6 @@ class HostedZoneOwner(Boto3Model):
     associated a VPC with the hosted zone, the value of ``OwningService`` is
     ``efs.amazonaws.com``.
     """
-
 class HostedZoneSummary(Boto3Model):
     """
     In the response to a ``ListHostedZonesByVPC`` request, the ``HostedZoneSummaries``
@@ -2221,10 +2362,12 @@ class HostedZoneSummary(Boto3Model):
     The Route 53 hosted zone ID of a private hosted zone that the specified VPC is
     associated with.
     """
+
     Name: str
     """
     The name of the private hosted zone, such as ``example.com``.
     """
+
     Owner: HostedZoneOwner
     """
     The owner of a private hosted zone that the specified VPC is associated with.
@@ -2253,6 +2396,7 @@ class ListHostedZonesByVPCResponse(Boto3Model):
     The value that you will use for ``NextToken`` in the next ``ListHostedZonesByVPC``
     request.
     """
+
 class ListVPCAssociationAuthorizationsResponse(Boto3Model):
     """
     A complex type that contains the response information for the request.
@@ -2272,13 +2416,11 @@ class ListVPCAssociationAuthorizationsResponse(Boto3Model):
     request, and include the value of the ``NextToken`` element from the response in the
     ``nexttoken`` request parameter.
     """
-
     VPCs: "builtins.list[Route53VPC]"
     """
     The list of VPCs that are authorized to be associated with the specified hosted
     zone.
     """
-
 class CreateVPCAssociationAuthorizationResponse(Boto3Model):
     """
     A complex type that contains the response information from a
@@ -2294,8 +2436,6 @@ class CreateVPCAssociationAuthorizationResponse(Boto3Model):
     """
     The VPC that you authorized associating with a hosted zone.
     """
-
-
 class DeleteVPCAssociationAuthorizationResponse(Boto3Model):
     """
     Empty response for the request.
@@ -2307,6 +2447,7 @@ class CreateCidrCollectionResponse(Boto3Model):
     """
     A complex type that contains information about the CIDR collection.
     """
+
     Location: "str | None" = None
     """
     A unique URL that represents the location for the CIDR collection.
@@ -2314,7 +2455,6 @@ class CreateCidrCollectionResponse(Boto3Model):
 
 class DeleteCidrCollectionResponse(Boto3Model):
     pass
-
 
 class CollectionSummary(Boto3Model):
     """A complex type that is an entry in an
@@ -2337,6 +2477,7 @@ class CollectionSummary(Boto3Model):
     """
     The name of a CIDR collection.
     """
+
     Version: "int | None" = None
     """
     A sequential counter that Route 53 sets to 1 when you create a CIDR collection and
@@ -2399,7 +2540,6 @@ class ListCidrBlocksResponse(Boto3Model):
     """
     A complex type that contains information about the CIDR blocks.
     """
-
 class CreateQueryLoggingConfigResponse(Boto3Model):
     QueryLoggingConfig: Route53QueryLoggingConfig
     """
@@ -2425,8 +2565,6 @@ A complex type that contains information about the query logging configuration t
 specified in a
 `GetQueryLoggingConfig <https://docs.aws.amazon.com/Route53/latest/APIReference/API_GetQueryLoggingConfig.html>`_ request.
     """
-
-
 class ListQueryLoggingConfigsResponse(Boto3Model):
     QueryLoggingConfigs: "builtins.list[Route53QueryLoggingConfig]"
     """

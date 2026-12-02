@@ -2,6 +2,11 @@
 primary:
   DomainStatus:
     alternate_name: OpenSearchDomain
+    fields:
+      # The field type is also named ``CatalogOptions``, and an optional field
+      # whose type equals its name fails pydantic validation.
+      CatalogOptions:
+        rename: CatalogOptionsConfig
     primary_key: DomainName
     arn_key: ARN
     name_key: DomainName

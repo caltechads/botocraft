@@ -1574,6 +1574,7 @@ class OTelEnrichmentStatusManager(ReadonlyBoto3ModelManager):
         *,
         IncludeFilters: "builtins.list[OTelEnrichmentMetricSelector] | None" = None,
         ExcludeFilters: "builtins.list[OTelEnrichmentMetricSelector] | None" = None,
+        EnableTagEnrichment: "bool | None" = None,
     ) -> None:
         """
         Enables enrichment and PromQL access for CloudWatch vended metrics for
@@ -1581,8 +1582,9 @@ class OTelEnrichmentStatusManager(ReadonlyBoto3ModelManager):
         resources <https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/UsingResourceTagsForTelemetry.html>`_ in the
         account. Once enabled, metrics that contain a resource identifier dimension (for
         example, EC2 ``CPUUtilization`` with an
-        ``InstanceId`` dimension) are enriched with resource ARN and resource tag labels
-        and become queryable using PromQL.
+        ``InstanceId`` dimension) are enriched with resource ARN labels and, optionally,
+        resource tag labels, and become
+        queryable using PromQL.
 
         Keyword Args:
             IncludeFilters: The metric namespaces, and the metric names, to enrich. If
@@ -1591,11 +1593,17 @@ class OTelEnrichmentStatusManager(ReadonlyBoto3ModelManager):
             ExcludeFilters: The metric namespaces, and the metric names, to leave
                 unenriched. If this parameter is omitted,
                 nothing is excluded.
+            EnableTagEnrichment: Specifies whether enriched metrics include resource tag
+                labels. If ``true``, enriched metrics
+                include resource tag labels. If ``false``, they include resource ARN
+                labels but no resource tag labels. If you omit
+                this parameter, the default is ``true``.
 
         """
         args: dict[str, Any] = dict(
             IncludeFilters=self.serialize(IncludeFilters),
             ExcludeFilters=self.serialize(ExcludeFilters),
+            EnableTagEnrichment=self.serialize(EnableTagEnrichment),
         )
         self.client.start_otel_enrichment(
             **{k: v for k, v in args.items() if v is not None}
@@ -3183,7 +3191,6 @@ class OTelEnrichmentStatus(ReadonlyPrimaryBoto3Model):
     This parameter is omitted when enrichment is stopped, and when enrichment is running
     with no include filters, which means that every supported namespace is in scope.
     """
-
     ExcludeFilters: "builtins.list[OTelEnrichmentMetricSelector] | None" = Field(
         default_factory=list
     )
@@ -3204,6 +3211,12 @@ class OTelEnrichmentStatus(ReadonlyPrimaryBoto3Model):
     UpdatedAt: "datetime | None" = None
     """
     The date and time that the enrichment configuration for the account was last stored.
+    """
+    EnableTagEnrichment: "bool | None" = None
+    """
+    Specifies whether enriched metrics include resource tag labels for the account.
+
+    This parameter is omitted when enrichment is stopped.
     """
     @property
     def pk(self) -> str:
@@ -3249,6 +3262,7 @@ class MetricDatum(Boto3Model):
     """
     The name of the metric.
     """
+
     Dimensions: "builtins.list[CloudWatchDimension] | None" = Field(
         default_factory=list
     )
@@ -3292,6 +3306,7 @@ class MetricDatum(Boto3Model):
     When you are using a ``Put`` operation, this defines what unit you want to use when
     storing the metric.
     """
+
     StorageResolution: "int | None" = None
     """
     Valid values are 1 and 60.
@@ -3388,7 +3403,6 @@ class CloudWatchMetric(CloudWatchMetricModelMixin, PrimaryBoto3Model):
                 key=lambda item: item["Name"],
             ),
         }
-
     def publish(self, MetricData: list[Any]) -> "None":
         """
         Publish datapoints for this metric time series.
@@ -3555,11 +3569,11 @@ class CloudWatchEntity(Boto3Model):
 # Request/Response Models
 # =======================
 
+
 class CloudWatchTag(Boto3Model):
     """
     A key-value pair associated with a CloudWatch resource.
     """
-
     Key: str
     """
     A string that you can use to assign a value.
@@ -3572,11 +3586,13 @@ class CloudWatchTag(Boto3Model):
     The value for the specified tag key.
     """
 
+
 class ScheduleConfiguration(Boto3Model):
     """
     Contains the schedule expression and time-range offsets that define when a scheduled
     query runs and what time range each execution covers.
     """
+
     ScheduleExpression: str
     """
     The schedule expression that defines how often the underlying CloudWatch Logs
@@ -3641,6 +3657,7 @@ class CloudWatchScheduledQueryConfiguration(TagsDictMixin, Boto3Model):
     """
     The schedule and time-range offset configuration for the underlying scheduled query.
     """
+
     AggregationExpression: str
     """
     The expression that defines how to aggregate query results into one or more scalar
@@ -3683,7 +3700,6 @@ class LogAlarm(Boto3Model):
     """
     Indicates whether actions should be executed during any changes to the alarm state.
     """
-
     OKActions: "builtins.list[str] | None" = Field(default_factory=list)
     """
     The actions to execute when this alarm transitions to the ``OK`` state from any
@@ -3707,6 +3723,7 @@ class LogAlarm(Boto3Model):
 
     Each action is specified as an Amazon Resource Name (ARN).
     """
+
     StateValue: "Literal['OK', 'ALARM', 'INSUFFICIENT_DATA'] | None" = None
     """
     The state value for the alarm.
@@ -3734,7 +3751,6 @@ class LogAlarm(Boto3Model):
     query string, log groups, schedule, aggregation expression, and the ARN of the
     managed scheduled query.
     """
-
     QueryResultsToEvaluate: "int | None" = None
     """
     The number of most recent scheduled query results that the alarm evaluates against
@@ -3760,12 +3776,14 @@ class LogAlarm(Boto3Model):
 
     The aggregated query result is used as the first operand.
     """
+
     TreatMissingData: "str | None" = None
     """
     How this alarm handles missing data points.
 
     Valid values are ``breaching``, ``notBreaching``, ``ignore``, and ``missing``.
     """
+
     StateTransitionedTimestamp: "datetime | None" = None
     """
     The date and time that the alarm's ``StateValue`` most recently changed.
@@ -3824,7 +3842,6 @@ class DescribeAlarmsOutput(Boto3Model):
     """
     The information about any metric alarms returned by the operation.
     """
-
     LogAlarms: "builtins.list[LogAlarm] | None" = Field(default_factory=list)
     """
     The information about any log alarms returned by the operation.
@@ -3837,7 +3854,6 @@ class AlarmHistoryItem(Boto3Model):
     """
     Represents the history of a specific alarm.
     """
-
     AlarmName: "str | None" = None
     """
     The descriptive name for the alarm.
@@ -3867,6 +3883,7 @@ class AlarmHistoryItem(Boto3Model):
     """
     A summary of the alarm history, in text format.
     """
+
     HistoryData: "str | None" = None
     """
     Data about the alarm, in JSON format.
@@ -3891,6 +3908,7 @@ class DescribeAlarmHistoryOutput(Boto3Model):
     """
     The token that marks the start of the next batch of returned results.
     """
+
 class CloudWatchMetricStreamFilter(Boto3Model):
     """
     This structure contains a metric namespace and optionally, a list of metric names,
@@ -3960,7 +3978,6 @@ class GetMetricStreamOutput(Boto3Model):
     """
     The ARN of the metric stream.
     """
-
     Name: "str | None" = None
     """
     The name of the metric stream.
@@ -4001,6 +4018,7 @@ class GetMetricStreamOutput(Boto3Model):
 
     The possible values are ``running`` and ``stopped``.
     """
+
     CreationDate: "datetime | None" = None
     """
     The date that the metric stream was created.
@@ -4072,7 +4090,6 @@ class GetDashboardOutput(Boto3Model):
     """
     The Amazon Resource Name (ARN) of the dashboard.
     """
-
     DashboardBody: "str | None" = None
     """
     The detailed information about the dashboard, including what widgets are included
@@ -4099,6 +4116,7 @@ class ListDashboardsOutput(Boto3Model):
     """
     The token that marks the start of the next batch of returned results.
     """
+
 class DeleteDashboardsOutput(Boto3Model):
     pass
 
@@ -4116,7 +4134,6 @@ class PartialFailure(Boto3Model):
     """
     The specified rule that could not be deleted.
     """
-
     ExceptionType: "str | None" = None
     """
     The type of error.
@@ -4154,7 +4171,6 @@ class DisableInsightRulesOutput(Boto3Model):
 
     You cannot disable built-in rules.
     """
-
 class DescribeAnomalyDetectorsOutput(Boto3Model):
     AnomalyDetectors: "builtins.list[CloudWatchAnomalyDetector] | None" = Field(
         default_factory=list
@@ -4167,6 +4183,7 @@ class DescribeAnomalyDetectorsOutput(Boto3Model):
     A token that you can use in a subsequent operation to retrieve the next set of
     results.
     """
+
 class DimensionFilter(Boto3Model):
     """
     Represents filters for a dimension.
@@ -4294,6 +4311,11 @@ class StartOTelEnrichmentOutput(Boto3Model):
     UpdatedAt: "datetime | None" = None
     """
     The date and time that the enrichment configuration for the account was last stored.
+    """
+
+    EnableTagEnrichment: "bool | None" = None
+    """
+    Specifies whether enriched metrics include resource tag labels for the account.
     """
 
 class StopOTelEnrichmentOutput(Boto3Model):

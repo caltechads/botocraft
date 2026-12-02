@@ -1617,12 +1617,19 @@ class S3ObjectManager(Boto3ModelManager):
                 this object in Amazon S3. Unrecognized
                 or unsupported values won’t write a destination object and will receive
                 a ``400 Bad Request`` response.
-            StorageClass: If the ``x-amz-storage-class`` header is not used, the copied
-                object will be stored in the
-                ``STANDARD`` Storage Class by default. The ``STANDARD`` storage class
-                provides high durability and high
-                availability. Depending on performance needs, you can specify a
-                different Storage Class.
+            StorageClass: If you don't specify a storage class, the copied object is
+                stored in the destination bucket's default
+                storage class, which is ``STANDARD`` unless you set a different default.
+                The copy uses the destination bucket's
+                default storage class and does not inherit the storage class of the
+                source object. For more information, see
+                `Setting the default storage class for a bucket <https://docs.aws.amazon.com/AmazonS3/latest/userguide/bucket-
+                default-storage-class.html>`_ in the *Amazon S3 User Guide*. A storage
+                class that you specify on the request takes
+                precedence over the bucket default. The ``STANDARD`` storage class
+                provides high durability and high availability.
+                Depending on performance needs, you can specify a different Storage
+                Class.
             WebsiteRedirectLocation: If the destination bucket is configured as a
                 website, redirects requests for this object
                 copy to another object in the same bucket or to an external URL. Amazon

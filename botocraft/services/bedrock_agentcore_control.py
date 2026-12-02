@@ -65,10 +65,12 @@ class AgentCoreAgentRuntimeManager(
             environmentVariables=data.get("environmentVariables"),
             filesystemConfigurations=data.get("filesystemConfigurations"),
             capacityProviderConfiguration=data.get("capacityProviderConfiguration"),
+            cpuConfigurations=data.get("cpuConfigurations"),
             tags=self.serialize(tags),
             platformVersion=data.get("platformVersion"),
             allowedPorts=data.get("allowedPorts"),
             resourceConfigurations=data.get("resourceConfigurations"),
+            workloadIdentityTemplateArn=data.get("workloadIdentityTemplateArn"),
         )
         _response = self.client.create_agent_runtime(
             **{k: v for k, v in args.items() if v is not None}
@@ -160,6 +162,8 @@ class AgentCoreAgentRuntimeManager(
             allowedPorts=data.get("allowedPorts"),
             resourceConfigurations=data.get("resourceConfigurations"),
             clientToken=self.serialize(clientToken),
+            cpuConfigurations=data.get("cpuConfigurations"),
+            workloadIdentityTemplateArn=data.get("workloadIdentityTemplateArn"),
         )
         _response = self.client.update_agent_runtime(
             **{k: v for k, v in args.items() if v is not None}
@@ -1048,6 +1052,7 @@ class AgentCoreGatewayManager(Boto3ModelManager):
             exceptionLevel=data.get("exceptionLevel"),
             tags=self.serialize(tags),
             domainOverride=data.get("domainOverride"),
+            workloadIdentityTemplateArn=data.get("workloadIdentityTemplateArn"),
         )
         _response = self.client.create_gateway(
             **{k: v for k, v in args.items() if v is not None}
@@ -1125,6 +1130,7 @@ class AgentCoreGatewayManager(Boto3ModelManager):
             exceptionLevel=data.get("exceptionLevel"),
             wafConfiguration=data.get("wafConfiguration"),
             domainOverride=data.get("domainOverride"),
+            workloadIdentityTemplateArn=data.get("workloadIdentityTemplateArn"),
         )
         _response = self.client.update_gateway(
             **{k: v for k, v in args.items() if v is not None}
@@ -1778,6 +1784,9 @@ class PolicyEngineManager(Boto3ModelManager):
             clientToken=self.serialize(clientToken),
             encryptionKeyArn=data.get("encryptionKeyArn"),
             tags=self.serialize(tags),
+            policyInformationProviderConfiguration=data.get(
+                "policyInformationProviderConfiguration"
+            ),
         )
         _response = self.client.create_policy_engine(
             **{k: v for k, v in args.items() if v is not None}
@@ -1855,6 +1864,9 @@ class PolicyEngineManager(Boto3ModelManager):
         args = dict(
             policyEngineId=data.get("policyEngineId"),
             description=data.get("description"),
+            policyInformationProviderConfiguration=data.get(
+                "policyInformationProviderConfiguration"
+            ),
         )
         _response = self.client.update_policy_engine(
             **{k: v for k, v in args.items() if v is not None}
@@ -3034,7 +3046,7 @@ class S3BucketMountConfiguration(Boto3Model):
 
     s3BucketOwner: "str | None" = None
     """
-    The AWS account ID that must own the bucket.
+    The Amazon Web Services account ID that must own the bucket.
 
     If you omit it, the bucket must be owned by the account that owns the AgentCore
     Runtime.
@@ -3042,7 +3054,7 @@ class S3BucketMountConfiguration(Boto3Model):
 
     s3BucketRegion: "str | None" = None
     """
-    The AWS Region of the S3 bucket.
+    The Amazon Web Services Region of the S3 bucket.
 
     If you omit it, the bucket must be in the same Region as the AgentCore Runtime.
     """
@@ -3153,6 +3165,7 @@ class AllowedPort(Boto3Model):
 
     Specify exactly one of ``port`` or ``portRange``.
     """
+
     port: "int | None" = None
     """
     A single port that is reachable through the runtime's session URL.
@@ -3172,6 +3185,17 @@ class ResourceConfiguration(Boto3Model):
     minimumMemoryInMiB: int
     """
     The minimum amount of memory, in mebibytes, to allocate to the AgentCore Runtime.
+    """
+
+
+class CpuConfiguration(Boto3Model):
+    """
+    The CPU configuration for an AgentCore Runtime.
+    """
+
+    architecture: Literal["ARM64", "X86_64"]
+    """
+    The CPU architecture for the AgentCore Runtime.
     """
 
 class AgentCoreAgentRuntime(OmitEmptyContainersMixin, PrimaryBoto3Model):
@@ -3262,6 +3286,15 @@ class AgentCoreAgentRuntime(OmitEmptyContainersMixin, PrimaryBoto3Model):
     The workload identity details for the AgentCore Runtime.
     """
 
+    workloadIdentityTemplateArn: str = Field(default=None, frozen=True)
+    """
+    The Amazon Resource Name (ARN) of the workload identity template that the AgentCore
+    Runtime uses, if any.
+
+    A runtime that uses a template doesn't have an AgentCore Identity workload identity,
+    so ``workloadIdentityDetails`` isn't returned for it.
+    """
+
     agentRuntimeArtifact: AgentRuntimeArtifact = Field(default=None, frozen=True)
     """
     The artifact of the AgentCore Runtime.
@@ -3304,7 +3337,6 @@ class AgentCoreAgentRuntime(OmitEmptyContainersMixin, PrimaryBoto3Model):
     """
     The filesystem configurations mounted into the AgentCore Runtime.
     """
-
     capacityProviderConfiguration: CapacityProviderConfiguration = Field(
         default=None, frozen=True
     )
@@ -3315,7 +3347,6 @@ class AgentCoreAgentRuntime(OmitEmptyContainersMixin, PrimaryBoto3Model):
     """
     The version of the runtime platform used by the AgentCore Runtime.
     """
-
     allowedPorts: "builtins.list[AllowedPort]" = Field(
         default_factory=list, frozen=True
     )
@@ -3329,6 +3360,23 @@ class AgentCoreAgentRuntime(OmitEmptyContainersMixin, PrimaryBoto3Model):
     )
     """
     The resource configurations for the AgentCore Runtime.
+    """
+
+    cpuConfigurations: "builtins.list[CpuConfiguration]" = Field(
+        default_factory=list, frozen=True
+    )
+    """
+    The CPU configurations for the AgentCore Runtime.
+    """
+
+    quarantineStatus: "Literal['QUARANTINING', 'QUARANTINED', 'UNQUARANTINING'] | None" = Field(
+        default=None, frozen=True
+    )
+    """
+    The quarantine status of the AgentCore Runtime.
+
+    This field is present only when the runtime is quarantined or its quarantine is
+    being applied or lifted. A quarantined AgentCore Runtime can't be invoked.
     """
 
     @property
@@ -3399,7 +3447,6 @@ class AgentCoreAgentRuntimeEndpoint(PrimaryBoto3Model):
 
     This is the version that is currently serving requests.
     """
-
     targetVersion: str = Field(default=None, frozen=True)
     """
     The target version of the agent runtime endpoint.
@@ -3416,7 +3463,6 @@ class AgentCoreAgentRuntimeEndpoint(PrimaryBoto3Model):
     """
     The Amazon Resource Name (ARN) of the agent runtime associated with the endpoint.
     """
-
     status: Literal[
         "CREATING",
         "CREATE_FAILED",
@@ -3429,6 +3475,7 @@ class AgentCoreAgentRuntimeEndpoint(PrimaryBoto3Model):
     """
     The current status of the agent runtime endpoint.
     """
+
     id: str = Field(frozen=True)
     """
     The unique identifier of the agent runtime endpoint.
@@ -3454,6 +3501,16 @@ class AgentCoreAgentRuntimeEndpoint(PrimaryBoto3Model):
     The reason for failure if the AgentCore Runtime endpoint is in a failed state.
     """
 
+    quarantineStatus: "Literal['QUARANTINING', 'QUARANTINED', 'UNQUARANTINING'] | None" = Field(
+        default=None, frozen=True
+    )
+    """
+    The quarantine status of the AgentCore Runtime endpoint.
+
+    This field is present only when the endpoint is quarantined or its quarantine is
+    being applied. Use GetAgentRuntime for the runtime's quarantine status.
+    """
+
     @property
     def pk(self) -> str | None:
         """
@@ -3465,7 +3522,6 @@ class AgentCoreAgentRuntimeEndpoint(PrimaryBoto3Model):
             The primary key of the model instance.
         """
         return self.id
-
     @property
     def arn(self) -> str | None:
         """
@@ -3497,12 +3553,11 @@ class AgentCoreAgentRuntimeEndpoint(PrimaryBoto3Model):
         :py:attr:`id` attribute.
         """
         return hash(self.id)
-
-
 class SemanticExtractionOverride(Boto3Model):
     """
     Contains semantic extraction override configuration.
     """
+
     appendToPrompt: str
     """
     The text to append to the prompt for semantic extraction.
@@ -3523,7 +3578,6 @@ class UserPreferenceExtractionOverride(Boto3Model):
     """
     The text to append to the prompt for user preference extraction.
     """
-
     modelId: str
     """
     The model ID to use for user preference extraction.
@@ -3535,13 +3589,11 @@ class EpisodicExtractionOverride(Boto3Model):
     Contains configurations to override the default extraction step for the episodic
     memory strategy.
     """
-
     appendToPrompt: str
     """
     The text appended to the prompt for the extraction step of the episodic memory
     strategy.
     """
-
     modelId: str
     """
     The model ID used for the extraction step of the episodic memory strategy.
@@ -3552,16 +3604,15 @@ class CustomExtractionConfiguration(Boto3Model):
     """
     Contains custom extraction configuration information.
     """
-
     semanticExtractionOverride: "SemanticExtractionOverride | None" = None
     """
     The semantic extraction override configuration.
     """
+
     userPreferenceExtractionOverride: "UserPreferenceExtractionOverride | None" = None
     """
     The user preference extraction override configuration.
     """
-
     episodicExtractionOverride: "EpisodicExtractionOverride | None" = None
     """
     The configurations to override the default extraction step for the episodic memory
@@ -3579,10 +3630,12 @@ class ExtractionConfiguration(Boto3Model):
     The custom extraction configuration.
     """
 
+
 class SemanticConsolidationOverride(Boto3Model):
     """
     Contains semantic consolidation override configuration.
     """
+
     appendToPrompt: str
     """
     The text to append to the prompt for semantic consolidation.
@@ -3603,18 +3656,14 @@ class SummaryConsolidationOverride(Boto3Model):
     """
     The text to append to the prompt for summary consolidation.
     """
-
     modelId: str
     """
     The model ID to use for summary consolidation.
     """
-
-
 class UserPreferenceConsolidationOverride(Boto3Model):
     """
     Contains user preference consolidation override configuration.
     """
-
     appendToPrompt: str
     """
     The text to append to the prompt for user preference consolidation.
@@ -3625,22 +3674,23 @@ class UserPreferenceConsolidationOverride(Boto3Model):
     The model ID to use for user preference consolidation.
     """
 
+
 class EpisodicConsolidationOverride(Boto3Model):
     """
     Contains configurations to override the default consolidation step for the episodic
     memory strategy.
     """
+
     appendToPrompt: str
     """
     The text appended to the prompt for the consolidation step of the episodic memory
     strategy.
     """
+
     modelId: str
     """
     The model ID used for the consolidation step of the episodic memory strategy.
     """
-
-
 class CustomConsolidationConfiguration(Boto3Model):
     """
     Contains custom consolidation configuration information.
@@ -3660,11 +3710,14 @@ class CustomConsolidationConfiguration(Boto3Model):
     """
     The user preference consolidation override configuration.
     """
+
     episodicConsolidationOverride: "EpisodicConsolidationOverride | None" = None
     """
     The configurations to override the default consolidation step for the episodic
     memory strategy.
     """
+
+
 class ConsolidationConfiguration(Boto3Model):
     """
     Contains consolidation configuration information for a memory strategy.
@@ -3675,42 +3728,36 @@ class ConsolidationConfiguration(Boto3Model):
     The custom consolidation configuration.
     """
 
+
 class StringValidation(Boto3Model):
     """
     Validation for STRING fields.
     """
-
     allowedValues: "builtins.list[str]"
     """
     Allowed values for this STRING field.
     """
-
-
 class StringListValidation(Boto3Model):
     """
     Validation for STRINGLIST fields.
     """
-
     allowedValues: "builtins.list[str] | None" = Field(default_factory=list)
     """
     Allowed values for items in this STRINGLIST field.
     """
+
     maxItems: "int | None" = None
     """
     Maximum number of items in the string list.
     """
-
-
 class NumberValidation(Boto3Model):
     """
     Validation for NUMBER fields.
     """
-
     minValue: "float | None" = None
     """
     Minimum allowed value.
     """
-
     maxValue: "float | None" = None
     """
     Maximum allowed value.
@@ -3733,15 +3780,18 @@ class Validation(Boto3Model):
     """
     Validation for STRINGLIST fields.
     """
+
     numberValidation: "NumberValidation | None" = None
     """
     Validation for NUMBER fields.
     """
 
+
 class LlmExtractionConfig(Boto3Model):
     """
     Model-based metadata extraction configuration.
     """
+
     llmExtractionInstruction: "str | None" = None
     """
     Instructions for extraction.
@@ -3754,17 +3804,16 @@ class LlmExtractionConfig(Boto3Model):
     """
     Description of what this metadata field represents.
     """
+
     validation: "Validation | None" = None
     """
     Validation rules to constrain extracted values.
     """
 
-
 class ExtractionConfig(Boto3Model):
     """
     Configuration for metadata extraction from conversational content.
     """
-
     llmExtractionConfig: "LlmExtractionConfig | None" = None
     """
     Model-based extraction using a definition and instructions.
@@ -3782,16 +3831,17 @@ class MetadataSchemaEntry(Boto3Model):
 
     Must match an indexed key to be queryable via metadata filters.
     """
+
     type: "Literal['STRING', 'STRINGLIST', 'NUMBER'] | None" = None
     """
     The MetadataValueType.
     """
+
     extractionType: "Literal['LLM_INFERRED', 'STRICTLY_CONSISTENT'] | None" = None
     """
     Specifies whether the metadata value is extracted by the LLM or passed through
     deterministically from the event.
     """
-
     extractionConfig: "ExtractionConfig | None" = None
     """
     Configuration for extracting this metadata value from conversational content.
@@ -3799,18 +3849,18 @@ class MetadataSchemaEntry(Boto3Model):
     Applicable only if extractionType is LLM inferred.
     """
 
-
 class MemoryRecordSchema(Boto3Model):
     """
     Schema for metadata on memory records generated by a strategy.
     """
-
     metadataSchema: "builtins.list[MetadataSchemaEntry] | None" = Field(
         default_factory=list
     )
     """
     The metadata field definitions for this strategy.
     """
+
+
 class EpisodicReflectionOverride(Boto3Model):
     """
     Contains configurations to override the default reflection step for the episodic
@@ -3835,7 +3885,6 @@ class EpisodicReflectionOverride(Boto3Model):
     The namespaces over which reflections were created. Can be less nested than the
     episodic namespaces.
     """
-
     namespaceTemplates: "builtins.list[str] | None" = Field(default_factory=list)
     """
     The namespaceTemplates over which reflections were created.
@@ -3847,6 +3896,8 @@ class EpisodicReflectionOverride(Boto3Model):
     """
     Schema for metadata fields on records generated by this reflection override.
     """
+
+
 class CustomReflectionConfiguration(Boto3Model):
     """
     Contains configurations for a custom reflection strategy.
@@ -3856,6 +3907,8 @@ class CustomReflectionConfiguration(Boto3Model):
     """
     The configuration for a reflection strategy to override the default one.
     """
+
+
 class EpisodicReflectionConfiguration(Boto3Model):
     """
     The configuration for the reflections created with the episodic memory strategy.
@@ -3875,17 +3928,15 @@ class EpisodicReflectionConfiguration(Boto3Model):
 
     Can be less nested than the episodic namespaces.
     """
-
     memoryRecordSchema: "MemoryRecordSchema | None" = None
     """ 
     "Schema for metadata fields on records generated by reflections.
     """
-
-
 class ReflectionConfiguration(Boto3Model):
     """
     Contains reflection configuration information for a memory strategy.
     """
+
     customReflectionConfiguration: "CustomReflectionConfiguration | None" = None
     """
     The configuration for a custom reflection strategy.
@@ -3912,22 +3963,20 @@ class TokenBasedTrigger(Boto3Model):
     """
     Trigger configuration based on tokens.
     """
+
     tokenCount: "int | None" = None
     """
     Number of tokens that trigger memory processing.
     """
 
-
 class TimeBasedTrigger(Boto3Model):
     """
     Trigger configuration based on time.
     """
-
     idleSessionTimeout: "int | None" = None
     """
     Idle session timeout (seconds) that triggers memory processing.
     """
-
 
 class TriggerCondition(Boto3Model):
     """
@@ -3943,7 +3992,6 @@ class TriggerCondition(Boto3Model):
     """
     Token based trigger configuration.
     """
-
     timeBasedTrigger: "TimeBasedTrigger | None" = None
     """
     Time based trigger configuration.
@@ -3980,19 +4028,21 @@ class SelfManagedConfiguration(Boto3Model):
     """
     The configuration to use when invoking memory processing.
     """
+
     historicalContextWindowSize: int
     """
     The number of historical messages to include in processing context.
     """
-
 class StrategyConfiguration(Boto3Model):
     """
     Contains configuration information for a memory strategy.
     """
+
     type: "Literal['SEMANTIC_OVERRIDE', 'SUMMARY_OVERRIDE', 'USER_PREFERENCE_OVERRIDE', 'SELF_MANAGED', 'EPISODIC_OVERRIDE'] | None" = None
     """
     The type of override for the strategy configuration.
     """
+
     extraction: "ExtractionConfiguration | None" = None
     """
     The extraction configuration for the memory strategy.
@@ -4012,6 +4062,8 @@ class StrategyConfiguration(Boto3Model):
     """
     Self-managed configuration settings.
     """
+
+
 class MemoryStrategy(Boto3Model):
     """
     Contains information about a memory strategy.
@@ -4021,6 +4073,7 @@ class MemoryStrategy(Boto3Model):
     """
     The unique identifier of the memory strategy.
     """
+
     name: str
     """
     The name of the memory strategy.
@@ -4081,12 +4134,11 @@ class MemoryStrategy(Boto3Model):
     New records expire this many days after they are created. If not set, records
     generated by this strategy do not expire.
     """
-
-
 class IndexedKey(Boto3Model):
     """
     A metadata key indexed for filtering.
     """
+
     key: str
     """
     The metadata key name to index.
@@ -4110,12 +4162,11 @@ class NamespaceKeyValidation(Boto3Model):
     """
     The allowed values for this namespace variable key.
     """
+
     regexPattern: "str | None" = None
     """
     A regex pattern that the namespace variable key-value must match.
     """
-
-
 class NamespaceKeyEntry(Boto3Model):
     """
     A namespace variable key definition with optional ``NamespaceKeyValidation`` rules.
@@ -4147,12 +4198,11 @@ class ContentConfiguration(Boto3Model):
     """
     Level of detail for streamed content.
     """
-
-
 class KinesisResource(Boto3Model):
     """
     Configuration for Kinesis Data Stream delivery.
     """
+
     dataStreamArn: str
     """
     ARN of the Kinesis Data Stream.
@@ -4179,6 +4229,7 @@ class StreamDeliveryResources(Boto3Model):
     """
     Configuration for streaming memory record data to external resources.
     """
+
     resources: "builtins.list[StreamDeliveryResource]"
     """
     List of stream delivery resource configurations.
@@ -4201,17 +4252,14 @@ class AgentCoreMemory(OmitEmptyContainersMixin, PrimaryBoto3Model):
     """
     The Amazon Resource Name (ARN) of the memory.
     """
-
     id: str = Field(frozen=True)
     """
     The unique identifier of the memory.
     """
-
     description: "str | None" = None
     """
     The description of the memory.
     """
-
     encryptionKeyArn: "str | None" = None
     """
     The ARN of the KMS key used to encrypt the memory.
@@ -4285,6 +4333,7 @@ class AgentCoreMemory(OmitEmptyContainersMixin, PrimaryBoto3Model):
     When set, strategy modifications and deletion are only allowed through the managing
     resource.
     """
+
     @property
     def pk(self) -> str | None:
         """
@@ -4328,8 +4377,6 @@ class AgentCoreMemory(OmitEmptyContainersMixin, PrimaryBoto3Model):
         :py:attr:`id` attribute.
         """
         return hash(self.id)
-
-
 class AgentCoreApiKeyCredentialProvider(PrimaryBoto3Model):
     """
     Contains information about an API key credential provider.
@@ -4353,6 +4400,7 @@ class AgentCoreApiKeyCredentialProvider(PrimaryBoto3Model):
     """
     The timestamp when the API key credential provider was created.
     """
+
     lastUpdatedTime: datetime = Field(frozen=True)
     """
     The timestamp when the API key credential provider was last updated.
@@ -4369,6 +4417,7 @@ class AgentCoreApiKeyCredentialProvider(PrimaryBoto3Model):
     The JSON key used to extract the API key value from the Amazon Web Services Secrets
     Manager secret.
     """
+
     apiKeySecretSource: "Literal['MANAGED', 'EXTERNAL'] | None" = Field(
         default=None, frozen=True
     )
@@ -4390,6 +4439,7 @@ class AgentCoreApiKeyCredentialProvider(PrimaryBoto3Model):
             The primary key of the model instance.
         """
         return self.credentialProviderName
+
     @property
     def arn(self) -> str | None:
         """
@@ -4401,7 +4451,6 @@ class AgentCoreApiKeyCredentialProvider(PrimaryBoto3Model):
             The ARN of the model instance.
         """
         return self.credentialProviderArn
-
     def __hash__(self) -> int:
         """
         Return the hash of the model.
@@ -4410,8 +4459,6 @@ class AgentCoreApiKeyCredentialProvider(PrimaryBoto3Model):
         :py:attr:`credentialProviderName` attribute.
         """
         return hash(self.credentialProviderName)
-
-
 class Oauth2AuthorizationServerMetadata(Boto3Model):
     """
     Contains the authorization server metadata for an OAuth2 provider.
@@ -4421,12 +4468,10 @@ class Oauth2AuthorizationServerMetadata(Boto3Model):
     """
     The issuer URL for the OAuth2 authorization server.
     """
-
     authorizationEndpoint: str
     """
     The authorization endpoint URL for the OAuth2 authorization server.
     """
-
     tokenEndpoint: str
     """
     The token endpoint URL for the OAuth2 authorization server.
@@ -4436,7 +4481,6 @@ class Oauth2AuthorizationServerMetadata(Boto3Model):
     """
     The supported response types for the OAuth2 authorization server.
     """
-
     tokenEndpointAuthMethods: "builtins.list[str] | None" = Field(default_factory=list)
     """
     The authentication methods supported by the token endpoint.
@@ -4493,15 +4537,17 @@ class OnBehalfOfAuthenticationConfig(Boto3Model):
     The ``NO_CLIENT`` option omits the ``clientId`` and ``clientSecret`` during the on-
     behalf-of token exchange with the identity provider.
     """
+
+
 class OnBehalfOfTokenExchangeConfigType(Boto3Model):
     """
     Configuration for on-behalf-of token exchange.
     """
-
     grantType: Literal["TOKEN_EXCHANGE", "JWT_AUTHORIZATION_GRANT"]
     """
     The grant type for the on-behalf-of token exchange.
     """
+
     tokenExchangeGrantTypeConfig: "TokenExchangeGrantTypeConfigType | None" = None
     """
     Configuration specific to the TOKEN_EXCHANGE grant type (RFC 8693).
@@ -4531,16 +4577,16 @@ class KmsKeySourceType(Boto3Model):
     compatible with the configured signing algorithm.
     """
 
+
 class PrivateKeySource(Boto3Model):
     """
     Contains the private key source configuration for a JWT client assertion.
     """
+
     kmsKeySource: "KmsKeySourceType | None" = None
     """
     The KMS key source for the JWT client assertion.
     """
-
-
 class PrivateKeyJwtConfig(Boto3Model):
     """
     The private key configuration for private_key_jwt client authentication.
@@ -4550,7 +4596,6 @@ class PrivateKeyJwtConfig(Boto3Model):
     """
     The private key source for the JWT client assertion.
     """
-
     signingAlgorithm: "Literal['RS256', 'PS256', 'ES256'] | None" = None
     """
     The algorithm used to sign the JWT client assertion.
@@ -4598,7 +4643,6 @@ class CustomOauth2ProviderConfigOutput(Boto3Model):
     """
     The client authentication method used when authenticating with the token endpoint.
     """
-
     privateEndpoint: "PrivateEndpoint | None" = None
     """
     The default private endpoint for the custom OAuth2 provider, enabling secure
@@ -4611,6 +4655,7 @@ class CustomOauth2ProviderConfigOutput(Boto3Model):
     """
     The private endpoint overrides for the custom OAuth2 provider configuration.
     """
+
     certificateConfigurations: "builtins.list[CertificateConfiguration] | None" = Field(
         default_factory=list
     )
@@ -4635,7 +4680,6 @@ class GoogleOauth2ProviderConfigOutput(Boto3Model):
     """
     Output configuration for a Google OAuth2 provider.
     """
-
     oauthDiscovery: Oauth2Discovery
     """
     The OAuth2 discovery information for the Google provider.
@@ -4645,11 +4689,12 @@ class GoogleOauth2ProviderConfigOutput(Boto3Model):
     """
     The client ID for the Google OAuth2 provider.
     """
+
+
 class GithubOauth2ProviderConfigOutput(Boto3Model):
     """
     Output configuration for a GitHub OAuth2 provider.
     """
-
     oauthDiscovery: Oauth2Discovery
     """
     The OAuth2 discovery information for the GitHub provider.
@@ -4659,11 +4704,12 @@ class GithubOauth2ProviderConfigOutput(Boto3Model):
     """
     The client ID for the GitHub OAuth2 provider.
     """
+
+
 class SlackOauth2ProviderConfigOutput(Boto3Model):
     """
     Output configuration for a Slack OAuth2 provider.
     """
-
     oauthDiscovery: Oauth2Discovery
     """
     The OAuth2 discovery information for the Slack provider.
@@ -4673,20 +4719,21 @@ class SlackOauth2ProviderConfigOutput(Boto3Model):
     """
     The client ID for the Slack OAuth2 provider.
     """
-
-
 class SalesforceOauth2ProviderConfigOutput(Boto3Model):
     """
     Output configuration for a Salesforce OAuth2 provider.
     """
+
     oauthDiscovery: Oauth2Discovery
     """
     The OAuth2 discovery information for the Salesforce provider.
     """
+
     clientId: "str | None" = None
     """
     The client ID for the Salesforce OAuth2 provider.
     """
+
 
 class MicrosoftOauth2ProviderConfigOutput(Boto3Model):
     """
@@ -4702,6 +4749,8 @@ class MicrosoftOauth2ProviderConfigOutput(Boto3Model):
     """
     The client ID for the Microsoft OAuth2 provider.
     """
+
+
 class AtlassianOauth2ProviderConfigOutput(Boto3Model):
     """
     The configuration details returned for an Atlassian OAuth2 provider, including the
@@ -4797,7 +4846,6 @@ class Oauth2ProviderConfigOutput(Boto3Model):
     """
     The configuration details for the LinkedIn OAuth2 provider.
     """
-
     includedOauth2ProviderConfig: "IncludedOauth2ProviderConfigOutput | None" = None
     """
     The configuration for a non-custom OAuth2 provider.
@@ -4805,6 +4853,7 @@ class Oauth2ProviderConfigOutput(Boto3Model):
     This includes the configuration details for supported OAuth2 providers that have
     built-in integration support.
     """
+
 
 class AgentCoreOauth2CredentialProvider(OmitEmptyContainersMixin, PrimaryBoto3Model):
     """
@@ -4814,10 +4863,12 @@ class AgentCoreOauth2CredentialProvider(OmitEmptyContainersMixin, PrimaryBoto3Mo
     manager_class: ClassVar[ModelType[Boto3ModelManager]] = (
         AgentCoreOauth2CredentialProviderManager
     )
+
     credentialProviderName: str = Field(default=None, alias="name")
     """
     The name of the OAuth2 credential provider.
     """
+
     credentialProviderVendor: Literal[
         "GoogleOauth2",
         "GithubOauth2",
@@ -4884,7 +4935,6 @@ class AgentCoreOauth2CredentialProvider(OmitEmptyContainersMixin, PrimaryBoto3Mo
     Either ``MANAGED`` if the secret is managed by the service, or ``EXTERNAL`` if
     managed by the user in Amazon Web Services Secrets Manager.
     """
-
     callbackUrl: str = Field(default=None, frozen=True)
     """
     Callback URL to register on the OAuth2 credential provider as an allowed callback
@@ -4893,6 +4943,7 @@ class AgentCoreOauth2CredentialProvider(OmitEmptyContainersMixin, PrimaryBoto3Mo
     This URL is where the OAuth2 authorization server redirects users after they
     complete the authorization flow.
     """
+
     oauth2ProviderConfigOutput: Oauth2ProviderConfigOutput = Field(
         default=None, frozen=True
     )
@@ -4911,6 +4962,7 @@ class AgentCoreOauth2CredentialProvider(OmitEmptyContainersMixin, PrimaryBoto3Mo
     """
     The reason for failure if the OAuth2 credential provider is in a failed state.
     """
+
     @property
     def pk(self) -> str | None:
         """
@@ -4922,7 +4974,6 @@ class AgentCoreOauth2CredentialProvider(OmitEmptyContainersMixin, PrimaryBoto3Mo
             The primary key of the model instance.
         """
         return self.credentialProviderName
-
     @property
     def arn(self) -> str | None:
         """
@@ -4934,7 +4985,6 @@ class AgentCoreOauth2CredentialProvider(OmitEmptyContainersMixin, PrimaryBoto3Mo
             The ARN of the model instance.
         """
         return self.credentialProviderArn
-
     def __hash__(self) -> int:
         """
         Return the hash of the model.
@@ -4991,7 +5041,6 @@ class CoinbaseCdpConfigurationOutput(Boto3Model):
     Either ``MANAGED`` if the secret is managed by the service, or ``EXTERNAL`` if
     managed by the user in Amazon Web Services Secrets Manager.
     """
-
 class StripePrivyConfigurationOutput(Boto3Model):
     """
     Stripe Privy configuration output with secret ARNs.
@@ -5001,12 +5050,10 @@ class StripePrivyConfigurationOutput(Boto3Model):
     """
     The app ID provided by Privy.
     """
-
     appSecretArn: Secret
     """
     Contains information about a secret in Amazon Web Services Secrets Manager.
     """
-
     appSecretJsonKey: "str | None" = None
     """
     The JSON key used to extract the app secret value from the Amazon Web Services
@@ -5045,6 +5092,128 @@ class StripePrivyConfigurationOutput(Boto3Model):
     The authorization ID for the Stripe Privy integration.
     """
 
+class StripeConfigurationOutput(Boto3Model):
+    """
+    Stripe configuration output with secret ARNs Stripe configuration output for a
+    MANUAL provider.
+
+    Scoped to MANUAL on purpose. A QUICK_CREATE provider holds an OAuth access and
+    refresh token and no restricted key, so it needs its own output shape rather than
+    reusing this one — sharing it would leave a caller unable to tell which credential
+    members to expect, since neither shape carries a mode discriminator.
+    """
+
+    restrictedKeyArn: Secret
+    """
+    Secrets Manager ARN of the restricted key.
+
+    Always present: a MANUAL provider either points at the merchant's own secret
+    (EXTERNAL) or at the service-linked secret AgentCore wrote (MANAGED).
+    """
+    restrictedKeyJsonKey: "str | None" = None
+    """
+    The key within the Secrets Manager secret's JSON payload that holds the restricted
+    key.
+
+    Present only when the secret stores the value under a named key rather than as the
+    whole payload.
+    """
+
+    restrictedKeySource: "Literal['MANAGED', 'EXTERNAL'] | None" = None
+    """
+    Where the restricted key is stored: MANAGED (inline) or EXTERNAL (Secrets Manager
+    reference).
+    """
+
+    connectedAccountId: "str | None" = None
+    """
+    The Stripe account the restricted key belongs to.
+    """
+
+    publishableKey: "str | None" = None
+    """
+    Stripe publishable key stored on the provider record.
+
+    Present only when the merchant supplied one at create/update. Public by design, so
+    it is echoed in plaintext, not as a secret ARN.
+    """
+
+class PayPalConfigurationOutput(Boto3Model):
+    """
+    PayPal configuration output with secret ARNs.
+    """
+
+    clientId: str
+    """
+    PayPal REST app client ID.
+    """
+    clientSecretArn: Secret
+    """
+    ARN of the secret that holds the client secret.
+    """
+
+    clientSecretJsonKey: "str | None" = None
+    """
+    The key within the Secrets Manager secret's JSON payload that holds the client
+    secret.
+
+    Present only when the secret stores the value under a named key rather than as the
+    whole payload.
+    """
+
+    clientSecretSource: "Literal['MANAGED', 'EXTERNAL'] | None" = None
+    """
+    Where the client secret is stored: MANAGED (inline) or EXTERNAL (Secrets Manager
+    reference).
+    """
+
+    environment: Literal["LIVE", "SANDBOX"]
+    """
+    PayPal environment: LIVE or SANDBOX.
+    """
+
+class AmazonPayConfigurationOutput(Boto3Model):
+    """
+    Amazon Pay configuration output with secret ARNs.
+
+    No SP key pair (service-owned) and no raw token value.
+    """
+
+    merchantId: str
+    """
+    Amazon Pay merchant ID (Seller ID) of the merchant account.
+    """
+
+    storeId: str
+    """
+    Amazon Pay client store ID of the merchant's store.
+    """
+
+    authorizationTokenArn: Secret
+    """
+    ARN of the secret that holds the authorization token.
+    """
+
+    authorizationTokenJsonKey: "str | None" = None
+    """
+    JSON key of the authorization token inside the secret value, for an EXTERNAL secret.
+    """
+    authorizationTokenSource: "Literal['MANAGED', 'EXTERNAL'] | None" = None
+    """
+    Where the authorization token is stored: MANAGED by AgentCore or EXTERNAL in your
+    Secrets Manager secret.
+    """
+
+    environment: Literal["LIVE", "SANDBOX"]
+    """
+    Amazon Pay environment: LIVE or SANDBOX.
+    """
+
+    amazonPayRegion: "Literal['NA', 'EU'] | None" = None
+    """
+    The Amazon Pay region the merchant's authorization token belongs to (NA or EU).
+    """
+
 class PaymentProviderConfigurationOutput(Boto3Model):
     """
     Provider configuration output — no raw secrets, only ARNs.
@@ -5062,6 +5231,21 @@ class PaymentProviderConfigurationOutput(Boto3Model):
     The Stripe Privy configuration.
     """
 
+    stripeConfiguration: "StripeConfigurationOutput | None" = None
+    """
+    Configuration of a Stripe payment credential provider.
+    """
+
+    payPalConfiguration: "PayPalConfigurationOutput | None" = None
+    """
+    Configuration of a PayPal payment credential provider.
+    """
+
+    amazonPayConfiguration: "AmazonPayConfigurationOutput | None" = None
+    """
+    Configuration of an Amazon Pay payment credential provider.
+    """
+
 class AgentCorePaymentCredentialProvider(TagsDictMixin, PrimaryBoto3Model):
     """
     Contains summary information about a payment credential provider.
@@ -5071,13 +5255,15 @@ class AgentCorePaymentCredentialProvider(TagsDictMixin, PrimaryBoto3Model):
     manager_class: ClassVar[ModelType[Boto3ModelManager]] = (
         AgentCorePaymentCredentialProviderManager
     )
-
     credentialProviderName: str = Field(default=None, alias="name")
     """
     The name of the payment credential provider.
     """
+
     Tags: dict[str, str] | None = Field(default_factory=dict, alias="tags")
-    credentialProviderVendor: Literal["CoinbaseCDP", "StripePrivy"]
+    credentialProviderVendor: Literal[
+        "CoinbaseCDP", "StripePrivy", "Stripe", "PayPal", "AmazonPay"
+    ]
     """
     The vendor type for the payment credential provider.
     """
@@ -5091,11 +5277,11 @@ class AgentCorePaymentCredentialProvider(TagsDictMixin, PrimaryBoto3Model):
     """
     The timestamp when the payment credential provider was created.
     """
+
     lastUpdatedTime: datetime = Field(frozen=True)
     """
     The timestamp when the payment credential provider was last updated.
     """
-
     providerConfigurationOutput: PaymentProviderConfigurationOutput = Field(
         default=None, frozen=True
     )
@@ -5114,6 +5300,7 @@ class AgentCorePaymentCredentialProvider(TagsDictMixin, PrimaryBoto3Model):
             The primary key of the model instance.
         """
         return self.credentialProviderName
+
     @property
     def arn(self) -> str | None:
         """
@@ -5134,8 +5321,6 @@ class AgentCorePaymentCredentialProvider(TagsDictMixin, PrimaryBoto3Model):
         :py:attr:`credentialProviderName` attribute.
         """
         return hash(self.credentialProviderName)
-
-
 class CodeInterpreterNetworkConfiguration(Boto3Model):
     """
     The network configuration for a code interpreter.
@@ -5149,14 +5334,12 @@ class CodeInterpreterNetworkConfiguration(Boto3Model):
 
     This field specifies how the code interpreter connects to the network.
     """
-
     vpcConfig: "AgentCoreVpcConfig | None" = None
     """
     The VPC configuration for the code interpreter.
 
     This configuration is required when the network mode is set to ``VPC``.
     """
-
 class SecretsManagerLocation(Boto3Model):
     """
     The Amazon Web Services Secrets Manager location configuration.
@@ -5168,6 +5351,7 @@ class SecretsManagerLocation(Boto3Model):
     certificate.
     """
 
+
 class CertificateLocation(Boto3Model):
     """
     The location from which to retrieve a certificate.
@@ -5177,7 +5361,6 @@ class CertificateLocation(Boto3Model):
     """
     The Amazon Web Services Secrets Manager location of the certificate.
     """
-
 class AgentCoreCodeInterpreterCertificate(Boto3Model):
     """
     A certificate to install in the browser or code interpreter.
@@ -5187,6 +5370,7 @@ class AgentCoreCodeInterpreterCertificate(Boto3Model):
     """
     The location of the certificate.
     """
+
 
 class S3FilesConfiguration(Boto3Model):
     """
@@ -5255,6 +5439,7 @@ class ToolsFileSystemConfiguration(Boto3Model):
     The configuration for mounting your own Amazon Simple Storage Service (Amazon S3)
     Files access point into the session.
     """
+
     efsConfiguration: "EfsConfiguration | None" = None
     """
     The configuration for mounting your own Amazon Elastic File System (Amazon EFS)
@@ -5271,7 +5456,6 @@ class AgentCoreCodeInterpreter(OmitEmptyContainersMixin, PrimaryBoto3Model):
     manager_class: ClassVar[ModelType[Boto3ModelManager]] = (
         AgentCoreCodeInterpreterManager
     )
-
     sandboxName: str = Field(default=None, alias="name")
     """
     The name of the code interpreter.
@@ -5298,6 +5482,7 @@ class AgentCoreCodeInterpreter(OmitEmptyContainersMixin, PrimaryBoto3Model):
     """
     The current status of the code interpreter.
     """
+
     createdAt: datetime = Field(frozen=True)
     """
     The timestamp when the code interpreter was created.
@@ -5307,6 +5492,7 @@ class AgentCoreCodeInterpreter(OmitEmptyContainersMixin, PrimaryBoto3Model):
     """
     The timestamp when the code interpreter was last updated.
     """
+
     executionRoleArn: str = Field(default=None, frozen=True)
     """
     The IAM role ARN that provides permissions for the code interpreter.
@@ -5327,6 +5513,7 @@ class AgentCoreCodeInterpreter(OmitEmptyContainersMixin, PrimaryBoto3Model):
     """
     The list of certificates configured for the code interpreter.
     """
+
     filesystemConfigurations: "builtins.list[ToolsFileSystemConfiguration]" = Field(
         default_factory=list, frozen=True
     )
@@ -5384,8 +5571,6 @@ class AgentCoreCodeInterpreter(OmitEmptyContainersMixin, PrimaryBoto3Model):
         :py:attr:`codeInterpreterId` attribute.
         """
         return hash(self.codeInterpreterId)
-
-
 class SessionConfiguration(Boto3Model):
     """
     The session configuration for an MCP gateway.
@@ -5401,7 +5586,6 @@ class SessionConfiguration(Boto3Model):
     receive an error. The minimum value is 900 seconds (15 minutes), the maximum value
     is 28800 seconds (8 hours), and the default value is 3600 seconds (1 hour).
     """
-
 class StreamingConfiguration(Boto3Model):
     """
     The streaming configuration for an MCP gateway.
@@ -5415,7 +5599,6 @@ class StreamingConfiguration(Boto3Model):
 
     When set to ``true``, the gateway streams responses from targets back to the client.
     """
-
 class MCPGatewayConfiguration(Boto3Model):
     """
     The configuration for a Model Context Protocol (MCP) gateway.
@@ -5429,6 +5612,7 @@ class MCPGatewayConfiguration(Boto3Model):
 
     This field specifies which versions of the protocol the gateway can use.
     """
+
     instructions: "str | None" = None
     """
     The instructions for using the Model Context Protocol gateway.
@@ -5449,13 +5633,13 @@ class MCPGatewayConfiguration(Boto3Model):
 
     This configuration controls session behavior, including session timeout settings.
     """
+
     streamingConfiguration: "StreamingConfiguration | None" = None
     """
     The streaming configuration for the MCP gateway.
 
     This configuration controls whether response streaming is enabled for the gateway.
     """
-
     disableMcpListToolsPagination: "bool | None" = None
     """
     Specifies whether the gateway disables pagination for the Model Context Protocol
@@ -5468,7 +5652,6 @@ class MCPGatewayConfiguration(Boto3Model):
     on an existing gateway, see `UpdateGateway <https://docs.aws.amazon.com/bedrock-agentcore-
     control/latest/APIReference/API_UpdateGateway.html>`_.
     """
-
 class GatewayProtocolConfiguration(Boto3Model):
     """
     The configuration for a gateway protocol.
@@ -5547,7 +5730,6 @@ class InterceptorPayloadExclusionSelector(Boto3Model):
     """
     The field to exclude from the interceptor input.
     """
-
 class InterceptorPayloadFilter(Boto3Model):
     """
     The filter that controls which fields of the request or response payload are
@@ -5577,6 +5759,22 @@ class InterceptorInputConfiguration(Boto3Model):
     """
     The filter that determines which parts of the request or response payload are passed
     as input to the interceptor.
+    """
+
+class ResponseStreamingConfiguration(Boto3Model):
+    """
+    Specifies the settings that the gateway uses to send a streamed target response to
+    the interceptor in batches.
+    """
+
+    maxEventsPerInvocation: "int | None" = None
+    """
+    Specifies the maximum number of response events that the gateway sends to the
+    interceptor in one invocation.
+
+    The interceptor's output for the first batch determines the status code and headers
+    of the response. The gateway ignores the status code and headers that the
+    interceptor returns for later batches.
     """
 
 class GatewayInterceptorConfiguration(Boto3Model):
@@ -5609,6 +5807,22 @@ class GatewayInterceptorConfiguration(Boto3Model):
     This field specifies how the input to the interceptor is constructed
     """
 
+    responseInterceptionMode: "Literal['BUFFERED', 'STREAM'] | None" = None
+    """
+    Specifies how the interceptor processes streamed target responses.
+
+    You can set this field only on an interceptor that includes the ``RESPONSE``
+    interception point. Valid values include:
+    """
+
+    responseStreamingConfiguration: "ResponseStreamingConfiguration | None" = None
+    """
+    Specifies the batching settings for a streamed response.
+
+    Specify this field only when ``responseInterceptionMode`` is ``STREAM``. You must
+    specify it for ``STREAM``.
+    """
+
 class GatewayPolicyEngineConfiguration(Boto3Model):
     """
     The configuration for a policy engine associated with a gateway.
@@ -5627,13 +5841,13 @@ class GatewayPolicyEngineConfiguration(Boto3Model):
     authorization rules specifying who can perform what actions on which resources as
     agents interact through the gateway.
     """
-
     mode: Literal["LOG_ONLY", "ENFORCE"]
     """
     The enforcement mode for the policy engine.
 
     Valid values include:
     """
+
 
 class WafConfiguration(Boto3Model):
     """
@@ -5650,7 +5864,6 @@ class WafConfiguration(Boto3Model):
 
     Valid values include:
     """
-
 class DomainOverride(Boto3Model):
     """
     The public domain names for a gateway that clients reach through your own proxy or
@@ -5660,13 +5873,13 @@ class DomainOverride(Boto3Model):
     of the inbound Host header in the URLs that it returns for OAuth discovery, such as
     the protected resource metadata and the ``WWW-Authenticate`` challenge.
     """
+
     defaultDomain: str
     """
     The default public domain name for the gateway.
 
     The gateway advertises this domain when a request doesn't select a specific domain.
     """
-
     alternateDomains: "builtins.list[str] | None" = Field(default_factory=list)
     """
     Additional public domain names for the gateway, up to 10.
@@ -5681,6 +5894,7 @@ class AgentCoreGateway(OmitEmptyContainersMixin, PrimaryBoto3Model):
     """
     Contains summary information about a gateway.
     """
+
     manager_class: ClassVar[ModelType[Boto3ModelManager]] = AgentCoreGatewayManager
 
     gatewayName: str = Field(default=None, alias="name")
@@ -5699,6 +5913,7 @@ class AgentCoreGateway(OmitEmptyContainersMixin, PrimaryBoto3Model):
     """
     The current status of the gateway.
     """
+
     description: "str | None" = None
     """
     The description of the gateway.
@@ -5708,7 +5923,6 @@ class AgentCoreGateway(OmitEmptyContainersMixin, PrimaryBoto3Model):
     """
     The timestamp when the gateway was created.
     """
-
     updatedAt: datetime = Field(frozen=True)
     """
     The timestamp when the gateway was last updated.
@@ -5722,6 +5936,15 @@ class AgentCoreGateway(OmitEmptyContainersMixin, PrimaryBoto3Model):
     protocolType: "Literal['MCP'] | None" = None
     """
     The protocol type used by the gateway.
+    """
+
+    workloadIdentityTemplateArn: "str | None" = None
+    """
+    The Amazon Resource Name (ARN) of the IAM workload identity template for the
+    gateway.
+
+    The template defines the workload identity format of the gateway and grants
+    permission for the gateway to render the workload identity.
     """
 
     gatewayArn: str = Field(default=None, frozen=True)
@@ -5752,7 +5975,6 @@ class AgentCoreGateway(OmitEmptyContainersMixin, PrimaryBoto3Model):
 
     This structure defines how the gateway communicates with external services.
     """
-
     authorizerConfiguration: AuthorizerConfiguration = Field(default=None, frozen=True)
     """
     The authorizer configuration for the gateway.
@@ -5823,7 +6045,6 @@ class AgentCoreGateway(OmitEmptyContainersMixin, PrimaryBoto3Model):
             The primary key of the model instance.
         """
         return self.gatewayId
-
     @property
     def name(self) -> str | None:
         """
@@ -5844,10 +6065,13 @@ class AgentCoreGateway(OmitEmptyContainersMixin, PrimaryBoto3Model):
         :py:attr:`gatewayId` attribute.
         """
         return hash(self.gatewayId)
+
+
 class IamPrincipal(Boto3Model):
     """
     An IAM principal specification for rule matching.
     """
+
     arn: str
     """
     The Amazon Resource Name (ARN) of the IAM principal.
@@ -5892,13 +6116,14 @@ class MatchPaths(Boto3Model):
     """
     A condition that matches requests based on the request path.
     """
-
     anyOf: "builtins.list[str]"
     """
     A list of path patterns.
 
     The condition is met if the request path matches any of the patterns.
     """
+
+
 class MatchModelEntry(Boto3Model):
     """
     A model ID or pattern to match against the requested model, and the operator to use
@@ -5917,6 +6142,7 @@ class MatchModelEntry(Boto3Model):
     """
 The operator to use when comparing the requested model to the value:
     """
+
 class MatchModels(Boto3Model):
     """
     A condition that matches inference requests based on the requested model.
@@ -5946,6 +6172,7 @@ class Condition(Boto3Model):
     """
     A condition that matches on the request path.
     """
+
     matchModels: "MatchModels | None" = None
     """
     A condition that matches on the model requested in an inference request.
@@ -5975,6 +6202,7 @@ class ConfigurationBundleReference(Boto3Model):
     """
     The Amazon Resource Name (ARN) of the configuration bundle.
     """
+
     bundleVersion: str
     """
     The version of the configuration bundle.
@@ -5986,7 +6214,6 @@ class TrafficSplitEntry(Boto3Model):
     An entry in a traffic split configuration, defining a named variant with a weight
     and configuration bundle reference.
     """
-
     name: str
     """
     The name of this traffic split variant.
@@ -6017,12 +6244,13 @@ class WeightedOverride(Boto3Model):
     A weighted configuration bundle override that splits traffic between multiple bundle
     versions.
     """
-
     trafficSplit: "builtins.list[TrafficSplitEntry]"
     """
     The traffic split entries defining how traffic is distributed between configuration
     bundle versions.
     """
+
+
 class ConfigurationBundleAction(Boto3Model):
     """
     An action that applies a configuration bundle override, either as a static override
@@ -6055,7 +6283,6 @@ class FallbackTriggers(Boto3Model):
 
     You can specify the following:
     """
-
     errors: "builtins.list[Literal['CONNECTION_ERROR', 'FIRST_BYTE_TIMEOUT', 'UNROUTABLE']] | None" = Field(
         default_factory=list
     )
@@ -6086,7 +6313,6 @@ class FallbackTarget(Boto3Model):
     Includes the target name, the model to send, and the conditions that trigger a
     fallback from this target to the next one.
     """
-
     targetName: str
     """
     The name of the gateway target to fall back to.
@@ -6100,7 +6326,6 @@ class FallbackTarget(Boto3Model):
 
     If you don't specify a model, the gateway sends the model from the original request.
     """
-
     triggerOn: "FallbackTriggers | None" = None
     """
     The status codes and errors from this target that cause the gateway to send the
@@ -6140,7 +6365,6 @@ class Fallback(Boto3Model):
     specify ``triggerOn``, only the status codes and errors that you list trigger a
     fallback.
     """
-
     firstByteTimeoutMilliseconds: "int | None" = None
     """
     The maximum time, in milliseconds, from sending the request to the route's target
@@ -6161,7 +6385,6 @@ class Fallback(Boto3Model):
     tries the last remaining target in the chain. The gateway enables the circuit
     breaker by default.
     """
-
     targetFallback: "builtins.list[FallbackTarget]"
     """
     The ordered list of fallback targets.
@@ -6196,7 +6419,6 @@ class StaticRoute(Boto3Model):
 
     Supported only for inference targets.
     """
-
 class TargetTrafficSplitEntry(Boto3Model):
     """
     An entry in a target traffic split configuration.
@@ -6221,6 +6443,7 @@ class TargetTrafficSplitEntry(Boto3Model):
 
     Supported only for inference targets.
     """
+
     name: str
     """
     The name of this traffic split variant.
@@ -6230,7 +6453,6 @@ class TargetTrafficSplitEntry(Boto3Model):
     """
     The percentage of traffic to route to this variant.
     """
-
     description: "str | None" = None
     """
     The description of this traffic split variant.
@@ -6250,8 +6472,6 @@ class WeightedRoute(Boto3Model):
     """
     The traffic split entries defining how traffic is distributed between targets.
     """
-
-
 class RouteToTargetAction(Boto3Model):
     """
     An action that routes requests to a gateway target, either statically or with
@@ -6262,11 +6482,11 @@ class RouteToTargetAction(Boto3Model):
     """
     A static route that sends all matching requests to a single target.
     """
+
     weightedRoute: "WeightedRoute | None" = None
     """
     A weighted route that splits traffic between multiple targets.
     """
-
 class AgentCoreGatewayRuleAction(Boto3Model):
     """
     An action to take when a gateway rule's conditions are met.
@@ -6280,7 +6500,6 @@ class AgentCoreGatewayRuleAction(Boto3Model):
     """
     An action that routes the request to a specific target.
     """
-
 class SystemManagedBlock(Boto3Model):
     """
     System-managed metadata for rules created by automated processes such as A/B tests.
@@ -6289,10 +6508,13 @@ class SystemManagedBlock(Boto3Model):
     """
     The identifier of the system or process that manages this rule.
     """
+
+
 class AgentCoreGatewayRule(OmitEmptyContainersMixin, PrimaryBoto3Model):
     """
     Detailed information about a gateway rule.
     """
+
     manager_class: ClassVar[ModelType[Boto3ModelManager]] = AgentCoreGatewayRuleManager
 
     ruleId: str
@@ -6316,16 +6538,15 @@ class AgentCoreGatewayRule(OmitEmptyContainersMixin, PrimaryBoto3Model):
     """
     The conditions that must be met for the rule to apply.
     """
-
     actions: "builtins.list[AgentCoreGatewayRuleAction]"
     """
     The actions to take when the rule conditions are met.
     """
-
     description: "str | None" = None
     """
     The description of the gateway rule.
     """
+
     createdAt: datetime = Field(frozen=True)
     """
     The timestamp when the rule was created.
@@ -6384,7 +6605,6 @@ class OAuth2AuthorizationData(Boto3Model):
     OAuth2-specific authorization data, including the authorization URL and user
     identifier for the authorization session.
     """
-
     authorizationUrl: str
     """
     The URL to initiate the authorization process.
@@ -6404,7 +6624,6 @@ class AuthorizationData(Boto3Model):
     with a credential provider with authorization code grant type and requires user
     federation.
     """
-
     oauth2: "OAuth2AuthorizationData | None" = None
     """
     OAuth2 authorization data for the gateway target.
@@ -6416,6 +6635,7 @@ class S3Configuration(Boto3Model):
 
     This structure defines how the gateway accesses files in Amazon S3.
     """
+
     uri: "str | None" = None
     """
     The URI of the Amazon S3 object.
@@ -6429,7 +6649,6 @@ class S3Configuration(Boto3Model):
 
     This ID is used for cross-account access to the bucket.
     """
-
 class ToolDefinition(Boto3Model):
     """
     A tool definition for a gateway target.
@@ -6458,14 +6677,12 @@ class ToolDefinition(Boto3Model):
 
     This name identifies the tool in the Model Context Protocol.
     """
-
     description: str
     """
     The description of the tool.
 
     This description provides information about the purpose and usage of the tool.
     """
-
 class ToolSchema(Boto3Model):
     """
     A tool schema for a gateway target.
@@ -6473,13 +6690,13 @@ class ToolSchema(Boto3Model):
     This structure defines the schema for a tool that the target exposes through the
     Model Context Protocol.
     """
-
     s3: "S3Configuration | None" = None
     """
     The Amazon S3 location of the tool schema.
 
     This location contains the schema definition file.
     """
+
     inlinePayload: "builtins.list[ToolDefinition] | None" = Field(default_factory=list)
     """
     The inline payload of the tool schema.
@@ -6494,23 +6711,26 @@ class McpLambdaTargetConfiguration(Boto3Model):
     This structure defines how the gateway uses a Lambda function to communicate with
     the target.
     """
+
     lambdaArn: str
     """
     The Amazon Resource Name (ARN) of the Lambda function.
 
     This function is invoked by the gateway to communicate with the target.
     """
+
     toolSchema: ToolSchema
     """
     The tool schema for the Lambda function.
 
     This schema defines the structure of the tools that the Lambda function provides.
     """
+
+
 class ApiSchemaConfiguration(Boto3Model):
     """
     Configuration for API schema.
     """
-
     s3: "S3Configuration | None" = None
     """
     The Amazon S3 configuration for a gateway.
@@ -6551,7 +6771,6 @@ class McpServerTargetConfiguration(Boto3Model):
     """
     The endpoint for the MCP server target configuration.
     """
-
     mcpToolSchema: "McpToolSchemaConfiguration | None" = None
     """
     A static tool list for the MCP server target.
@@ -6614,7 +6833,6 @@ class ApiGatewayToolFilter(Boto3Model):
     Tool names and descriptions are derived from the operationId and description fields
     in the API's exported OpenAPI specification.
     """
-
     filterPath: str
     """
     Resource path to match in the REST API.
@@ -6628,6 +6846,7 @@ class ApiGatewayToolFilter(Boto3Model):
     """
     The methods to filter for.
     """
+
 
 class ApiGatewayToolConfiguration(Boto3Model):
     """
@@ -6662,7 +6881,6 @@ class ApiGatewayTargetConfiguration(Boto3Model):
     """
     The ID of the stage of the REST API to add as a target.
     """
-
     apiGatewayToolConfiguration: ApiGatewayToolConfiguration
     """
     The configuration for defining REST API tool filters and overrides for the gateway
@@ -6674,6 +6892,7 @@ class ConnectorSource(Boto3Model):
     """
     The source identifying the connector integration.
     """
+
     connectorId: str
     """
     The identifier for the connector integration (for example, ``bedrock-knowledge-
@@ -6689,6 +6908,7 @@ class ConnectorSource(Boto3Model):
 class AgentCoreDocument(Boto3Model):
     pass
 
+
 class ConnectorParameterOverride(Boto3Model):
     """
     Specifies a parameter override for a connector tool, allowing you to control
@@ -6700,7 +6920,6 @@ class ConnectorParameterOverride(Boto3Model):
     A JSON Pointer path identifying the parameter (for example, ``/numberOfResults`` or
     ``/filter``).
     """
-
     description: "str | None" = None
     """
     An agent-facing description override for this parameter.
@@ -6712,7 +6931,6 @@ class ConnectorParameterOverride(Boto3Model):
 
     If not specified, uses the service default.
     """
-
 class ConnectorConfiguration(Boto3Model):
     """
     Configuration for a single tool within a connector.
@@ -6727,7 +6945,6 @@ class ConnectorConfiguration(Boto3Model):
     """
     An agent-facing description override for this tool.
     """
-
     parameterValues: "AgentCoreDocument | None" = None
     """
     Parameters to set as fixed or default values when provisioning this tool.
@@ -6766,7 +6983,6 @@ class ConnectorTargetConfiguration(Boto3Model):
     """
     A list of per-tool configurations for the connector.
     """
-
 class McpTargetConfiguration(Boto3Model):
     """
     The Model Context Protocol (MCP) configuration for a target.
@@ -6834,7 +7050,6 @@ class RuntimeTargetConfiguration(Boto3Model):
 
     Specifies the agent runtime to route requests to via HTTP.
     """
-
     schemaDefinition: HttpApiSchemaConfiguration = Field(default=None, alias="schema")
     """
     The API schema configuration that defines the structure of the runtime target's API.
@@ -6879,6 +7094,7 @@ class StickinessConfiguration(Boto3Model):
     When set, requests are only considered part of the same session if both the
     ``identifier`` and all composite identifier values match.
     """
+
 class PassthroughTargetConfiguration(Boto3Model):
     """
     The configuration for an HTTP passthrough target.
@@ -6911,7 +7127,6 @@ class PassthroughTargetConfiguration(Boto3Model):
 
     This configuration routes requests within the same session to the same target.
     """
-
     staticQueryParameters: "dict[str, str] | None" = Field(default_factory=dict)
     """
     A map of static query parameters that the gateway always appends to the outbound URL
@@ -6947,7 +7162,6 @@ class HttpConnectorTargetConfiguration(Boto3Model):
     Use this configuration when you want to route HTTP requests through a managed
     connector.
     """
-
     source: HttpConnectorSource
     """
     The source configuration identifying which HTTP connector to use.
@@ -6971,6 +7185,7 @@ class HttpTargetConfiguration(Boto3Model):
     The AgentCore Runtime target configuration for HTTP-based communication with an
     agent runtime.
     """
+
     passthrough: "PassthroughTargetConfiguration | None" = None
     """
     The passthrough configuration for the HTTP target.
@@ -6985,6 +7200,7 @@ class HttpTargetConfiguration(Boto3Model):
     Use this configuration when you want to route HTTP requests through a managed
     connector.
     """
+
 class InferenceConnectorSource(Boto3Model):
     """
     The source identifying the inference connector.
@@ -7004,13 +7220,10 @@ class InferenceConnectorTargetConfiguration(Boto3Model):
     This configuration uses a built-in connector that provides predefined rules for a
     large language model (LLM) provider.
     """
-
     source: InferenceConnectorSource
     """
     The source configuration identifying which inference connector to use.
     """
-
-
 class ProviderPrefix(Boto3Model):
     """
     The configuration that controls how a provider prefix is applied to model IDs during
@@ -7023,6 +7236,7 @@ class ProviderPrefix(Boto3Model):
     If ``true``, the gateway accepts model IDs without the prefix and restores the full
     prefixed form before forwarding to the provider. The default is ``false``.
     """
+
     separator: "str | None" = None
     """
     The single character that separates the provider prefix from the model name (for
@@ -7046,12 +7260,13 @@ class ModelEntry(Boto3Model):
     """
     A model entry that specifies a model supported for an inference operation.
     """
-
     model: str
     """
     The model ID or glob pattern that identifies the model (for example,
     ``anthropic.claude-opus-*`` or ``openai.gpt- oss-*``).
     """
+
+
 class InferenceOperationConfiguration(Boto3Model):
     """
     The configuration for a specific inference operation, including its request path and
@@ -7071,6 +7286,7 @@ class InferenceOperationConfiguration(Boto3Model):
     For example, ``/anthropic/v1/messages`` when the provider expects a different path
     than the client-facing ``/v1/messages``.
     """
+
     models: "builtins.list[ModelEntry] | None" = Field(default_factory=list)
     """
     The list of models supported for this operation.
@@ -7083,10 +7299,12 @@ class InferenceProviderTargetConfiguration(Boto3Model):
     This configuration explicitly defines the endpoint, model mapping, and operations
     used to route requests to a large language model (LLM) provider.
     """
+
     endpoint: str
     """
     The HTTPS endpoint of the inference provider that the gateway forwards requests to.
     """
+
     modelMapping: "ModelMapping | None" = None
     """
     The configuration that translates client-facing model IDs to the model IDs expected
@@ -7100,7 +7318,6 @@ class InferenceProviderTargetConfiguration(Boto3Model):
     A list of per-operation configurations that map request paths to the models
     supported for each operation.
     """
-
 class InferenceTargetConfiguration(Boto3Model):
     """
     The configuration for an inference target.
@@ -7132,12 +7349,14 @@ class TargetConfiguration(Boto3Model):
     This structure defines how the gateway connects to and interacts with the target
     endpoint.
     """
+
     mcp: "McpTargetConfiguration | None" = None
     """
     The Model Context Protocol (MCP) configuration for the target.
 
     This configuration defines how the gateway uses MCP to communicate with the target.
     """
+
     http: "HttpTargetConfiguration | None" = None
     """
     The HTTP target configuration.
@@ -7160,6 +7379,7 @@ class OAuthCredentialProvider(Boto3Model):
     This structure contains the configuration for authenticating with the target
     endpoint using OAuth.
     """
+
     providerArn: str
     """
     The Amazon Resource Name (ARN) of the OAuth credential provider.
@@ -7246,11 +7466,38 @@ class IamCredentialProvider(Boto3Model):
     This value identifies the service that the gateway authenticates with when making
     requests to the target endpoint.
     """
+
     region: "str | None" = None
     """
     The Amazon Web Services Region used for SigV4 signing.
 
     If not specified, defaults to the gateway's Region.
+    """
+
+class SvidCredentialProvider(Boto3Model):
+    """
+    A JSON Web Token SVID (JWT-SVID) credential provider for gateway authentication.
+
+    This structure contains the configuration for authenticating with the target
+    endpoint using a JWT-SVID that represents the gateway's workload identity, scoped to
+    the audience that you specify.
+    """
+
+    audiences: "builtins.list[str] | None" = Field(default_factory=list)
+    """
+    The intended recipient of the web identity token.
+
+    This value populates the ``aud`` claim in the JWT and should identify the service or
+    application that will validate and use the token. The external service should verify
+    this claim to ensure the token was intended for their use. Currently, you can
+    specify only one audience.
+    """
+
+    signingAlgorithm: "Literal['RS256', 'ES384'] | None" = None
+    """
+    The cryptographic algorithm to use for signing the JSON Web Token (JWT).
+
+    Valid values:
     """
 
 class CredentialProvider(Boto3Model):
@@ -7260,13 +7507,13 @@ class CredentialProvider(Boto3Model):
     This structure contains the configuration for authenticating with the target
     endpoint.
     """
-
     oauthCredentialProvider: "OAuthCredentialProvider | None" = None
     """
     The OAuth credential provider.
 
     This provider uses OAuth authentication to access the target endpoint.
     """
+
     apiKeyCredentialProvider: "ApiKeyCredentialProvider | None" = None
     """
     The API key credential provider.
@@ -7281,6 +7528,14 @@ class CredentialProvider(Boto3Model):
     This provider uses IAM authentication with SigV4 signing to access the target
     endpoint.
     """
+
+    svidCredentialProvider: "SvidCredentialProvider | None" = None
+    """
+    The JSON Web Token SVID (JWT-SVID) credential provider.
+
+    This provider uses a JWT-SVID to authenticate with the target endpoint.
+    """
+
 class CredentialProviderConfiguration(Boto3Model):
     """
     The configuration for a credential provider.
@@ -7294,6 +7549,7 @@ class CredentialProviderConfiguration(Boto3Model):
         "API_KEY",
         "CALLER_IAM_CREDENTIALS",
         "JWT_PASSTHROUGH",
+        "JWT_SVID",
     ]
     """
     The type of credential provider.
@@ -7319,6 +7575,7 @@ class MetadataConfiguration(Boto3Model):
     A list of HTTP headers that are allowed to be propagated from incoming client
     requests to the target.
     """
+
     allowedQueryParameters: "builtins.list[str] | None" = Field(default_factory=list)
     """
     A list of URL query parameters that are allowed to be propagated from incoming
@@ -7372,6 +7629,7 @@ class AgentCoreGatewayTarget(OmitEmptyContainersMixin, PrimaryBoto3Model):
     """
     The unique identifier of the target.
     """
+
     status: Literal[
         "CREATING",
         "UPDATING",
@@ -7403,7 +7661,6 @@ class AgentCoreGatewayTarget(OmitEmptyContainersMixin, PrimaryBoto3Model):
     """
     The timestamp when the target was last updated.
     """
-
     resourcePriority: int = Field(default=None, frozen=True)
     """
     Priority for resolving resource URI conflicts across targets.
@@ -7415,7 +7672,6 @@ class AgentCoreGatewayTarget(OmitEmptyContainersMixin, PrimaryBoto3Model):
     """
     The timestamp when the target was last synchronized.
     """
-
     authorizationData: AuthorizationData = Field(default=None, frozen=True)
     """
     Contains the authorization data that is returned when a gateway target is configured
@@ -7440,7 +7696,6 @@ class AgentCoreGatewayTarget(OmitEmptyContainersMixin, PrimaryBoto3Model):
     access. MCP resources for ``DYNAMIC`` targets are retrieved dynamically when listing
     tools.
     """
-
     gatewayArn: str = Field(default=None, frozen=True)
     """
     The Amazon Resource Name (ARN) of the gateway target.
@@ -7450,7 +7705,6 @@ class AgentCoreGatewayTarget(OmitEmptyContainersMixin, PrimaryBoto3Model):
     """
     The status reasons for the target status.
     """
-
     targetConfiguration: TargetConfiguration = Field(default=None, frozen=True)
     """
     The configuration for a gateway target.
@@ -7465,7 +7719,6 @@ class AgentCoreGatewayTarget(OmitEmptyContainersMixin, PrimaryBoto3Model):
     """
     The provider configurations.
     """
-
     metadataConfiguration: MetadataConfiguration = Field(default=None, frozen=True)
     """
     The metadata configuration for HTTP header and query parameter propagation to and
@@ -7478,7 +7731,6 @@ class AgentCoreGatewayTarget(OmitEmptyContainersMixin, PrimaryBoto3Model):
 
     Defines how the gateway connects to private resources in your VPC.
     """
-
     privateEndpointManagedResources: "builtins.list[ManagedResourceDetails]" = Field(
         default_factory=list, frozen=True
     )
@@ -7494,13 +7746,13 @@ class AgentCoreGatewayTarget(OmitEmptyContainersMixin, PrimaryBoto3Model):
     """
     The protocol type of the gateway target.
     """
+
     certificateConfigurations: "builtins.list[CertificateConfiguration]" = Field(
         default_factory=list, frozen=True
     )
     """
     The private certificate authority (CA) configurations for the gateway target.
     """
-
     @property
     def pk(self) -> str | None:
         """
@@ -7512,6 +7764,7 @@ class AgentCoreGatewayTarget(OmitEmptyContainersMixin, PrimaryBoto3Model):
             The primary key of the model instance.
         """
         return self.targetId
+
     @property
     def name(self) -> str | None:
         """
@@ -7532,11 +7785,12 @@ class AgentCoreGatewayTarget(OmitEmptyContainersMixin, PrimaryBoto3Model):
         :py:attr:`targetId` attribute.
         """
         return hash(self.targetId)
+
+
 class HarnessBedrockModelConfig(Boto3Model):
     """
     Configuration for an Amazon Bedrock model provider.
     """
-
     modelId: str
     """
     The Bedrock model ID.
@@ -7605,7 +7859,6 @@ class HarnessOpenAiModelConfig(Boto3Model):
     """
     The topP set when calling the model.
     """
-
     apiFormat: "Literal['chat_completions', 'responses'] | None" = None
     """
     The API format to use when calling the OpenAI provider.
@@ -7642,7 +7895,6 @@ class HarnessGeminiModelConfig(Boto3Model):
     """
     The temperature to set when calling the model.
     """
-
     topP: "float | None" = None
     """
     The topP set when calling the model.
@@ -7652,7 +7904,6 @@ class HarnessGeminiModelConfig(Boto3Model):
     """
     The topK set when calling the model.
     """
-
     additionalParams: "AgentCoreDocument | None" = None
     """
     Provider-specific parameters passed through to the Gemini model provider unchanged.
@@ -7683,12 +7934,10 @@ class HarnessLiteLlmModelConfig(Boto3Model):
     """
     The maximum number of tokens to allow in the generated response per iteration.
     """
-
     temperature: "float | None" = None
     """
     The temperature to set when calling the model.
     """
-
     topP: "float | None" = None
     """
     The topP set when calling the model.
@@ -7723,7 +7972,6 @@ class HarnessModelConfiguration(Boto3Model):
     """
     The LiteLLM model configuration for connecting to third-party model providers.
     """
-
 class HarnessSystemContentBlock(Boto3Model):
     """
     A content block in the system prompt.
@@ -7733,7 +7981,6 @@ class HarnessSystemContentBlock(Boto3Model):
     """
     The text content of the system prompt block.
     """
-
 class Unit(Boto3Model):
     pass
 
@@ -7750,12 +7997,10 @@ class HarnessRemoteMcpOutboundAuth(Boto3Model):
 
     If you don't specify a Region, the harness Region is used.
     """
-
     none: "Unit | None" = None
     """
     No authentication.
     """
-
 class HarnessRemoteMcpConfig(Boto3Model):
     """
     Configuration for connecting to a remote MCP server.
@@ -7777,6 +8022,7 @@ class HarnessRemoteMcpConfig(Boto3Model):
 
     Defaults to no authentication.
     """
+
 class HarnessAgentCoreBrowserConfig(Boto3Model):
     """
     Configuration for AgentCore Browser.
@@ -7801,7 +8047,6 @@ class HarnessGatewayOutboundAuth(Boto3Model):
     """
     No authentication.
     """
-
     oauth: "OAuthCredentialProvider | None" = None
     """
     Use OAuth credentials for outbound authentication to the gateway.
@@ -7834,6 +8079,7 @@ class HarnessInlineFunctionConfig(Boto3Model):
     When the agent calls this tool, the tool call is returned to the caller for external
     execution.
     """
+
     description: str
     """
     Description of what the tool does, provided to the model.
@@ -7842,8 +8088,6 @@ class HarnessInlineFunctionConfig(Boto3Model):
     """
     JSON Schema describing the tool's input parameters.
     """
-
-
 class HarnessAgentCoreCodeInterpreterConfig(Boto3Model):
     """
     Configuration for AgentCore Code Interpreter.
@@ -7883,10 +8127,12 @@ class HarnessToolConfiguration(Boto3Model):
     """
     Configuration for AgentCore Code Interpreter.
     """
+
 class HarnessTool(Boto3Model):
     """
     A tool available to the agent loop.
     """
+
     type: Literal[
         "remote_mcp",
         "agentcore_browser",
@@ -7957,6 +8203,7 @@ class HarnessSkillGitSource(Boto3Model):
     """
     Authentication configuration for private repositories.
     """
+
 class HarnessSkillAwsSkillsSource(Boto3Model):
     """
     Passed to show that Amazon Web Services Skills should be included.
@@ -7976,7 +8223,6 @@ class HarnessSkill(Boto3Model):
     """
     The filesystem path to the skill definition.
     """
-
     s3: "HarnessSkillS3Source | None" = None
     """
     An S3 source containing the skill.
@@ -8006,7 +8252,6 @@ class HarnessSummarizationConfiguration(Boto3Model):
     """
     Configuration for summarization-based truncation strategy.
     """
-
     summaryRatio: "float | None" = None
     """
     The ratio of content to summarize.
@@ -8021,7 +8266,6 @@ class HarnessSummarizationConfiguration(Boto3Model):
     """
     The system prompt used for generating summaries.
     """
-
 class HarnessTruncationStrategyConfiguration(Boto3Model):
     """
     Strategy-specific truncation configuration.
@@ -8045,7 +8289,6 @@ class HarnessTruncationConfiguration(Boto3Model):
     """
     The truncation strategy to use.
     """
-
     config: "HarnessTruncationStrategyConfiguration | None" = None
     """
     The strategy-specific configuration.
@@ -8065,6 +8308,7 @@ class HarnessAgentCoreRuntimeEnvironment(Boto3Model):
     """
     The name of the underlying AgentCore Runtime.
     """
+
     agentRuntimeId: str
     """
     The ID of the underlying AgentCore Runtime.
@@ -8100,7 +8344,6 @@ class HarnessEnvironmentProvider(Boto3Model):
     """
     The AgentCore Runtime environment configuration.
     """
-
 class HarnessEnvironmentArtifact(Boto3Model):
     """
     The environment artifact for a harness, such as a container image containing custom
@@ -8116,11 +8359,11 @@ class HarnessAgentCoreMemoryRetrievalConfig(Boto3Model):
     """
     Configuration for memory retrieval within a namespace.
     """
-
     topK: "int | None" = None
     """
     The maximum number of memory entries to retrieve.
     """
+
     relevanceScore: "float | None" = None
     """
     The minimum relevance score for retrieved memories.
@@ -8135,7 +8378,6 @@ class HarnessAgentCoreMemoryConfiguration(Boto3Model):
     """
     Configuration for AgentCore Memory integration.
     """
-
     arn: str
     """
     The ARN of the AgentCore Memory resource.
@@ -8145,12 +8387,10 @@ class HarnessAgentCoreMemoryConfiguration(Boto3Model):
     """
     The actor ID for memory operations.
     """
-
     messagesCount: "int | None" = None
     """
     The number of messages to retrieve from memory.
     """
-
     retrievalConfig: "dict[str, HarnessAgentCoreMemoryRetrievalConfig] | None" = Field(
         default_factory=dict
     )
@@ -8179,7 +8419,6 @@ class HarnessManagedMemoryConfiguration(Boto3Model):
 
     Defaults to [SEMANTIC, SUMMARIZATION].
     """
-
     eventExpiryDuration: "int | None" = None
     """
     Event retention in days.
@@ -8229,13 +8468,13 @@ class HarnessHookLambdaTarget(Boto3Model):
     """
     The ARN of the Lambda function to invoke.
     """
+
     timeoutSeconds: "int | None" = None
     """
     The maximum number of seconds to wait for the Lambda function response.
 
     The default is 60 seconds.
     """
-
     failureMode: "Literal['allow', 'deny'] | None" = None
     """
     The behavior when the Lambda function times out, returns an error, or returns an
@@ -8244,6 +8483,7 @@ class HarnessHookLambdaTarget(Boto3Model):
     The default is
     ``DENY``.
     """
+
 class HarnessHookSnsTarget(Boto3Model):
     """
     The configuration for an Amazon SNS hook target.
@@ -8253,10 +8493,13 @@ class HarnessHookSnsTarget(Boto3Model):
     """
     The ARN of the Amazon SNS topic to publish hook events to.
     """
+
+
 class HarnessHookEventBridgeTarget(Boto3Model):
     """
     The configuration for an Amazon EventBridge hook target.
     """
+
     arn: str
     """
     The ARN of the Amazon EventBridge event bus to send hook events to.
@@ -8275,7 +8518,6 @@ class HarnessHookTarget(Boto3Model):
     A Lambda hook target that invokes an Amazon Web Services Lambda function
     synchronously and waits for its response.
     """
-
     sns: "HarnessHookSnsTarget | None" = None
     """
     An Amazon SNS hook target that publishes the hook event without waiting for a
@@ -8292,16 +8534,15 @@ class HarnessBeforeInvocationHook(Boto3Model):
     """
     The configuration for a hook that runs before an invocation begins.
     """
-
     name: str
     """
     The name of the hook.
     """
-
     target: HarnessHookTarget
     """
     The target that receives the hook event.
     """
+
 
 class HarnessAfterInvocationHook(Boto3Model):
     """
@@ -8317,8 +8558,6 @@ class HarnessAfterInvocationHook(Boto3Model):
     """
     The target that receives the hook event.
     """
-
-
 class HarnessBeforeToolCallHook(Boto3Model):
     """
     The configuration for a hook that runs before the agent calls a tool.
@@ -8344,6 +8583,7 @@ class HarnessAfterToolCallHook(Boto3Model):
     """
     The name of the hook.
     """
+
     target: HarnessHookTarget
     """
     The target that receives the hook event.
@@ -8388,6 +8628,7 @@ class AgentCoreHarness(OmitEmptyContainersMixin, PrimaryBoto3Model):
     """
     The ARN of the harness.
     """
+
     harnessId: str
     """
     The ID of the harness.
@@ -8410,7 +8651,6 @@ class AgentCoreHarness(OmitEmptyContainersMixin, PrimaryBoto3Model):
     """
     The status of the harness.
     """
-
     harnessVersion: str = Field(default=None, frozen=True)
     """
     The version of the harness.
@@ -8427,15 +8667,16 @@ class AgentCoreHarness(OmitEmptyContainersMixin, PrimaryBoto3Model):
     """
     The createdAt time of the harness.
     """
-
     updatedAt: datetime = Field(frozen=True)
     """
     The updatedAt time of the harness.
     """
+
     model: HarnessModelConfiguration
     """
     The configuration of the default model used by the Harness.
     """
+
     systemPrompt: "builtins.list[HarnessSystemContentBlock]"
     """
     The system prompt of the harness.
@@ -8450,7 +8691,6 @@ class AgentCoreHarness(OmitEmptyContainersMixin, PrimaryBoto3Model):
     """
     The skills of the harness.
     """
-
     allowedTools: "builtins.list[str]"
     """
     The allowed tools of the harness.
@@ -8477,7 +8717,6 @@ class AgentCoreHarness(OmitEmptyContainersMixin, PrimaryBoto3Model):
     """
     Environment variables exposed in the environment in which the harness operates.
     """
-
     authorizerConfiguration: "AuthorizerConfiguration | None" = None
     """
     Represents inbound authorization configuration options used to authenticate incoming
@@ -8499,7 +8738,6 @@ class AgentCoreHarness(OmitEmptyContainersMixin, PrimaryBoto3Model):
     The maximum number of iterations in the agent loop allowed before exiting per
     invocation.
     """
-
     maxTokens: "int | None" = None
     """
     The maximum total number of output tokens the agent can generate across all model
@@ -8577,7 +8815,6 @@ class AgentCoreHarnessEndpoint(PrimaryBoto3Model):
     """
     The ARN of the endpoint.
     """
-
     harnessId: str
     """
     The ID of the harness that the endpoint belongs to.
@@ -8610,10 +8847,12 @@ class AgentCoreHarnessEndpoint(PrimaryBoto3Model):
     """
     The timestamp when the endpoint was created.
     """
+
     updatedAt: datetime = Field(frozen=True)
     """
     The timestamp when the endpoint was last updated.
     """
+
     liveVersion: str = Field(default=None, frozen=True)
     """
     The harness version that the endpoint is currently serving.
@@ -8636,6 +8875,7 @@ class AgentCoreHarnessEndpoint(PrimaryBoto3Model):
     """
     The reason the endpoint's last create or update operation failed.
     """
+
     @property
     def pk(self) -> str | None:
         """
@@ -8647,7 +8887,6 @@ class AgentCoreHarnessEndpoint(PrimaryBoto3Model):
             The primary key of the model instance.
         """
         return self.endpointName
-
     @property
     def arn(self) -> str | None:
         """
@@ -8668,8 +8907,173 @@ class AgentCoreHarnessEndpoint(PrimaryBoto3Model):
         :py:attr:`endpointName` attribute.
         """
         return hash(self.endpointName)
+class PolicyInformationProviderApiKeyCredentialProvider(Boto3Model):
+    """
+    Identifies the API key credential provider in AgentCore Identity that stores the API
+    key for a third-party guardrail provider.
+    """
+
+    arn: str
+    """
+    The Amazon Resource Name (ARN) of the API key credential provider in AgentCore
+    Identity that stores your provider API key.
+    """
 
 
+class PolicyInformationProviderIamCredentials(Boto3Model):
+    """
+    Represents the IAM credential type, which only the built-in ``BedrockGuardrails``
+    provider uses.
+
+    The structure has no fields because the policy engine calls the provider with Amazon
+    Web Services credentials instead of a credential provider.
+    """
+
+
+class PolicyInformationProviderCredentialProvider(Boto3Model):
+    """
+    Specifies the credential provider that a policy engine uses to call a guardrail
+    provider.
+    """
+
+    apiKey: "PolicyInformationProviderApiKeyCredentialProvider | None" = None
+    """
+    An API key credential provider in AgentCore Identity that stores your provider API
+    key.
+
+    Use it for every third-party provider.
+    """
+
+    iam: "PolicyInformationProviderIamCredentials | None" = None
+    """
+    The policy engine calls the provider with Amazon Web Services credentials instead of
+    a credential provider.
+
+    Only the built-in ``BedrockGuardrails`` provider reports this value, and you can't
+    specify it in a request.
+    """
+
+class PolicyInformationProviderParameterType(Boto3Model):
+    """
+    Describes the type of an argument or result of a guardrail check or method.
+    """
+
+    parameterType: Literal[
+        "string", "integer", "long", "bool", "decimal", "set", "record"
+    ]
+    """
+    The kind of value.
+
+    Valid values:
+    """
+
+    items: "PolicyInformationProviderParameterType | None" = None
+    """
+    The type of the elements, when ``parameterType`` is ``set``.
+    """
+
+    fields: "dict[str, PolicyInformationProviderParameterType] | None" = Field(
+        default_factory=dict
+    )
+    """
+    The fields and their types, keyed by field name, when ``parameterType`` is
+    ``record``.
+    """
+
+    required: "builtins.list[str] | None" = Field(default_factory=list)
+    """
+    The names of the fields that are always present, when ``parameterType`` is
+    ``record``.
+    """
+class PolicyInformationProviderMethod(Boto3Model):
+    """
+    Describes a method that you can call on the result of a guardrail check.
+
+    Methods include ``allowed``, which reports whether a profile check allows the
+    content, and the aggregations ``maxConfidenceScore``, ``minConfidenceScore``,
+    ``count``, and ``categories``. For more information, see `Aggregations <https://docs.aws.amazon.com/bedrock-
+    agentcore/latest/devguide/policy-third-party-guardrails-policies.html#policy-3p-aggregations>`_.
+    """
+
+    inputType: PolicyInformationProviderParameterType
+    """
+    The type of the value that the method is called on.
+    """
+
+    argumentTypes: "builtins.list[PolicyInformationProviderParameterType]"
+    """
+    The types of the arguments that the method takes, in order.
+
+    The list is empty when the method takes no arguments.
+    """
+
+    outputType: PolicyInformationProviderParameterType
+    """
+    The type of the value that the method returns.
+    """
+class PolicyInformationProviderCapability(Boto3Model):
+    """
+    Describes a check that a guardrail provider offers: the arguments that it takes, the
+    type of its result, and the methods that you can call on the result.
+    """
+
+    argumentTypes: "builtins.list[PolicyInformationProviderParameterType]"
+    """
+    The types of the arguments that the check takes, in order.
+
+    For example, ``CheckPoint::Custom`` takes a profile name as a
+    string, followed by the content to assess as a set.
+    """
+
+    outputType: PolicyInformationProviderParameterType
+    """
+    The type of the result that the check returns.
+    """
+
+    availableMethods: "dict[str, PolicyInformationProviderMethod] | None" = Field(
+        default_factory=dict
+    )
+    """
+    The methods that you can call on the result of the check, keyed by method name.
+
+    For example, ``CheckPoint::Custom``
+    offers ``allowed``, and checks with categories offer aggregations such as
+    ``maxConfidenceScore`` and ``count``.
+    """
+
+class PolicyInformationProviderConfiguration(Boto3Model):
+    """
+    Describes a guardrail provider registered on a policy engine.
+
+    It includes the credential provider, the URL through which the policy engine calls
+    the provider, the provider settings, and the checks that the provider offers.
+    """
+
+    credentialProvider: PolicyInformationProviderCredentialProvider
+    """
+    The credential provider that the policy engine uses to call the provider.
+
+    It is one of the following:
+    """
+
+    url: str
+    """
+    The URL through which the policy engine calls the provider.
+
+    If you didn't specify a URL, the policy engine uses the provider's default URL.
+    """
+    settings: dict[str, AgentCoreDocument]
+    """
+    The provider settings, keyed by setting name, including ``windowSize``.
+
+    You can't change these settings.
+    """
+    providerCapabilities: dict[str, PolicyInformationProviderCapability]
+    """
+The checks that the provider offers, keyed by check name, such as
+``CheckPoint::PromptAttack``. Policies call these
+checks in a guardrails condition block.
+    """
 class PolicyEngine(PrimaryBoto3Model):
     """
     Represents a policy engine resource within the AgentCore Policy system.
@@ -8711,7 +9115,6 @@ class PolicyEngine(PrimaryBoto3Model):
     This is automatically set by the service and used for auditing and lifecycle
     management.
     """
-
     updatedAt: datetime = Field(frozen=True)
     """
     The timestamp when the policy engine was last modified.
@@ -8725,6 +9128,7 @@ class PolicyEngine(PrimaryBoto3Model):
     This globally unique identifier can be used for cross-service references and IAM
     policy statements.
     """
+
     status: Literal[
         "CREATING",
         "ACTIVE",
@@ -8737,6 +9141,7 @@ class PolicyEngine(PrimaryBoto3Model):
     """
     The current status of the policy engine.
     """
+
     encryptionKeyArn: "str | None" = None
     """
     The Amazon Resource Name (ARN) of the KMS key used to encrypt the policy engine
@@ -8757,6 +9162,14 @@ class PolicyEngine(PrimaryBoto3Model):
 
     This provides details about any failures or the current state of the policy engine
     lifecycle.
+    """
+
+    policyInformationProviderConfiguration: "dict[str, PolicyInformationProviderConfiguration] | None" = Field(
+        default_factory=dict
+    )
+    """
+    The guardrail providers registered on this policy engine, keyed by provider ID,
+    including the built-in ``BedrockGuardrails`` provider.
     """
 
     @property
@@ -8782,7 +9195,6 @@ class PolicyEngine(PrimaryBoto3Model):
             The ARN of the model instance.
         """
         return self.policyEngineArn
-
     @property
     def name(self) -> str | None:
         """
@@ -8821,6 +9233,8 @@ class CedarPolicy(Boto3Model):
     This statement follows Cedar syntax and specifies principals, actions, resources,
     and conditions that determine when access should be allowed or denied.
     """
+
+
 class PolicyGenerationDetails(Boto3Model):
     """
     Represents the information identifying a generated policy asset from the AI-powered
@@ -8835,6 +9249,7 @@ class PolicyGenerationDetails(Boto3Model):
     """
     The unique identifier for this policy generation request.
     """
+
     policyGenerationAssetId: str
     """
     The unique identifier for this generated policy asset within the policy generation
@@ -8864,7 +9279,6 @@ class PolicyDefinition(Boto3Model):
     This structure encapsulates different policy formats and languages that can be used
     to define access control rules.
     """
-
     cedar: "CedarPolicy | None" = None
     """
     The Cedar policy definition within the policy definition structure.
@@ -8889,7 +9303,6 @@ class PolicyDefinition(Boto3Model):
     associated metadata and analysis findings to help users evaluate and select the most
     appropriate policy option.
     """
-
     policy: "PolicyStatement | None" = None
     """
     The Dogwood policy statement that defines the access control rules.
@@ -8960,6 +9373,7 @@ class Policy(PrimaryBoto3Model):
     This globally unique identifier can be used for cross-service references and IAM
     policy statements.
     """
+
     status: Literal[
         "CREATING",
         "ACTIVE",
@@ -9013,6 +9427,7 @@ class Policy(PrimaryBoto3Model):
             The primary key of the model instance.
         """
         return self.policyId
+
     @property
     def arn(self) -> str | None:
         """
@@ -9045,6 +9460,8 @@ class Policy(PrimaryBoto3Model):
         :py:attr:`policyId` attribute.
         """
         return hash(self.policyId)
+
+
 class AgentCorePolicyGenerationResource(Boto3Model):
     """
     Represents a resource within the AgentCore Policy system.
@@ -9079,21 +9496,19 @@ class AgentCorePolicyGeneration(PrimaryBoto3Model):
     manager_class: ClassVar[ModelType[Boto3ModelManager]] = (
         AgentCorePolicyGenerationManager
     )
-
     policyGenerationName: str = Field(default=None, alias="name")
     """
     The customer-assigned name for this policy generation request.
     """
-
     policyEngineId: str
     """
     The identifier of the policy engine associated with this generation request.
     """
-
     policyGenerationId: str = Field(frozen=True)
     """
     The unique identifier for this policy generation request.
     """
+
     policyGenerationArn: str = Field(frozen=True)
     """
     The ARN of this policy generation request.
@@ -9120,6 +9535,7 @@ class AgentCorePolicyGeneration(PrimaryBoto3Model):
     """
     The current status of this policy generation request.
     """
+
     findings: str = Field(default=None, frozen=True)
     """
     Findings and insights from this policy generation process.
@@ -9129,7 +9545,6 @@ class AgentCorePolicyGeneration(PrimaryBoto3Model):
     """
     Additional information about the generation status.
     """
-
     @property
     def pk(self) -> str | None:
         """
@@ -9141,7 +9556,6 @@ class AgentCorePolicyGeneration(PrimaryBoto3Model):
             The primary key of the model instance.
         """
         return self.policyGenerationId
-
     @property
     def arn(self) -> str | None:
         """
@@ -9185,7 +9599,6 @@ class PolicyGenerationAsset(ReadonlyPrimaryBoto3Model):
     input, along with associated metadata and analysis findings to help users evaluate
     and select the most appropriate policy option.
     """
-
     manager_class: ClassVar[ModelType[Boto3ModelManager]] = PolicyGenerationAssetManager
 
     policyGenerationAssetId: str
@@ -9204,6 +9617,7 @@ class PolicyGenerationAsset(ReadonlyPrimaryBoto3Model):
     This structure encapsulates different policy formats and languages that can be used
     to define access control rules.
     """
+
     rawTextFragment: str
     """
     The portion of the original natural language input that this generated policy asset
@@ -9217,6 +9631,7 @@ class PolicyGenerationAsset(ReadonlyPrimaryBoto3Model):
     addresses. Use this mapping to verify that all parts of your natural language input
     were correctly translated into Dogwood policies.
     """
+
     findings: "builtins.list[Finding]"
     """
     Analysis findings and insights related to this specific generated policy asset.
@@ -9246,8 +9661,6 @@ class PolicyGenerationAsset(ReadonlyPrimaryBoto3Model):
         :py:attr:`policyGenerationAssetId` attribute.
         """
         return hash(self.policyGenerationAssetId)
-
-
 # =======================
 # Request/Response Models
 # =======================
@@ -9262,6 +9675,12 @@ class CreateAgentRuntimeResponse(Boto3Model):
     workloadIdentityDetails: "WorkloadIdentityDetails | None" = None
     """
     The workload identity details for the AgentCore Runtime.
+    """
+
+    workloadIdentityTemplateArn: "str | None" = None
+    """
+    The Amazon Resource Name (ARN) of the workload identity template that the AgentCore
+    Runtime uses.
     """
 
     agentRuntimeId: str
@@ -9359,20 +9778,30 @@ class GetAgentRuntimeResponse(Boto3Model):
     """
     The reason for failure if the AgentCore Runtime is in a failed state.
     """
+
     description: "str | None" = None
     """
     The description of the AgentCore Runtime.
     """
-
     workloadIdentityDetails: "WorkloadIdentityDetails | None" = None
     """
     The workload identity details for the AgentCore Runtime.
+    """
+
+    workloadIdentityTemplateArn: "str | None" = None
+    """
+    The Amazon Resource Name (ARN) of the workload identity template that the AgentCore
+    Runtime uses, if any.
+
+    A runtime that uses a template doesn't have an AgentCore Identity workload identity,
+    so ``workloadIdentityDetails`` isn't returned for it.
     """
 
     agentRuntimeArtifact: "AgentRuntimeArtifact | None" = None
     """
     The artifact of the AgentCore Runtime.
     """
+
     protocolConfiguration: "ProtocolConfiguration | None" = None
     """
     The protocol configuration for the AgentCore Runtime, including the protocol, port,
@@ -9383,12 +9812,10 @@ class GetAgentRuntimeResponse(Boto3Model):
     """
     Environment variables set in the AgentCore Runtime environment.
     """
-
     authorizerConfiguration: "AuthorizerConfiguration | None" = None
     """
     The authorizer configuration for the AgentCore Runtime.
     """
-
     requestHeaderConfiguration: "RequestHeaderConfiguration | None" = None
     """
     Configuration for HTTP request headers that will be passed through to the runtime.
@@ -9399,7 +9826,6 @@ class GetAgentRuntimeResponse(Boto3Model):
     Configuration for microVM Metadata Service (MMDS) settings for the AgentCore
     Runtime.
     """
-
     filesystemConfigurations: "builtins.list[FilesystemConfiguration] | None" = Field(
         default_factory=list
     )
@@ -9430,6 +9856,21 @@ class GetAgentRuntimeResponse(Boto3Model):
     The resource configurations for the AgentCore Runtime.
     """
 
+    cpuConfigurations: "builtins.list[CpuConfiguration] | None" = Field(
+        default_factory=list
+    )
+    """
+    The CPU configurations for the AgentCore Runtime.
+    """
+
+    quarantineStatus: "Literal['QUARANTINING', 'QUARANTINED', 'UNQUARANTINING'] | None" = None
+    """
+    The quarantine status of the AgentCore Runtime.
+
+    This field is present only when the runtime is quarantined or its quarantine is
+    being applied or lifted. A quarantined AgentCore Runtime can't be invoked.
+    """
+
 class ListAgentRuntimesResponse(Boto3Model):
     agentRuntimes: "builtins.list[AgentCoreAgentRuntime]"
     """
@@ -9446,20 +9887,27 @@ class UpdateAgentRuntimeResponse(Boto3Model):
     """
     The Amazon Resource Name (ARN) of the updated AgentCore Runtime.
     """
+
     agentRuntimeId: str
     """
     The unique identifier of the updated AgentCore Runtime.
     """
+
     workloadIdentityDetails: "WorkloadIdentityDetails | None" = None
     """
     The workload identity details for the updated AgentCore Runtime.
+    """
+
+    workloadIdentityTemplateArn: "str | None" = None
+    """
+    The Amazon Resource Name (ARN) of the workload identity template that the updated
+    AgentCore Runtime uses.
     """
 
     agentRuntimeVersion: str
     """
     The version of the updated AgentCore Runtime.
     """
-
     createdAt: datetime
     """
     The timestamp when the AgentCore Runtime was created.
@@ -9468,6 +9916,7 @@ class UpdateAgentRuntimeResponse(Boto3Model):
     """
     The timestamp when the AgentCore Runtime was last updated.
     """
+
     status: Literal[
         "CREATING",
         "CREATE_FAILED",
@@ -9511,11 +9960,11 @@ class CreateAgentRuntimeEndpointResponse(Boto3Model):
     """
     The target version of the AgentCore Runtime for the endpoint.
     """
-
     agentRuntimeEndpointArn: str
     """
     The Amazon Resource Name (ARN) of the AgentCore Runtime endpoint.
     """
+
     agentRuntimeArn: str
     """
     The Amazon Resource Name (ARN) of the AgentCore Runtime.
@@ -9547,7 +9996,6 @@ class CreateAgentRuntimeEndpointResponse(Boto3Model):
     """
     The timestamp when the AgentCore Runtime endpoint was created.
     """
-
 class GetAgentRuntimeEndpointResponse(Boto3Model):
     liveVersion: "str | None" = None
     """
@@ -9558,11 +10006,11 @@ class GetAgentRuntimeEndpointResponse(Boto3Model):
     """
     The target version of the AgentCore Runtime for the endpoint.
     """
+
     agentRuntimeEndpointArn: str
     """
     The Amazon Resource Name (ARN) of the AgentCore Runtime endpoint.
     """
-
     agentRuntimeArn: str
     """
     The Amazon Resource Name (ARN) of the AgentCore Runtime.
@@ -9585,10 +10033,12 @@ class GetAgentRuntimeEndpointResponse(Boto3Model):
     """
     The current status of the AgentCore Runtime endpoint.
     """
+
     createdAt: datetime
     """
     The timestamp when the AgentCore Runtime endpoint was created.
     """
+
     lastUpdatedAt: datetime
     """
     The timestamp when the AgentCore Runtime endpoint was last updated.
@@ -9598,16 +10048,23 @@ class GetAgentRuntimeEndpointResponse(Boto3Model):
     """
     The reason for failure if the AgentCore Runtime endpoint is in a failed state.
     """
-
     name: str
     """
     The name of the AgentCore Runtime endpoint.
     """
-
     id: str
     """
     The unique identifier of the AgentCore Runtime endpoint.
     """
+
+    quarantineStatus: "Literal['QUARANTINING', 'QUARANTINED', 'UNQUARANTINING'] | None" = None
+    """
+    The quarantine status of the AgentCore Runtime endpoint.
+
+    This field is present only when the endpoint is quarantined or its quarantine is
+    being applied. Use GetAgentRuntime for the runtime's quarantine status.
+    """
+
 class ListAgentRuntimeEndpointsResponse(Boto3Model):
     runtimeEndpoints: "builtins.list[AgentCoreAgentRuntimeEndpoint]"
     """
@@ -9685,6 +10142,7 @@ class DeleteAgentRuntimeEndpointResponse(Boto3Model):
     """
     The name of the AgentCore Runtime endpoint.
     """
+
 class RecordExpirySpecification(Boto3Model):
     """
     Specifies the record expiry (long-term memory time-to-live) for a memory strategy.
@@ -9693,6 +10151,7 @@ class RecordExpirySpecification(Boto3Model):
     ``recordExpiryDurationDays`` to configure or update the time-to-live, or set
     ``action`` to ``REMOVE`` to remove a previously configured time-to-live.
     """
+
     recordExpiryDurationDays: "int | None" = None
     """
     The duration, in days, after which memory records generated by this strategy expire.
@@ -9718,26 +10177,27 @@ class SemanticMemoryStrategyInput(Boto3Model):
     """
     The name of the semantic memory strategy.
     """
-
     description: "str | None" = None
     """
     The description of the semantic memory strategy.
     """
-
     namespaces: "builtins.list[str] | None" = Field(default_factory=list)
     """
     This is a legacy parameter, use ``namespaceTemplates``.
 
     The namespaces associated with the semantic memory strategy.
     """
+
     namespaceTemplates: "builtins.list[str] | None" = Field(default_factory=list)
     """
     The namespaceTemplates associated with the semantic memory strategy.
     """
+
     memoryRecordSchema: "MemoryRecordSchema | None" = None
     """
     Schema for metadata on memory records generated by a strategy.
     """
+
     recordExpirySpecification: "RecordExpirySpecification | None" = None
     """
     The record expiry (long-term memory time-to-live) configuration for memory records
@@ -9756,6 +10216,7 @@ class SummaryMemoryStrategyInput(Boto3Model):
     """
     The name of the summary memory strategy.
     """
+
     description: "str | None" = None
     """
     The description of the summary memory strategy.
@@ -9766,6 +10227,7 @@ class SummaryMemoryStrategyInput(Boto3Model):
 
     The namespaces associated with the summary memory strategy.
     """
+
     namespaceTemplates: "builtins.list[str] | None" = Field(default_factory=list)
     """
     The namespaceTemplates associated with the summary memory strategy.
@@ -9784,11 +10246,11 @@ class SummaryMemoryStrategyInput(Boto3Model):
     Set ``recordExpiryDurationDays`` to the number of days after which records expire.
     If not specified, records generated by this strategy do not expire.
     """
-
 class UserPreferenceMemoryStrategyInput(Boto3Model):
     """
     Input for creating a user preference memory strategy.
     """
+
     name: str
     """
     The name of the user preference memory strategy.
@@ -9798,6 +10260,7 @@ class UserPreferenceMemoryStrategyInput(Boto3Model):
     """
     The description of the user preference memory strategy.
     """
+
     namespaces: "builtins.list[str] | None" = Field(default_factory=list)
     """
     This is a legacy parameter, use ``namespaceTemplates``.
@@ -9838,7 +10301,6 @@ class SemanticOverrideExtractionConfigurationInput(Boto3Model):
     The model ID to use for semantic extraction.
     """
 
-
 class SemanticOverrideConsolidationConfigurationInput(Boto3Model):
     """
     Input for semantic override consolidation configuration in a memory strategy.
@@ -9853,6 +10315,8 @@ class SemanticOverrideConsolidationConfigurationInput(Boto3Model):
     """
     The model ID to use for semantic consolidation.
     """
+
+
 class SemanticOverrideConfigurationInput(Boto3Model):
     """
     Input for semantic override configuration in a memory strategy.
@@ -9877,13 +10341,10 @@ class SummaryOverrideConsolidationConfigurationInput(Boto3Model):
     """
     The text to append to the prompt for summary consolidation.
     """
-
     modelId: str
     """
     The model ID to use for summary consolidation.
     """
-
-
 class SummaryOverrideConfigurationInput(Boto3Model):
     """
     Input for summary override configuration in a memory strategy.
@@ -9940,7 +10401,6 @@ class UserPreferenceOverrideConfigurationInput(Boto3Model):
     """
     The consolidation configuration for a user preference override.
     """
-
 class EpisodicOverrideExtractionConfigurationInput(Boto3Model):
     """
     Configurations for overriding the extraction step of the episodic memory strategy.
@@ -9980,11 +10440,13 @@ class EpisodicOverrideReflectionConfigurationInput(Boto3Model):
     """
     Configurations for overriding the reflection step of the episodic memory strategy.
     """
+
     appendToPrompt: str
     """
     The text to append to the prompt for reflection step of the episodic memory
     strategy.
     """
+
     modelId: str
     """
     The model ID to use for the reflection step of the episodic memory strategy.
@@ -10026,6 +10488,7 @@ class EpisodicOverrideConfigurationInput(Boto3Model):
     Contains configurations for overriding the consolidation step of the episodic memory
     strategy.
     """
+
     reflection: "EpisodicOverrideReflectionConfigurationInput | None" = None
     """
     Contains configurations for overriding the reflection step of the episodic memory
@@ -10041,6 +10504,7 @@ class MessageBasedTriggerInput(Boto3Model):
     """
     The number of messages that trigger memory processing.
     """
+
 class TokenBasedTriggerInput(Boto3Model):
     """
     Trigger configuration based on tokens.
@@ -10055,7 +10519,6 @@ class TimeBasedTriggerInput(Boto3Model):
     """
     Trigger configuration based on time.
     """
-
     idleSessionTimeout: "int | None" = None
     """
     Idle session timeout (seconds) that triggers memory processing.
@@ -10085,6 +10548,7 @@ class InvocationConfigurationInput(Boto3Model):
     """
     The configuration to invoke a self-managed memory processing pipeline with.
     """
+
     topicArn: str
     """
     The ARN of the SNS topic for job notifications.
@@ -10117,7 +10581,6 @@ class SelfManagedConfigurationInput(Boto3Model):
     """
     Number of historical messages to include in processing context.
     """
-
 class CustomConfigurationInput(Boto3Model):
     """
     Input for custom configuration of a memory strategy.
@@ -10132,7 +10595,6 @@ class CustomConfigurationInput(Boto3Model):
     """
     The summary override configuration for a custom memory strategy.
     """
-
     userPreferenceOverride: "UserPreferenceOverrideConfigurationInput | None" = None
     """
     The user preference override configuration for a custom memory strategy.
@@ -10169,7 +10631,6 @@ class CustomMemoryStrategyInput(Boto3Model):
 
     The namespaces associated with the custom memory strategy.
     """
-
     namespaceTemplates: "builtins.list[str] | None" = Field(default_factory=list)
     """
     The namespaceTemplates associated with the custom memory strategy.
@@ -10250,6 +10711,7 @@ class EpisodicMemoryStrategyInput(Boto3Model):
     """
     The configuration for the reflections created with the episodic memory strategy.
     """
+
     memoryRecordSchema: "MemoryRecordSchema | None" = None
     """
     Schema for metadata fields on records generated by this strategy.
@@ -10268,7 +10730,6 @@ class MemoryStrategyInput(Boto3Model):
     """
     Contains input information for creating a memory strategy.
     """
-
     semanticMemoryStrategy: "SemanticMemoryStrategyInput | None" = None
     """
     Input for creating a semantic memory strategy.
@@ -10288,6 +10749,7 @@ class MemoryStrategyInput(Boto3Model):
     """
     Input for creating a custom memory strategy.
     """
+
     episodicMemoryStrategy: "EpisodicMemoryStrategyInput | None" = None
     """
     Input for creating an episodic memory strategy.
@@ -10305,8 +10767,6 @@ class GetMemoryOutput(Boto3Model):
     """
     The retrieved AgentCore Memory resource details.
     """
-
-
 class CustomExtractionConfigurationInput(Boto3Model):
     """
     Input for a custom extraction configuration.
@@ -10341,10 +10801,12 @@ class CustomConsolidationConfigurationInput(Boto3Model):
     """
     Input for a custom consolidation configuration.
     """
+
     semanticConsolidationOverride: "SemanticOverrideConsolidationConfigurationInput | None" = None
     """
     The semantic consolidation override configuration input.
     """
+
     summaryConsolidationOverride: "SummaryOverrideConsolidationConfigurationInput | None" = None
     """
     The summary consolidation override configuration input.
@@ -10381,6 +10843,7 @@ class CustomReflectionConfigurationInput(Boto3Model):
     """
     The reflection override configuration input.
     """
+
 class ModifyReflectionConfiguration(Boto3Model):
     """
     Contains information for modifying a reflection configuration.
@@ -10397,11 +10860,11 @@ class ModifyReflectionConfiguration(Boto3Model):
     """
     The updated custom reflection configuration.
     """
+
 class ModifyInvocationConfigurationInput(Boto3Model):
     """
     The configuration for updating invocation settings.
     """
-
     topicArn: "str | None" = None
     """
     The updated ARN of the SNS topic for job notifications.
@@ -10428,7 +10891,6 @@ class ModifySelfManagedConfiguration(Boto3Model):
     """
     The updated configuration to invoke self-managed memory processing pipeline.
     """
-
     historicalContextWindowSize: "int | None" = None
     """
     The updated number of historical messages to include in processing context.
@@ -10438,11 +10900,11 @@ class ModifyStrategyConfiguration(Boto3Model):
     """
     Contains information for modifying a strategy configuration.
     """
+
     extraction: "ModifyExtractionConfiguration | None" = None
     """
     The updated extraction configuration.
     """
-
     consolidation: "ModifyConsolidationConfiguration | None" = None
     """
     The updated consolidation configuration.
@@ -10541,7 +11003,6 @@ class ModifyMemoryStrategies(Boto3Model):
     """
     The list of memory strategies to delete.
     """
-
 class UpdateMemoryOutput(Boto3Model):
     memory: "AgentCoreMemory | None" = None
     """
@@ -10611,6 +11072,7 @@ class GetApiKeyCredentialProviderResponse(Boto3Model):
     The Amazon Resource Name (ARN) of the API key secret in Amazon Web Services Secrets
     Manager.
     """
+
     apiKeySecretJsonKey: "str | None" = None
     """
     The JSON key used to extract the API key value from the Amazon Web Services Secrets
@@ -10632,7 +11094,6 @@ class GetApiKeyCredentialProviderResponse(Boto3Model):
     """
     The Amazon Resource Name (ARN) of the API key credential provider.
     """
-
     createdTime: datetime
     """
     The timestamp when the API key credential provider was created.
@@ -10660,7 +11121,6 @@ class UpdateApiKeyCredentialProviderResponse(Boto3Model):
     The Amazon Resource Name (ARN) of the API key secret in Amazon Web Services Secrets
     Manager.
     """
-
     apiKeySecretJsonKey: "str | None" = None
     """
     The JSON key used to extract the API key value from the Amazon Web Services Secrets
@@ -10674,6 +11134,7 @@ class UpdateApiKeyCredentialProviderResponse(Boto3Model):
     Either ``MANAGED`` if the secret is managed by the service, or ``EXTERNAL`` if
     managed by the user in Amazon Web Services Secrets Manager.
     """
+
     name: str
     """
     The name of the API key credential provider.
@@ -10683,12 +11144,10 @@ class UpdateApiKeyCredentialProviderResponse(Boto3Model):
     """
     The Amazon Resource Name (ARN) of the API key credential provider.
     """
-
     createdTime: datetime
     """
     The timestamp when the API key credential provider was created.
     """
-
     lastUpdatedTime: datetime
     """
     The timestamp when the API key credential provider was last updated.
@@ -10696,6 +11155,8 @@ class UpdateApiKeyCredentialProviderResponse(Boto3Model):
 
 class DeleteApiKeyCredentialProviderResponse(Boto3Model):
     pass
+
+
 class CustomOauth2ProviderConfigInput(Boto3Model):
     """
     Input configuration for a custom OAuth2 provider.
@@ -10754,13 +11215,11 @@ class CustomOauth2ProviderConfigInput(Boto3Model):
     When specified, the credential provider uses JWT client assertions to authenticate
     with the token endpoint.
     """
-
     privateEndpoint: "PrivateEndpoint | None" = None
     """
     The default private endpoint for the custom OAuth2 provider, enabling secure
     connectivity through a VPC Lattice resource configuration.
     """
-
     privateEndpointOverrides: "builtins.list[PrivateEndpointOverride] | None" = Field(
         default_factory=list
     )
@@ -10785,6 +11244,7 @@ class GoogleOauth2ProviderConfigInput(Boto3Model):
     """
     Input configuration for a Google OAuth2 provider.
     """
+
     clientId: str
     """
     The client ID for the Google OAuth2 provider.
@@ -10843,7 +11303,6 @@ class GithubOauth2ProviderConfigInput(Boto3Model):
     Use ``MANAGED`` if the secret is managed by the service, or ``EXTERNAL`` if you
     manage the secret yourself in Amazon Web Services Secrets Manager.
     """
-
 class SlackOauth2ProviderConfigInput(Boto3Model):
     """
     Input configuration for a Slack OAuth2 provider.
@@ -10875,11 +11334,11 @@ class SlackOauth2ProviderConfigInput(Boto3Model):
     Use ``MANAGED`` if the secret is managed by the service, or ``EXTERNAL`` if you
     manage the secret yourself in Amazon Web Services Secrets Manager.
     """
-
 class SalesforceOauth2ProviderConfigInput(Boto3Model):
     """
     Input configuration for a Salesforce OAuth2 provider.
     """
+
     clientId: str
     """
     The client ID for the Salesforce OAuth2 provider.
@@ -10889,6 +11348,7 @@ class SalesforceOauth2ProviderConfigInput(Boto3Model):
     """
     The client secret for the Salesforce OAuth2 provider.
     """
+
     clientSecretConfig: "SecretReference | None" = None
     """
     A reference to the Amazon Web Services Secrets Manager secret that stores the client
@@ -10897,6 +11357,7 @@ class SalesforceOauth2ProviderConfigInput(Boto3Model):
     This includes the secret ID and the JSON key used to extract the client secret value
     from the secret. Required when ``clientSecretSource`` is set to ``EXTERNAL``.
     """
+
     clientSecretSource: "Literal['MANAGED', 'EXTERNAL'] | None" = None
     """
     The source type of the client secret.
@@ -10968,7 +11429,6 @@ class AtlassianOauth2ProviderConfigInput(Boto3Model):
     This secret is assigned by Atlassian and used along with the client ID to
     authenticate your application.
     """
-
     clientSecretConfig: "SecretReference | None" = None
     """
     A reference to the Amazon Web Services Secrets Manager secret that stores the client
@@ -10977,7 +11437,6 @@ class AtlassianOauth2ProviderConfigInput(Boto3Model):
     This includes the secret ID and the JSON key used to extract the client secret value
     from the secret. Required when ``clientSecretSource`` is set to ``EXTERNAL``.
     """
-
     clientSecretSource: "Literal['MANAGED', 'EXTERNAL'] | None" = None
     """
     The source type of the client secret for the Atlassian OAuth2 provider.
@@ -10994,12 +11453,14 @@ class LinkedinOauth2ProviderConfigInput(Boto3Model):
     This includes the client credentials required to authenticate with LinkedIn's OAuth2
     authorization server.
     """
+
     clientId: str
     """
     The client ID for the LinkedIn OAuth2 provider.
 
     This identifier is assigned by LinkedIn when you register your application.
     """
+
     clientSecret: "str | None" = None
     """
     The client secret for the LinkedIn OAuth2 provider.
@@ -11032,7 +11493,6 @@ class IncludedOauth2ProviderConfigInput(Boto3Model):
     This includes client credentials and OAuth2 discovery information for providers that
     have built-in support.
     """
-
     clientId: str
     """
     The client ID for the supported OAuth2 provider.
@@ -11040,7 +11500,6 @@ class IncludedOauth2ProviderConfigInput(Boto3Model):
     This identifier is assigned by the OAuth2 provider when you register your
     application.
     """
-
     clientSecret: "str | None" = None
     """
     The client secret for the supported OAuth2 provider.
@@ -11048,7 +11507,6 @@ class IncludedOauth2ProviderConfigInput(Boto3Model):
     This secret is assigned by the OAuth2 provider and used along with the client ID to
     authenticate your application.
     """
-
     clientSecretConfig: "SecretReference | None" = None
     """
     A reference to the Amazon Web Services Secrets Manager secret that stores the client
@@ -11072,6 +11530,7 @@ class IncludedOauth2ProviderConfigInput(Boto3Model):
 
     This URL identifies the authorization server that issues tokens for this provider.
     """
+
     authorizationEndpoint: "str | None" = None
     """
     OAuth2 authorization endpoint for your isolated OAuth2 application tenant.
@@ -11100,12 +11559,10 @@ class Oauth2ProviderConfigInput(Boto3Model):
     """
     The configuration for a Google OAuth2 provider.
     """
-
     githubOauth2ProviderConfig: "GithubOauth2ProviderConfigInput | None" = None
     """
     The configuration for a GitHub OAuth2 provider.
     """
-
     slackOauth2ProviderConfig: "SlackOauth2ProviderConfigInput | None" = None
     """
     The configuration for a Slack OAuth2 provider.
@@ -11156,12 +11613,10 @@ class CreateOauth2CredentialProviderResponse(Boto3Model):
     Either ``MANAGED`` if the secret is managed by the service, or ``EXTERNAL`` if
     managed by the user in Amazon Web Services Secrets Manager.
     """
-
     name: str
     """
     The name of the OAuth2 credential provider.
     """
-
     credentialProviderArn: str
     """
     The Amazon Resource Name (ARN) of the OAuth2 credential provider.
@@ -11180,6 +11635,7 @@ class CreateOauth2CredentialProviderResponse(Boto3Model):
     """
     Contains the output configuration for an OAuth2 provider.
     """
+
     status: "Literal['CREATING', 'CREATE_FAILED', 'UPDATING', 'UPDATE_FAILED', 'READY', 'DELETING', 'DELETE_FAILED'] | None" = None
     """
     The current status of the OAuth2 credential provider.
@@ -11291,13 +11747,13 @@ class ListOauth2CredentialProvidersResponse(Boto3Model):
     """
     Pagination token for the next page of results.
     """
+
 class UpdateOauth2CredentialProviderResponse(Boto3Model):
     clientSecretArn: Secret
     """
     The Amazon Resource Name (ARN) of the client secret in Amazon Web Services Secrets
     Manager.
     """
-
     clientSecretJsonKey: "str | None" = None
     """
     The JSON key used to extract the client secret value from the Amazon Web Services
@@ -11316,7 +11772,6 @@ class UpdateOauth2CredentialProviderResponse(Boto3Model):
     """
     The name of the OAuth2 credential provider.
     """
-
     credentialProviderVendor: Literal[
         "GoogleOauth2",
         "GithubOauth2",
@@ -11351,6 +11806,7 @@ class UpdateOauth2CredentialProviderResponse(Boto3Model):
     """
     The Amazon Resource Name (ARN) of the OAuth2 credential provider.
     """
+
     callbackUrl: "str | None" = None
     """
     Callback URL to register on the OAuth2 credential provider as an allowed callback
@@ -11374,6 +11830,7 @@ class UpdateOauth2CredentialProviderResponse(Boto3Model):
     """
     The timestamp when the OAuth2 credential provider was last updated.
     """
+
     status: "Literal['CREATING', 'CREATE_FAILED', 'UPDATING', 'UPDATE_FAILED', 'READY', 'DELETING', 'DELETE_FAILED'] | None" = None
     """
     The current status of the updated OAuth2 credential provider.
@@ -11381,8 +11838,6 @@ class UpdateOauth2CredentialProviderResponse(Boto3Model):
 
 class DeleteOauth2CredentialProviderResponse(Boto3Model):
     pass
-
-
 class CoinbaseCdpConfigurationInput(Boto3Model):
     """
     Coinbase CDP configuration — credentials provided by Coinbase Developer Platform.
@@ -11414,6 +11869,7 @@ class CoinbaseCdpConfigurationInput(Boto3Model):
     This includes the secret ID and the JSON key used to extract the API key secret
     value from the secret. Required when ``apiKeySecretSource`` is set to ``EXTERNAL``.
     """
+
     walletSecret: "str | None" = None
     """
     The wallet secret provided by Coinbase Developer Platform.
@@ -11471,6 +11927,7 @@ class StripePrivyConfigurationInput(Boto3Model):
     """
     The authorization private key for the Stripe Privy integration.
     """
+
     authorizationPrivateKeySource: "Literal['MANAGED', 'EXTERNAL'] | None" = None
     """
     The source type of the authorization private key.
@@ -11478,6 +11935,7 @@ class StripePrivyConfigurationInput(Boto3Model):
     Use ``MANAGED`` if the secret is managed by the service, or ``EXTERNAL`` if you
     manage the secret yourself in Amazon Web Services Secrets Manager.
     """
+
     authorizationPrivateKeyConfig: "SecretReference | None" = None
     """
     A reference to the Amazon Web Services Secrets Manager secret that stores the
@@ -11487,10 +11945,148 @@ class StripePrivyConfigurationInput(Boto3Model):
     private key value from the secret. Required when ``authorizationPrivateKeySource``
     is set to ``EXTERNAL``.
     """
-
     authorizationId: str
     """
     The authorization ID for the Stripe Privy integration.
+    """
+
+class StripeConfigurationInput(Boto3Model):
+    """Stripe configuration - a restricted key the merchant creates in the Stripe Dashboard. Stripe documents these as
+    restricted API keys: https://docs.stripe.com/keys/restricted-api-keys
+
+    The key is supplied only as a Secrets Manager reference. AgentCore accepts a
+    restricted key (``rk_live_*`` or
+    ``rk_test_*``) and rejects a secret key (``sk_*``) or a publishable key (``pk_*``).
+    Rotate by pointing
+    restrictedKeyConfig at a new secret version.
+    """
+
+    restrictedKey: "str | None" = None
+    """
+    The restricted key value, supplied inline.
+
+    Use this when AgentCore should own the secret (MANAGED): the service stores the
+    value in a service-linked Secrets Manager secret. Mutually exclusive with
+    restrictedKeyConfig.
+    """
+
+    restrictedKeySource: "Literal['MANAGED', 'EXTERNAL'] | None" = None
+    """
+    Who owns the Secrets Manager secret: MANAGED for AgentCore, EXTERNAL for the
+    merchant.
+
+    Optional — supply restrictedKey inline and MANAGED is implied, matching CoinbaseCDP
+    and StripePrivy.
+    """
+
+    restrictedKeyConfig: "SecretReference | None" = None
+    """
+    Secrets Manager reference to a restricted key the merchant owns (EXTERNAL).
+
+    Preferred over restrictedKey: the value never travels through this API, so it stays
+        out of the CloudTrail request body and out of shell history. Mutually
+    exclusive with restrictedKey.
+    """
+
+    publishableKey: "str | None" = None
+    """
+    Stripe publishable key (pk_live_* or pk_test_*).
+
+    Optional. Public by Stripe's design, so it is stored as a plain attribute on the
+    provider record, never in Secrets Manager. Its mode must match the restricted key's
+    (pk_test_ with rk_test_, pk_live_ with rk_live_).
+    """
+
+class PayPalConfigurationInput(Boto3Model):
+    """PayPal configuration - the merchant's own PayPal REST app (clientId/clientSecret created in the PayPal Developer
+    Dashboard). AgentCore mints a short-lived OAuth2 access token from these credentials
+    when you request a token.
+    https://developer.paypal.com/api/rest/
+    """
+
+    clientId: str
+    """
+    PayPal REST app client ID.
+    """
+
+    clientSecret: "str | None" = None
+    """
+    Inline client secret.
+
+    AgentCore stores it for you (clientSecretSource MANAGED). Mutually exclusive with
+    clientSecretConfig.
+    """
+
+    clientSecretSource: "Literal['MANAGED', 'EXTERNAL'] | None" = None
+    """
+    Where the client secret is stored: MANAGED (inline) or EXTERNAL (Secrets Manager
+    reference).
+    """
+    clientSecretConfig: "SecretReference | None" = None
+    """
+    Reference to your Secrets Manager secret that holds the client secret (EXTERNAL).
+
+    Mutually exclusive with clientSecret.
+    """
+
+    environment: Literal["LIVE", "SANDBOX"]
+    """
+    PayPal environment: LIVE or SANDBOX.
+    """
+
+class AmazonPayConfigurationInput(Boto3Model):
+    """Amazon Pay configuration - AgentCore is a hosted Solution Provider (SP). The merchant grants SP access in Seller Central
+    out of band, then shares merchantId, storeId, and authorizationToken: either the
+        MWSAuthToken (amzn.mws.) from the
+    grant, or the delegated token from the V2 authorization-token exchange. The vend
+    exchanges an MWSAuthToken with the
+    AgentCore Payments live SP key, signs each call (AMZN-PAY-RSASSA-PSS-V2) with the SP
+    KMS key named on the vend request,
+    and sends the delegated token in the X-Amz-Pay-AuthToken header. https://developer.amazon.com/docs/amazon-pay-
+    registration/token-exchange.html
+    """
+
+    merchantId: str
+    """
+    Amazon Pay merchant ID (Seller ID) of the merchant account.
+    """
+    storeId: str
+    """
+    Amazon Pay client store ID of the merchant's store.
+    """
+
+    authorizationToken: "str | None" = None
+    """
+    Inline MWSAuthToken or delegated authorization token (MANAGED).
+
+    Mutually exclusive with authorizationTokenConfig. AgentCore stores it as given and
+    exchanges an MWSAuthToken at vend.
+    """
+
+    authorizationTokenSource: "Literal['MANAGED', 'EXTERNAL'] | None" = None
+    """
+    Where the authorization token is stored: MANAGED by AgentCore or EXTERNAL in your
+    Secrets Manager secret.
+    """
+
+    authorizationTokenConfig: "SecretReference | None" = None
+    """
+    Reference to your Secrets Manager secret that holds the authorization token
+    (EXTERNAL).
+
+    Mutually exclusive with authorizationToken.
+    """
+
+    environment: Literal["LIVE", "SANDBOX"]
+    """
+    Amazon Pay environment: LIVE or SANDBOX.
+    """
+
+    amazonPayRegion: Literal["NA", "EU"]
+    """
+    The Amazon Pay region the merchant's authorization token belongs to (NA or EU).
+
+    AgentCore uses it to pick the Amazon Pay API host and the x-amz-pay-region value.
     """
 
 class PaymentProviderConfigurationInput(Boto3Model):
@@ -11509,12 +12105,30 @@ class PaymentProviderConfigurationInput(Boto3Model):
     """
     The Stripe Privy configuration.
     """
+
+    stripeConfiguration: "StripeConfigurationInput | None" = None
+    """
+    Configuration for a Stripe payment credential provider.
+    """
+
+    payPalConfiguration: "PayPalConfigurationInput | None" = None
+    """
+    Configuration for a PayPal payment credential provider.
+    """
+    amazonPayConfiguration: "AmazonPayConfigurationInput | None" = None
+    """
+    Configuration for an Amazon Pay payment credential provider.
+    """
+
 class CreatePaymentCredentialProviderResponse(Boto3Model):
     name: str
     """
     The name of the created payment credential provider.
     """
-    credentialProviderVendor: Literal["CoinbaseCDP", "StripePrivy"]
+
+    credentialProviderVendor: Literal[
+        "CoinbaseCDP", "StripePrivy", "Stripe", "PayPal", "AmazonPay"
+    ]
     """
     The vendor type for the created payment credential provider.
     """
@@ -11547,7 +12161,9 @@ class GetPaymentCredentialProviderResponse(TagsDictMixin, Boto3Model):
     The Amazon Resource Name (ARN) of the payment credential provider.
     """
 
-    credentialProviderVendor: Literal["CoinbaseCDP", "StripePrivy"]
+    credentialProviderVendor: Literal[
+        "CoinbaseCDP", "StripePrivy", "Stripe", "PayPal", "AmazonPay"
+    ]
     """
     The vendor type for the payment credential provider.
     """
@@ -11561,29 +12177,29 @@ class GetPaymentCredentialProviderResponse(TagsDictMixin, Boto3Model):
     """
     The timestamp when the payment credential provider was created.
     """
-
     lastUpdatedTime: datetime
     """
     The timestamp when the payment credential provider was last updated.
     """
-
 class ListPaymentCredentialProvidersResponse(Boto3Model):
     credentialProviders: "builtins.list[AgentCorePaymentCredentialProvider]"
     """
     The list of payment credential providers.
     """
-
     nextToken: "str | None" = None
     """
     Pagination token for the next page of results.
     """
+
 class UpdatePaymentCredentialProviderResponse(Boto3Model):
     name: str
     """
     The name of the updated payment credential provider.
     """
 
-    credentialProviderVendor: Literal["CoinbaseCDP", "StripePrivy"]
+    credentialProviderVendor: Literal[
+        "CoinbaseCDP", "StripePrivy", "Stripe", "PayPal", "AmazonPay"
+    ]
     """
     The vendor type for the updated payment credential provider.
     """
@@ -11616,6 +12232,7 @@ class CreateCodeInterpreterResponse(Boto3Model):
     """
     The unique identifier of the created code interpreter.
     """
+
     codeInterpreterArn: str
     """
     The Amazon Resource Name (ARN) of the created code interpreter.
@@ -11639,16 +12256,15 @@ class GetCodeInterpreterResponse(Boto3Model):
     """
     The unique identifier of the code interpreter.
     """
-
     codeInterpreterArn: str
     """
     The Amazon Resource Name (ARN) of the code interpreter.
     """
-
     name: str
     """
     The name of the code interpreter.
     """
+
     description: "str | None" = None
     """
     The description of the code interpreter.
@@ -11665,12 +12281,14 @@ class GetCodeInterpreterResponse(Boto3Model):
 
     This structure defines how the code interpreter connects to the network.
     """
+
     status: Literal[
         "CREATING", "CREATE_FAILED", "READY", "DELETING", "DELETE_FAILED", "DELETED"
     ]
     """
     The current status of the code interpreter.
     """
+
     certificates: "builtins.list[AgentCoreCodeInterpreterCertificate] | None" = Field(
         default_factory=list
     )
@@ -11686,28 +12304,32 @@ class GetCodeInterpreterResponse(Boto3Model):
 
     Each entry describes an access point and its mount path.
     """
+
     failureReason: "str | None" = None
     """
     The reason for failure if the code interpreter is in a failed state.
     """
+
     createdAt: datetime
     """
     The timestamp when the code interpreter was created.
     """
+
     lastUpdatedAt: datetime
     """
     The timestamp when the code interpreter was last updated.
     """
-
 class ListCodeInterpretersResponse(Boto3Model):
     codeInterpreterSummaries: "builtins.list[AgentCoreCodeInterpreter]"
     """
     The list of code interpreter summaries.
     """
+
     nextToken: "str | None" = None
     """
     A token to retrieve the next page of results.
     """
+
 class DeleteCodeInterpreterResponse(Boto3Model):
     codeInterpreterId: str
     """
@@ -11755,7 +12377,6 @@ class CreateGatewayResponse(Boto3Model):
     """
     The current status of the gateway.
     """
-
     statusReasons: "builtins.list[str] | None" = Field(default_factory=list)
     """
     The reasons for the current status of the gateway.
@@ -11774,7 +12395,6 @@ class CreateGatewayResponse(Boto3Model):
     """
     The Amazon Resource Name (ARN) of the IAM role associated with the gateway.
     """
-
     protocolType: "Literal['MCP'] | None" = None
     """
     The protocol type of the gateway.
@@ -11807,7 +12427,6 @@ class CreateGatewayResponse(Boto3Model):
 
     This configuration defines how the gateway transforms requests and responses.
     """
-
     interceptorConfigurations: "builtins.list[GatewayInterceptorConfiguration] | None" = Field(
         default_factory=list
     )
@@ -11819,6 +12438,7 @@ class CreateGatewayResponse(Boto3Model):
     """
     The policy engine configuration for the created gateway.
     """
+
     workloadIdentityDetails: "WorkloadIdentityDetails | None" = None
     """
     The workload identity details for the created gateway.
@@ -11828,11 +12448,13 @@ class CreateGatewayResponse(Boto3Model):
     """
     The level of detail in error messages returned when invoking the gateway.
     """
+
     webAclArn: "str | None" = None
     """
     The Amazon Resource Name (ARN) of the Amazon Web Services WAF web ACL associated
     with the gateway.
     """
+
     wafConfiguration: "WafConfiguration | None" = None
     """
     The Amazon Web Services WAF configuration for the gateway.
@@ -11842,6 +12464,15 @@ class CreateGatewayResponse(Boto3Model):
     """
     The public domain names that the gateway advertises in its OAuth discovery URLs
     instead of the inbound Host header.
+    """
+
+    workloadIdentityTemplateArn: "str | None" = None
+    """
+    The Amazon Resource Name (ARN) of the IAM workload identity template for the
+    gateway.
+
+    The template defines the workload identity format of the gateway and grants
+    permission for the gateway to render the workload identity.
     """
 
 class GetGatewayResponse(Boto3Model):
@@ -11854,7 +12485,6 @@ class GetGatewayResponse(Boto3Model):
     """
     The unique identifier of the gateway.
     """
-
     gatewayUrl: "str | None" = None
     """
     An endpoint for invoking gateway.
@@ -11876,7 +12506,6 @@ class GetGatewayResponse(Boto3Model):
     """
     The current status of the gateway.
     """
-
     statusReasons: "builtins.list[str] | None" = Field(default_factory=list)
     """
     The reasons for the current status of the gateway.
@@ -11890,7 +12519,6 @@ class GetGatewayResponse(Boto3Model):
     """
     The description of the gateway.
     """
-
     roleArn: "str | None" = None
     """
     The IAM role ARN that provides permissions for the gateway.
@@ -11969,6 +12597,14 @@ class GetGatewayResponse(Boto3Model):
     instead of the inbound Host header.
     """
 
+    workloadIdentityTemplateArn: "str | None" = None
+    """
+    The Amazon Resource Name (ARN) of the IAM workload identity template for the
+    gateway.
+
+    The template defines the workload identity format of the gateway and grants
+    permission for the gateway to render the workload identity.
+    """
 class ListGatewaysResponse(Boto3Model):
     items: "builtins.list[AgentCoreGateway]"
     """
@@ -11992,16 +12628,15 @@ class UpdateGatewayResponse(Boto3Model):
     """
     The unique identifier of the updated gateway.
     """
-
     gatewayUrl: "str | None" = None
     """
     An endpoint for invoking the updated gateway.
     """
+
     createdAt: datetime
     """
     The timestamp when the gateway was created.
     """
-
     updatedAt: datetime
     """
     The timestamp when the gateway was last updated.
@@ -12022,7 +12657,6 @@ class UpdateGatewayResponse(Boto3Model):
     """
     The name of the gateway.
     """
-
     description: "str | None" = None
     """
     The updated description of the gateway.
@@ -12044,6 +12678,7 @@ class UpdateGatewayResponse(Boto3Model):
 
     This structure defines how the gateway communicates with external services.
     """
+
     authorizerType: Literal["CUSTOM_JWT", "AWS_IAM", "NONE", "AUTHENTICATE_ONLY"]
     """
     The updated authorizer type for the gateway.
@@ -12053,7 +12688,6 @@ class UpdateGatewayResponse(Boto3Model):
     """
     The updated authorizer configuration for the gateway.
     """
-
     kmsKeyArn: "str | None" = None
     """
     The updated ARN of the KMS key used to encrypt the gateway.
@@ -12086,20 +12720,30 @@ class UpdateGatewayResponse(Boto3Model):
     """
     The level of detail in error messages returned when invoking the gateway.
     """
-
     webAclArn: "str | None" = None
     """
     The Amazon Resource Name (ARN) of the Amazon Web Services WAF web ACL associated
     with the gateway.
     """
+
     wafConfiguration: "WafConfiguration | None" = None
     """
     The Amazon Web Services WAF configuration for the gateway.
     """
+
     domainOverride: "DomainOverride | None" = None
     """
     The public domain names that the gateway advertises in its OAuth discovery URLs
     instead of the inbound Host header.
+    """
+
+    workloadIdentityTemplateArn: "str | None" = None
+    """
+    The Amazon Resource Name (ARN) of the IAM workload identity template for the
+    gateway.
+
+    The template defines the workload identity format of the gateway and grants
+    permission for the gateway to render the workload identity.
     """
 
 class DeleteGatewayResponse(Boto3Model):
@@ -12107,6 +12751,7 @@ class DeleteGatewayResponse(Boto3Model):
     """
     The unique identifier of the deleted gateway.
     """
+
     status: Literal[
         "CREATING", "UPDATING", "UPDATE_UNSUCCESSFUL", "DELETING", "READY", "FAILED"
     ]
@@ -12141,7 +12786,6 @@ class CreateGatewayRuleResponse(Boto3Model):
     """
     The conditions that must be met for the rule to apply.
     """
-
     actions: "builtins.list[AgentCoreGatewayRuleAction]"
     """
     The actions to take when the rule conditions are met.
@@ -12161,12 +12805,10 @@ class CreateGatewayRuleResponse(Boto3Model):
     """
     The current status of the rule.
     """
-
     system: "SystemManagedBlock | None" = None
     """
     System-managed metadata for rules created by automated processes.
     """
-
 class GetGatewayRuleResponse(Boto3Model):
     """
     Create response excludes updatedAt (redundant on create).
@@ -12190,7 +12832,6 @@ class GetGatewayRuleResponse(Boto3Model):
 
     Rules are evaluated in order of priority, with lower numbers evaluated first.
     """
-
     conditions: "builtins.list[Condition] | None" = Field(default_factory=list)
     """
     The conditions that must be met for the rule to apply.
@@ -12205,7 +12846,6 @@ class GetGatewayRuleResponse(Boto3Model):
     """
     The description of the gateway rule.
     """
-
     createdAt: datetime
     """
     The timestamp when the rule was created.
@@ -12215,7 +12855,6 @@ class GetGatewayRuleResponse(Boto3Model):
     """
     The current status of the rule.
     """
-
     system: "SystemManagedBlock | None" = None
     """
     System-managed metadata for rules created by automated processes.
@@ -12236,14 +12875,12 @@ class ListGatewayRulesResponse(Boto3Model):
     """
     The pagination token to use in a subsequent request.
     """
-
 class UpdateGatewayRuleResponse(Boto3Model):
     """
     Create response excludes updatedAt (redundant on create).
 
     Get/Update responses include it via their own output structures.
     """
-
     ruleId: str
     """
     The unique identifier of the gateway rule.
@@ -12253,7 +12890,6 @@ class UpdateGatewayRuleResponse(Boto3Model):
     """
     The Amazon Resource Name (ARN) of the gateway that the rule belongs to.
     """
-
     priority: int
     """
     The priority of the rule.
@@ -12280,15 +12916,16 @@ class UpdateGatewayRuleResponse(Boto3Model):
     """
     The timestamp when the rule was created.
     """
-
     status: Literal["CREATING", "ACTIVE", "UPDATING", "DELETING"]
     """
     The current status of the rule.
     """
+
     system: "SystemManagedBlock | None" = None
     """
     System-managed metadata for rules created by automated processes.
     """
+
     updatedAt: "datetime | None" = None
     """
     The timestamp when the rule was last updated.
@@ -12304,12 +12941,12 @@ class DeleteGatewayRuleResponse(Boto3Model):
     """
     The status of the rule deletion operation.
     """
-
 class CreateGatewayTargetResponse(Boto3Model):
     gatewayArn: str
     """
     The Amazon Resource Name (ARN) of the gateway.
     """
+
     targetId: str
     """
     The unique identifier of the created target.
@@ -12341,11 +12978,11 @@ class CreateGatewayTargetResponse(Boto3Model):
     """
     The current status of the target.
     """
-
     statusReasons: "builtins.list[str] | None" = Field(default_factory=list)
     """
     The reasons for the current status of the target.
     """
+
     name: str
     """
     The name of the target.
@@ -12354,7 +12991,6 @@ class CreateGatewayTargetResponse(Boto3Model):
     """
     The description of the target.
     """
-
     targetConfiguration: TargetConfiguration
     """
     The configuration settings for the target.
@@ -12427,7 +13063,6 @@ class GetGatewayTargetResponse(Boto3Model):
     """
     The timestamp when the gateway target was last updated.
     """
-
     status: Literal[
         "CREATING",
         "UPDATING",
@@ -12444,7 +13079,6 @@ class GetGatewayTargetResponse(Boto3Model):
     """
     The current status of the gateway target.
     """
-
     statusReasons: "builtins.list[str] | None" = Field(default_factory=list)
     """
     The reasons for the current status of the gateway target.
@@ -12488,7 +13122,6 @@ class GetGatewayTargetResponse(Boto3Model):
     """
     The private endpoint configuration for the gateway target.
     """
-
     privateEndpointManagedResources: "builtins.list[ManagedResourceDetails] | None" = (
         Field(default_factory=list)
     )
@@ -12508,18 +13141,19 @@ class GetGatewayTargetResponse(Boto3Model):
     """
     The protocol type of the gateway target.
     """
-
     certificateConfigurations: "builtins.list[CertificateConfiguration] | None" = Field(
         default_factory=list
     )
     """
     The private certificate authority (CA) configurations for the gateway target.
     """
+
 class ListGatewayTargetsResponse(Boto3Model):
     items: "builtins.list[AgentCoreGatewayTarget]"
     """
     The list of gateway target summaries.
     """
+
     nextToken: "str | None" = None
     """
     If the total number of results is greater than the ``maxResults`` value provided in
@@ -12532,12 +13166,10 @@ class UpdateGatewayTargetResponse(Boto3Model):
     """
     The Amazon Resource Name (ARN) of the gateway.
     """
-
     targetId: str
     """
     The unique identifier of the updated gateway target.
     """
-
     createdAt: datetime
     """
     The timestamp when the gateway target was created.
@@ -12547,6 +13179,7 @@ class UpdateGatewayTargetResponse(Boto3Model):
     """
     The timestamp when the gateway target was last updated.
     """
+
     status: Literal[
         "CREATING",
         "UPDATING",
@@ -12563,7 +13196,6 @@ class UpdateGatewayTargetResponse(Boto3Model):
     """
     The current status of the updated gateway target.
     """
-
     statusReasons: "builtins.list[str] | None" = Field(default_factory=list)
     """
     The reasons for the current status of the updated gateway target.
@@ -12671,7 +13303,6 @@ class HarnessAgentCoreRuntimeEnvironmentRequest(Boto3Model):
     """
     The AgentCore Runtime environment request configuration.
     """
-
     lifecycleConfiguration: "LifecycleConfiguration | None" = None
     """
     The lifecycle configuration for the harness's runtime environment.
@@ -12698,19 +13329,18 @@ class HarnessEnvironmentProviderRequest(Boto3Model):
     """
     The environment provider request configuration.
     """
-
     agentCoreRuntimeEnvironment: "HarnessAgentCoreRuntimeEnvironmentRequest | None" = (
         None
     )
     """
     The AgentCore Runtime environment configuration.
     """
-
 class CreateHarnessResponse(Boto3Model):
     harness: AgentCoreHarness
     """
     The harness that was created.
     """
+
 
 class GetHarnessResponse(Boto3Model):
     harness: AgentCoreHarness
@@ -12723,18 +13353,22 @@ class HarnessSummary(Boto3Model):
     """
     Summary information about a harness.
     """
+
     harnessId: str
     """
     The ID of the harness.
     """
+
     harnessName: str
     """
     The name of the harness.
     """
+
     arn: str
     """
     The ARN of the harness.
     """
+
     status: Literal[
         "CREATING",
         "CREATE_FAILED",
@@ -12762,6 +13396,7 @@ class HarnessSummary(Boto3Model):
     """
     The latest version of the harness.
     """
+
 class ListHarnessesResponse(Boto3Model):
     harnesses: "builtins.list[HarnessSummary]"
     """
@@ -12777,6 +13412,7 @@ class UpdatedHarnessEnvironmentArtifact(Boto3Model):
     """
     Wrapper for updating the environment artifact configuration.
     """
+
     optionalValue: "HarnessEnvironmentArtifact | None" = None
     """
     The updated environment artifact value, or null to clear the existing configuration.
@@ -12790,6 +13426,7 @@ class UpdatedAuthorizerConfiguration(Boto3Model):
     optionalValue. When absent, the authorizer configuration is left unchanged. To
     unset, include the wrapper with optionalValue not specified.
     """
+
     optionalValue: "AuthorizerConfiguration | None" = None
     """
     The updated authorizer configuration value.
@@ -12802,7 +13439,6 @@ class UpdatedHarnessMemoryConfiguration(Boto3Model):
     """
     Wrapper for updating the memory configuration.
     """
-
     optionalValue: "HarnessMemoryConfiguration | None" = None
     """
     The updated memory configuration value, or null to clear the existing configuration.
@@ -12813,7 +13449,6 @@ class UpdateHarnessResponse(Boto3Model):
     """
     The updated harness.
     """
-
 
 class DeleteHarnessResponse(Boto3Model):
     harness: "AgentCoreHarness | None" = None
@@ -12826,8 +13461,6 @@ class CreateHarnessEndpointResponse(Boto3Model):
     """
     The endpoint that was created.
     """
-
-
 class GetHarnessEndpointResponse(Boto3Model):
     endpoint: AgentCoreHarnessEndpoint
     """
@@ -12923,7 +13556,6 @@ class CreatePolicyEngineResponse(Boto3Model):
     """
     A human-readable description of the policy engine's purpose.
     """
-
     statusReasons: "builtins.list[str]"
     """
     Additional information about the policy engine status.
@@ -12931,6 +13563,43 @@ class CreatePolicyEngineResponse(Boto3Model):
     This provides details about any failures or the current state of the policy engine
     creation process.
     """
+    policyInformationProviderConfiguration: "dict[str, PolicyInformationProviderConfiguration] | None" = Field(
+        default_factory=dict
+    )
+    """
+    The guardrail providers registered on the new policy engine, keyed by provider ID.
+
+    They include the third-party providers from the request and the built-in
+    ``BedrockGuardrails`` provider.
+    """
+
+class CreatePolicyInformationProviderConfiguration(Boto3Model):
+    """
+    Specifies a third-party guardrail provider to register when you create a policy
+    engine.
+
+    It includes the API key credential provider that stores your provider API key and,
+    optionally, the URL of your provider endpoint.
+    """
+
+    credentialProvider: PolicyInformationProviderCredentialProvider
+    """
+    The credential provider that the policy engine uses to call the provider.
+
+    Specify the API key credential provider in AgentCore Identity that stores your
+    provider API key.
+    """
+
+    url: "str | None" = None
+    """
+    The URL of your provider endpoint.
+
+    If you omit it, ``CheckPoint``, ``PromptSecurity``, and ``Zscaler`` use their
+    default URL. Netskope and Rubrik have no default URL, so you must specify it. The
+    URL must use HTTPS and must not include a port. Its host name must match the
+    provider:
+    """
+
 class GetPolicyEngineResponse(Boto3Model):
     policyEngineId: str
     """
@@ -12959,6 +13628,7 @@ class GetPolicyEngineResponse(Boto3Model):
 
     This tracks the most recent changes to the policy engine configuration.
     """
+
     policyEngineArn: str
     """
     The Amazon Resource Name (ARN) of the policy engine.
@@ -12966,6 +13636,7 @@ class GetPolicyEngineResponse(Boto3Model):
     This globally unique identifier can be used for cross-service references and IAM
     policy statements.
     """
+
     status: Literal[
         "CREATING",
         "ACTIVE",
@@ -12999,6 +13670,17 @@ class GetPolicyEngineResponse(Boto3Model):
     This provides details about any failures or the current state of the policy engine.
     """
 
+    policyInformationProviderConfiguration: "dict[str, PolicyInformationProviderConfiguration] | None" = Field(
+        default_factory=dict
+    )
+    """
+    The guardrail providers registered on the policy engine, keyed by provider ID,
+    including the built-in ``BedrockGuardrails`` provider.
+
+    For each provider, the entry shows the credential provider, the URL through which
+    the policy engine calls the provider, the provider settings, and the checks that the
+    provider offers.
+    """
 class ListPolicyEnginesResponse(Boto3Model):
     policyEngines: "builtins.list[PolicyEngine]"
     """
@@ -13007,6 +13689,7 @@ class ListPolicyEnginesResponse(Boto3Model):
     Each policy engine object contains the engine metadata, status, and key identifiers
     for further operations.
     """
+
     nextToken: "str | None" = None
     """
 A pagination token that can be used in subsequent `ListPolicyEngines <https://docs.aws.amazon.com/bedrock-agentcore-
@@ -13030,14 +13713,17 @@ class UpdatePolicyEngineResponse(Boto3Model):
     """
     The original creation timestamp of the policy engine.
     """
+
     updatedAt: datetime
     """
     The timestamp when the policy engine was last updated.
     """
+
     policyEngineArn: str
     """
     The ARN of the updated policy engine.
     """
+
     status: Literal[
         "CREATING",
         "ACTIVE",
@@ -13056,16 +13742,23 @@ class UpdatePolicyEngineResponse(Boto3Model):
     The Amazon Resource Name (ARN) of the KMS key used to encrypt the policy engine
     data.
     """
+
     description: "str | None" = None
     """
     The updated description of the policy engine.
     """
-
     statusReasons: "builtins.list[str]"
     """
     Additional information about the update status.
     """
 
+    policyInformationProviderConfiguration: "dict[str, PolicyInformationProviderConfiguration] | None" = Field(
+        default_factory=dict
+    )
+    """
+    The guardrail providers registered on the policy engine after the update, keyed by
+    provider ID, including the built-in ``BedrockGuardrails`` provider.
+    """
 class UpdatedDescription(Boto3Model):
     """
     Wrapper for updating an optional Description field with PATCH semantics.
@@ -13082,6 +13775,62 @@ class UpdatedDescription(Boto3Model):
     If not specified, it will clear the current description of the resource.
     """
 
+class UpdatedPolicyInformationProviderUrl(Boto3Model):
+    """
+    A new URL for a third-party guardrail provider.
+
+    For a provider with a default URL (``CheckPoint``, ``PromptSecurity``, or
+    ``Zscaler``), send an empty object to return to the default URL.
+    """
+
+    optionalValue: "str | None" = None
+    """
+    The URL of your provider endpoint.
+
+    For a provider with a default URL (``CheckPoint``, ``PromptSecurity``, or
+    ``Zscaler``), omit this field to return to the default URL. The URL must use HTTPS
+    and must not include a port, and its
+    host name must match the provider:
+    """
+
+class UpdatePolicyInformationProviderConfiguration(Boto3Model):
+    """
+    Specifies the configuration fields to change for a third-party guardrail provider.
+
+    Fields that you omit keep their current values. To register a provider that isn't on
+    the policy engine yet, specify ``credentialProvider`` in this object.
+    """
+    credentialProvider: "PolicyInformationProviderCredentialProvider | None" = None
+    """
+    The credential provider that the policy engine uses to call the provider.
+
+    Specify the API key credential provider in AgentCore Identity that stores your
+    provider API key.
+    """
+
+    url: "UpdatedPolicyInformationProviderUrl | None" = None
+    """
+    The provider URL to set.
+
+    For a provider with a default URL (``CheckPoint``, ``PromptSecurity``, or
+    ``Zscaler``), send an empty object to return to the default URL.
+    """
+class UpdatedPolicyInformationProviderConfiguration(Boto3Model):
+    """
+    An update to one third-party guardrail provider on a policy engine.
+
+    To register the provider or change its configuration, set the
+    ``providerConfiguration`` field of this object. To remove the provider from the
+    policy engine, send an empty object.
+    """
+
+    providerConfiguration: "UpdatePolicyInformationProviderConfiguration | None" = None
+    """
+    The configuration fields to set for the provider.
+
+    Omit this field to remove the provider from the policy engine.
+    """
+
 class DeletePolicyEngineResponse(Boto3Model):
     policyEngineId: str
     """
@@ -13089,16 +13838,15 @@ class DeletePolicyEngineResponse(Boto3Model):
 
     This confirms which policy engine the deletion operation targets.
     """
-
     name: str
     """
     The customer-assigned name of the deleted policy engine.
     """
-
     createdAt: datetime
     """
     The timestamp when the deleted policy engine was originally created.
     """
+
     updatedAt: datetime
     """
     The timestamp when the deleted policy engine was last modified before deletion.
@@ -13128,11 +13876,13 @@ class DeletePolicyEngineResponse(Boto3Model):
 
     This provides status about any issues that occurred during the deletion process.
     """
+
     encryptionKeyArn: "str | None" = None
     """
     The Amazon Resource Name (ARN) of the KMS key used to encrypt the policy engine
     data.
     """
+
     description: "str | None" = None
     """
     The human-readable description of the deleted policy engine.
@@ -13145,6 +13895,15 @@ class DeletePolicyEngineResponse(Boto3Model):
     This provides details about the deletion process or any issues that may have
     occurred.
     """
+
+    policyInformationProviderConfiguration: "dict[str, PolicyInformationProviderConfiguration] | None" = Field(
+        default_factory=dict
+    )
+    """
+    The guardrail providers that were registered on the deleted policy engine, keyed by
+    provider ID.
+    """
+
 class AgentCoreCreatePolicyResponse(Boto3Model):
     policyId: str
     """

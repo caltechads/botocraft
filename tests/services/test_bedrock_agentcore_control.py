@@ -231,6 +231,33 @@ def test_update_sends_allowed_ports(stubbed) -> None:
     manager.update(_runtime(allowedPorts=ports), clientToken=CLIENT_TOKEN)
 
 
+def test_update_sends_cpu_configurations(stubbed) -> None:
+    manager, stubber = stubbed
+    cpu = [{"architecture": "ARM64"}]
+    expected = {
+        **_base_write_params(),
+        "agentRuntimeId": RUNTIME_ID,
+        "cpuConfigurations": cpu,
+        "clientToken": CLIENT_TOKEN,
+    }
+    stubber.add_response("update_agent_runtime", _update_response(), expected)
+
+    manager.update(_runtime(cpuConfigurations=cpu), clientToken=CLIENT_TOKEN)
+
+
+def test_create_sends_cpu_configurations(stubbed) -> None:
+    manager, stubber = stubbed
+    cpu = [{"architecture": "ARM64"}]
+    expected = {
+        **_base_write_params(),
+        "agentRuntimeName": "example_runtime",
+        "cpuConfigurations": cpu,
+    }
+    stubber.add_response("create_agent_runtime", _create_response(), expected)
+
+    manager.create(_runtime(cpuConfigurations=cpu))
+
+
 def test_create_omits_empty_containers(stubbed) -> None:
     manager, stubber = stubbed
     expected = {
