@@ -28,6 +28,10 @@ primary:
     readonly: true
     primary_key: findingArn
     arn_key: findingArn
+  CoveredResource:
+    readonly: true
+    primary_key: resourceId
+    name_key: resourceId
   FindingsReport:
     readonly: true
     bespoke: true
@@ -98,6 +102,22 @@ primary:
     id_key: id
     readonly: true
 secondary:
+  EcrContainerImageMetadata:
+    fields:
+      tags:
+        rename: Tags
+  Ec2Metadata:
+    fields:
+      tags:
+        rename: Tags
+  VmInstanceMetadata:
+    fields:
+      tags:
+        rename: Tags
+  MachineImageMetadata:
+    fields:
+      tags:
+        rename: Tags
   Resource:
     alternate_name: Inspector2Resource
     fields:

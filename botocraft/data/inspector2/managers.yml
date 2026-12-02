@@ -83,6 +83,24 @@ Finding:
     batch_get_finding_details:
       boto3_name: batch_get_finding_details
       response_attr: None
+CoveredResource:
+  readonly: true
+  mixins:
+    - name: CoveredResourceManagerMixin
+      import_path: botocraft.mixins.inspector2
+  methods:
+    list:
+      boto3_name: list_coverage
+      docstring: >-
+        List Amazon Inspector coverage entries (read-only), optionally filtered
+        with filterCriteria.
+      response_attr: coveredResources
+    list_statistics:
+      boto3_name: list_coverage_statistics
+      docstring: >-
+        Get counts of Amazon Inspector coverage entries grouped by groupBy,
+        optionally filtered. All pages are fetched automatically.
+      response_attr: countsByGroup
 FindingsReport:
   methods:
     create:

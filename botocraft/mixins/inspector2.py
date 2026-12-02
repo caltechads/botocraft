@@ -6,6 +6,7 @@ from botocraft.services.abstract import PrimaryBoto3ModelQuerySet
 if TYPE_CHECKING:
     from botocraft.services.inspector2 import (
         CisScanConfiguration,
+        CoverageFilterCriteria,
         DelegatedAdmin,
         DelegatedAdminAccount,
     )
@@ -15,8 +16,15 @@ def convert_delegated_admin(
     func: Callable[..., Optional["DelegatedAdmin"]],
 ) -> Callable[..., Optional["DelegatedAdminAccount"]]:
     """
-    Wraps a boto3 method that returns a list of :py:class:`Reservation` objects
-    to return a list of :py:class:`Instance` objects instead.
+    Wrap a method that returns a delegated admin to return a
+    :py:class:`DelegatedAdminAccount` instead.
+
+    Args:
+        func: The method to wrap.
+
+    Returns:
+        The wrapped method.
+
     """
 
     @wraps(func)
@@ -48,8 +56,14 @@ def list_augment_delegated_admin_accounts(
     func: Callable[..., "PrimaryBoto3ModelQuerySet"],  # noqa: F821],
 ) -> Callable[..., "PrimaryBoto3ModelQuerySet"]:
     """
-    Wraps a boto3 method that returns a list of :py:class:`Reservation` objects
-    to return a list of :py:class:`Instance` objects instead.
+    Wrap a list method to augment its results with delegated admin account details.
+
+    Args:
+        func: The method to wrap.
+
+    Returns:
+        The wrapped method.
+
     """
 
     @wraps(func)
@@ -121,6 +135,33 @@ class CisScanConfigurationManagerMixin:
             filterCriteria=filter_criteria,
         )
         return configs.scanConfigurations[0] if configs.scanConfigurations else None
+
+
+class CoveredResourceManagerMixin:
+    """
+    Mixin class adding coverage statistics to the covered resource manager.
+    """
+
+    def total_count(
+        self,
+        *,
+        filterCriteria: Optional["CoverageFilterCriteria"] = None,  # noqa: N803
+    ) -> int:
+        """
+        Get the total number of covered resources matching the filters.
+
+        Keyword Args:
+            filterCriteria: The filters to apply to the coverage data.
+
+        Returns:
+            The ``totalCounts`` value reported by Amazon Inspector.
+
+        """
+        kwargs = {}
+        if filterCriteria is not None:
+            kwargs["filterCriteria"] = self.serialize(filterCriteria)  # type: ignore[attr-defined]
+        response = self.client.list_coverage_statistics(**kwargs)  # type: ignore[attr-defined]
+        return int(response["totalCounts"])
 
 
 class VulnerabilityManagerMixin:
