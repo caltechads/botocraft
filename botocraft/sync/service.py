@@ -284,6 +284,7 @@ class BotocoreFieldsFormatter:
             field_def,
             python_type,
             required,
+            omit_empty=self._omit_empty_container(field_def, model_shape, required),
         )
         field_code.append(field_line)
 
@@ -292,6 +293,47 @@ class BotocoreFieldsFormatter:
             field_code.append(self.docformatter.format_attribute(docstring))
 
         return field_code
+
+    def _omit_empty_container(
+        self,
+        field_def: ModelAttributeDefinition,
+        model_shape: botocore.model.Shape,
+        required: bool,
+    ) -> bool:
+        """
+        Decide whether an optional list or map field must default to ``None``
+        instead of an empty container.
+
+        Botocore rejects an empty value for a list or map member whose shape
+        has ``min >= 1``, so such a member on an input-reachable shape must be
+        left unset rather than defaulting to ``[]`` or ``{}``.  Fields with an
+        explicit ``default`` or ``python_type`` override, and readonly fields
+        (which are never sent to AWS), keep their normal default.
+
+        Args:
+            field_def: The field definition.
+            model_shape: The botocore shape that owns the field.
+            required: Whether the field is required.
+
+        Returns:
+            ``True`` if the field should be emitted with ``default=None`` and
+            no ``default_factory``.
+
+        """
+        field_shape = field_def.botocore_shape
+        if (
+            required
+            or field_shape is None
+            or field_def.readonly
+            or field_def.default is not None
+            or field_def.python_type is not None
+        ):
+            return False
+        if field_shape.type_name not in ("list", "map"):
+            return False
+        if field_shape.metadata.get("min", 0) < 1:
+            return False
+        return model_shape.name in self.model_generator.input_reachable_shape_names()
 
     def _is_field_required(
         self,
@@ -361,13 +403,14 @@ class BotocoreFieldsFormatter:
 
         return python_type, docstring
 
-    def _build_field_definition(
+    def _build_field_definition(  # noqa: PLR0913
         self,
         model_name: str,
         field_name: str,
         field_def: ModelAttributeDefinition,
         python_type: str,
         required: bool,
+        omit_empty: bool = False,
     ) -> str:
         """
         Build the field definition code.
@@ -379,6 +422,11 @@ class BotocoreFieldsFormatter:
             python_type: The Python type for the field
             required: Whether the field is required
 
+        Keyword Args:
+            omit_empty: If ``True``, this optional list or map field defaults
+                to ``None`` (with an optional type) instead of an empty
+                container via ``default_factory``.
+
         Returns:
             Field definition code as a string
 
@@ -386,16 +434,7 @@ class BotocoreFieldsFormatter:
         # Handle Optional types and default values
         default = None
         if not required:
-            if not field_def.readonly and not field_def.rename:
-                if not python_type.endswith(" | None"):
-                    python_type = python_type.strip('"')
-                    python_type = f'"{python_type} | None"'
-            elif "Literal[" in python_type and not python_type.strip('"').endswith(
-                " | None"
-            ):
-                # Readonly and renamed optional fields keep their bare type, but
-                # a ``Literal`` with a ``None`` default must say it can be None.
-                python_type = f'"{python_type.strip(chr(34))} | None"'
+            python_type = self._optional_python_type(field_def, python_type, omit_empty)
             default = "None" if field_def.default is None else field_def.default
 
         # Determine displayed field name (could be renamed)
@@ -417,7 +456,10 @@ class BotocoreFieldsFormatter:
         field_class_args = []
 
         if default:
-            if (
+            if omit_empty:
+                field_class_args.append("default=None")
+                needs_field_class = True
+            elif (
                 python_type.startswith(("builtins.list[", '"builtins.list['))
                 and default == "None"
             ):
@@ -440,6 +482,40 @@ class BotocoreFieldsFormatter:
             field_line += f" = {field_def.default}"
 
         return field_line
+
+    def _optional_python_type(
+        self,
+        field_def: ModelAttributeDefinition,
+        python_type: str,
+        omit_empty: bool,
+    ) -> str:
+        """
+        Return the type annotation for an optional (not required) field.
+
+        Ordinary optional fields gain ``| None``.  Readonly and renamed
+        optional fields keep their bare type, except a ``Literal`` or an
+        ``omit_empty`` container, whose ``None`` default must be allowed by
+        the annotation.
+
+        Args:
+            field_def: The field definition.
+            python_type: The Python type for the field.
+            omit_empty: Whether the field defaults to ``None`` instead of an
+                empty container.
+
+        Returns:
+            The possibly rewritten type annotation.
+
+        """
+        if not field_def.readonly and not field_def.rename:
+            if python_type.endswith(" | None"):
+                return python_type
+            return f'"{python_type.strip(chr(34))} | None"'
+        if (omit_empty or "Literal[" in python_type) and not python_type.strip(
+            '"'
+        ).endswith(" | None"):
+            return f'"{python_type.strip(chr(34))} | None"'
+        return python_type
 
     def _field_class_args_for(
         self, field_def: ModelAttributeDefinition, field_name: str
@@ -672,6 +748,47 @@ class ModelGenerator(AbstractGenerator):
         self.extra_fields_formatter = ExtraFieldsFormatter(self)
         #: Module-level aliases needed to avoid forward-ref shadowing in list fields
         self.forward_ref_aliases: dict[str, list[str]] = {}
+        #: Cache for :py:meth:`input_reachable_shape_names`; ``None`` until
+        #: first computed.
+        self._input_reachable_shape_names: frozenset[str] | None = None
+
+    def input_reachable_shape_names(self) -> frozenset[str]:
+        """
+        Return the names of all shapes reachable from any operation's input
+        shape through structure, list and map members.
+
+        Botocore shapes can be cyclic, so the walk tracks visited shape names.
+        The result is computed once per generator and cached.
+
+        Side Effects:
+            Caches the result in :py:attr:`_input_reachable_shape_names`.
+
+        Returns:
+            The names of every input-reachable shape, including the
+            operation input shapes themselves.
+
+        """
+        if self._input_reachable_shape_names is not None:
+            return self._input_reachable_shape_names
+        visited: set[str] = set()
+        stack: list[botocore.model.Shape] = []
+        for operation_name in self.service_model.operation_names:
+            input_shape = self.service_model.operation_model(operation_name).input_shape
+            if input_shape is not None:
+                stack.append(input_shape)
+        while stack:
+            shape = stack.pop()
+            if shape.name in visited:
+                continue
+            visited.add(shape.name)
+            if isinstance(shape, botocore.model.StructureShape):
+                stack.extend(shape.members.values())
+            elif isinstance(shape, botocore.model.ListShape):
+                stack.append(shape.member)
+            elif isinstance(shape, botocore.model.MapShape):
+                stack.extend([shape.key, shape.value])
+        self._input_reachable_shape_names = frozenset(visited)
+        return self._input_reachable_shape_names
 
     def register_forward_ref_alias(self, model_name: str, alias_line: str) -> None:
         """
