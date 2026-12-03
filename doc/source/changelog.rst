@@ -1,6 +1,44 @@
 CHANGELOG
 =========
 
+0.37.0 (2026-12-03)
+-------------------
+
+Breaking changes
+^^^^^^^^^^^^^^^^
+
+- An optional list or map field defaults to ``None`` instead of ``[]`` or ``{}`` when its botocore shape has a minimum length of 1 and its model is used in an operation input. Botocore rejects an empty value for these members, so the old default could never be sent. 263 fields in 11 services changed. 127 of them are on models that are also used in responses, so an omitted member read back from AWS is now ``None``. Code that reads, iterates, or appends to these fields needs a ``None`` check.
+- Readonly members are included. ``Route53ResourceRecordSet.ResourceRecords`` defaults to ``None``, so an alias record in a ``ChangeBatch`` no longer sends ``ResourceRecords: []``.
+- Fields with no minimum length, output-only models, and required or overridden fields keep their old default. An explicit ``[]`` or ``{}`` is still sent, and botocore still rejects it.
+
+Enhancements
+^^^^^^^^^^^^
+
+- Added Lambda with ``LambdaFunction`` and ``LambdaEventSourceMapping``. A function's ``VpcConfig``, ``Environment``, ``SnapStart``, and ``Layers`` are typed so ``update()`` round-trips them.
+
+Bugfixes
+^^^^^^^^
+
+- Inspector2 calls that take filter criteria, such as ``CoveredResource.objects.list()`` and ``Finding.objects.list()``, omit filter fields you did not set. On an ``Inspector2Filter`` read from AWS, an unset criterion is ``None`` instead of ``[]``.
+- ``botocraft sync`` generates a service whose name is a Python keyword, such as ``lambda``, as a module that imports.
+
+0.36.7 (2026-12-02)
+-------------------
+
+Enhancements
+^^^^^^^^^^^^
+
+- Rebuilt the generated services against botocore 1.44.18.
+- Added an Inspector2 coverage manager. ``CoveredResource.objects.list()`` and ``list_statistics()`` page through coverage, and ``total_count()`` returns the total.
+- ``Route.IgwFirewall``, ``OpenSearchDomain.CatalogOptions``, and ``Route53ResourceRecordSet.AZAffinity`` are ``IgwFirewallInstance``, ``CatalogOptionsConfig``, and ``AZAffinityConfig``. The AWS names are unchanged, so responses still load.
+- ``tags`` on the ECR, EC2, VM, and machine-image metadata models is ``Tags``, so it no longer shadows ``TagsDictMixin.tags``.
+
+Bugfixes
+^^^^^^^^
+
+- ``botocraft sync`` finishes when a botocore shape refers to itself.
+- ``AgentCoreAgentRuntimeManager.create()`` and ``update()`` omit an empty ``cpuConfigurations``, so an update no longer wipes a runtime's CPU setting.
+
 0.36.6 (2026-11-19)
 -------------------
 
