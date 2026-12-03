@@ -308,12 +308,11 @@ class BotocoreFieldsFormatter:
         has ``min >= 1``, so such a member on an input-reachable shape must be
         left unset rather than defaulting to ``[]`` or ``{}``.  Fields with an
         explicit ``default`` or ``python_type`` override keep their normal
-        default.  Readonly fields are also skipped: here ``readonly`` means
-        ``frozen=True``, and such fields are generated without ``| None``, so
-        they cannot default to ``None``.  This leaves a known exception: a
-        frozen field is still dumped and sent, so route53
-        ``Route53ResourceRecordSet.ResourceRecords`` still defaults to ``[]``
-        and can be sent as ``[]`` for alias records.
+        default.  Readonly fields are included: ``readonly`` only means
+        ``frozen=True``, and a frozen field is still dumped and sent (for
+        example route53 ``Route53ResourceRecordSet.ResourceRecords`` inside a
+        ``ChangeBatch``), so it gains ``| None`` and ``default=None`` alongside
+        ``frozen=True``.
 
         Args:
             field_def: The field definition.
@@ -329,7 +328,6 @@ class BotocoreFieldsFormatter:
         if (
             required
             or field_shape is None
-            or field_def.readonly
             or field_def.default is not None
             or field_def.python_type is not None
         ):

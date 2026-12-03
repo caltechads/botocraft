@@ -146,11 +146,19 @@ def test_required_min1_list_stays_required() -> None:
     assert line == '    mandatory: "builtins.list[str]"'
 
 
-def test_readonly_min1_list_keeps_default_factory() -> None:
+def test_readonly_min1_list_defaults_none() -> None:
     line = _render("Criteria", "names", ModelAttributeDefinition(readonly=True))
-    assert line.startswith('    names: "builtins.list[str]" = Field(')
-    assert "default_factory=list" in line
-    assert "frozen=True" in line
+    assert line == (
+        '    names: "builtins.list[str] | None" = Field(default=None, frozen=True)'
+    )
+    assert "default_factory" not in line
+
+
+def test_readonly_min1_list_on_output_only_shape_keeps_default_factory() -> None:
+    line = _render("Report", "names", ModelAttributeDefinition(readonly=True))
+    assert line == (
+        '    names: "builtins.list[str]" = Field(default_factory=list, frozen=True)'
+    )
 
 
 def test_renamed_min1_list_defaults_none_with_optional_type() -> None:

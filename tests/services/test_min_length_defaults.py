@@ -52,17 +52,17 @@ class GuardResult:
     #: Number of ``min >= 1`` members checked on resolved classes.
     checked: int = 0
     #: ``service.Class.field`` names exempt from the rule because the field
-    #: is required, readonly, or has a ``default``/``python_type`` override in
-    #: the botocraft model definition (mirrors the generator's exemptions).
+    #: is required or has a ``default``/``python_type`` override in the
+    #: botocraft model definition (mirrors the generator's exemptions).
+    #: Readonly (frozen) fields are not exempt.
     exempt: list[str] = field(default_factory=list)
 
 
 def _is_exempt(info: Any, override: Any) -> bool:
-    if info.is_required() or info.frozen:
+    if info.is_required():
         return True
     return override is not None and (
-        override.readonly
-        or override.required
+        override.required
         or override.default is not None
         or override.python_type is not None
     )
