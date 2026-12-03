@@ -214,14 +214,15 @@ field from its botocore shape:
   ``default_factory=list`` or ``default_factory=dict``.  An empty value is
   legal there, and an unset one is still sent as ``[]`` or ``{}``.
 * Output-only shapes are not affected and keep ``default_factory``.
-* Required fields, ``readonly`` fields, and fields with an explicit
-  ``default`` or ``python_type`` override keep their normal default.  For
-  example, Secrets Manager ``SecretsFilter.Values`` is required, so it keeps
-  ``default_factory``.
-* Known exception: ``readonly`` here means ``frozen=True``, and a frozen
-  member is still dumped and sent.  Route 53 ``ResourceRecords`` is excluded
-  by the rule, so it still defaults to ``[]`` and can be sent as ``[]`` for
-  alias records.  This is tracked as a follow-up.
+* Required fields and fields with an explicit ``default`` or ``python_type``
+  override keep their normal default.  For example, Secrets Manager
+  ``SecretsFilter.Values`` is required, so it keeps ``default_factory``.
+* ``readonly`` fields follow the rule too.  ``readonly`` only means
+  ``frozen=True``, and a frozen member is still dumped and sent, so it is
+  generated as ``Field(default=None, frozen=True)`` with ``| None`` in its
+  type.  For example, Route 53 ``Route53ResourceRecordSet.ResourceRecords`` is
+  frozen but is sent in a ``ChangeBatch``, so an alias record leaves it out
+  instead of sending ``[]``.
 
 A shape used as both input and output follows the same rule.  Inspector2
 ``FilterCriteria`` is an input to ``ListFindings`` and the ``criteria`` of an
