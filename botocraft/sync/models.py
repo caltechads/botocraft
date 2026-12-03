@@ -1,3 +1,4 @@
+import keyword
 import re
 from collections import OrderedDict
 from dataclasses import dataclass, field
@@ -853,13 +854,16 @@ class ServiceDefinition(BaseModel):
     def safe_service_name(self) -> str:
         """
         Return a safe version of the service name.  This is used to
-        generate the import path for the service.
+        generate the import path for the service.  Hyphens become underscores,
+        and names that are Python keywords (e.g. ``lambda``) get a trailing
+        underscore so the module is importable.
 
         Returns:
             The safe service name
 
         """
-        return self.name.replace("-", "_")
+        name = self.name.replace("-", "_")
+        return f"{name}_" if keyword.iskeyword(name) else name
 
 
 # ------
