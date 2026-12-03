@@ -4136,7 +4136,7 @@ class AuthenticationMode(Boto3Model):
     Possible options are IAM authentication, password and no password.
     """
 
-    Passwords: "builtins.list[str] | None" = Field(default_factory=list)
+    Passwords: "builtins.list[str] | None" = Field(default=None)
     """
     Specifies the passwords to use for authentication if ``Type`` is set to
     ``password``.

@@ -3453,7 +3453,7 @@ class DescribePackagesFilter(Boto3Model):
     Any field from ``PackageDetails``.
     """
 
-    Value: "builtins.list[str] | None" = Field(default_factory=list)
+    Value: "builtins.list[str] | None" = Field(default=None)
     """
     A non-empty list of values for the specified filter field.
     """

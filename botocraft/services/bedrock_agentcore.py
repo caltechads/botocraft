@@ -1294,7 +1294,7 @@ class MemoryRecordMetadataValue(Boto3Model):
     A string value.
     """
 
-    stringListValue: "builtins.list[str] | None" = Field(default_factory=list)
+    stringListValue: "builtins.list[str] | None" = Field(default=None)
     """
     A list of string values.
     """
@@ -1608,7 +1608,7 @@ class FilterInput(Boto3Model):
     """
 
     eventMetadata: "builtins.list[EventMetadataFilterExpression] | None" = Field(
-        default_factory=list
+        default=None
     )
     """
     Event metadata filter criteria to apply when retrieving events.
@@ -1804,14 +1804,17 @@ class DeletePaymentSessionResponse(Boto3Model):
     Always DELETED for successful hard delete.
     """
 
+
 class MemoryRecordCreateInput(Boto3Model):
     """
     Input structure to create a new memory record.
     """
+
     requestIdentifier: str
     """
     A client-provided identifier for tracking this specific record creation request.
     """
+
     namespaces: "builtins.list[str]"
     """
     A list of namespace identifiers that categorize or group the memory record.
@@ -1832,9 +1835,7 @@ class MemoryRecordCreateInput(Boto3Model):
     The ID of the memory strategy that defines how this memory record is grouped.
     """
 
-    metadata: "dict[str, MemoryRecordMetadataValue] | None" = Field(
-        default_factory=dict
-    )
+    metadata: "dict[str, MemoryRecordMetadataValue] | None" = Field(default=None)
     """
     Metadata key-value pairs to be stored with the memory record.
     """
@@ -1883,6 +1884,7 @@ class MemoryRecordUpdateInput(Boto3Model):
     """
     Input structure to update an existing memory record.
     """
+
     memoryRecordId: str
     """
     The unique ID of the memory record to be updated.
@@ -1897,6 +1899,7 @@ class MemoryRecordUpdateInput(Boto3Model):
     """
     The content to be stored within the memory record.
     """
+
     namespaces: "builtins.list[str] | None" = Field(default_factory=list)
     """
     The updated list of namespace identifiers for categorizing the memory record.
@@ -1908,16 +1911,12 @@ class MemoryRecordUpdateInput(Boto3Model):
 
     This value is used for IAM condition key authorization.
     """
-
     memoryStrategyId: "str | None" = None
     """
     The updated ID of the memory strategy that defines how this memory record is
     grouped.
     """
-
-    metadata: "dict[str, MemoryRecordMetadataValue] | None" = Field(
-        default_factory=dict
-    )
+    metadata: "dict[str, MemoryRecordMetadataValue] | None" = Field(default=None)
     """
     Metadata key-value pairs to be stored with the memory record.
     """

@@ -1338,7 +1338,7 @@ class SignInPolicyType(Boto3Model):
     """
 
     AllowedFirstAuthFactors: "builtins.list[Literal['PASSWORD', 'EMAIL_OTP', 'SMS_OTP', 'WEB_AUTHN', 'SOFTWARE_TOKEN']] | None" = Field(
-        default_factory=list
+        default=None
     )
     """
     The sign-in methods that a user pool supports as the first factor.
@@ -2162,7 +2162,6 @@ class RecoveryOptionType(Boto3Model):
     the user has a verified phone number. The ``admin_only`` option prevents self-
     service account recovery.
     """
-
     Priority: int
     """
     Your priority preference for using the specified attribute in account recovery.
@@ -2174,8 +2173,6 @@ class RecoveryOptionType(Boto3Model):
     """
     The recovery method that this object sets a recovery option for.
     """
-
-
 class AccountRecoverySettingType(Boto3Model):
     """
     The settings for user message delivery in forgot-password operations.
@@ -2184,9 +2181,7 @@ class AccountRecoverySettingType(Boto3Model):
     for admin-only password reset.
     """
 
-    RecoveryMechanisms: "builtins.list[RecoveryOptionType] | None" = Field(
-        default_factory=list
-    )
+    RecoveryMechanisms: "builtins.list[RecoveryOptionType] | None" = Field(default=None)
     """
     The list of options and priorities for user message delivery in forgot-password
     operations.

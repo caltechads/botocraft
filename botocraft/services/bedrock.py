@@ -4522,7 +4522,7 @@ class AutomatedReasoningPolicyWorkflowTypeContent(Boto3Model):
     """
 
     documents: "builtins.list[AutomatedReasoningPolicyBuildWorkflowDocument] | None" = (
-        Field(default_factory=list)
+        Field(default=None)
     )
     """
     The list of documents to be processed in a document ingestion workflow.
@@ -7003,6 +7003,7 @@ class InferenceProfile(InferenceProfileModelMixin, PrimaryBoto3Model):
             The primary key of the model instance.
         """
         return self.inferenceProfileArn
+
     @property
     def arn(self) -> str | None:
         """
@@ -7014,6 +7015,7 @@ class InferenceProfile(InferenceProfileModelMixin, PrimaryBoto3Model):
             The ARN of the model instance.
         """
         return self.inferenceProfileArn
+
     @property
     def name(self) -> str | None:
         """
@@ -7025,6 +7027,7 @@ class InferenceProfile(InferenceProfileModelMixin, PrimaryBoto3Model):
             The name of the model instance.
         """
         return self.inferenceProfileName
+
     def __hash__(self) -> int:
         """
         Return the hash of the model.
@@ -7033,13 +7036,10 @@ class InferenceProfile(InferenceProfileModelMixin, PrimaryBoto3Model):
         :py:attr:`inferenceProfileArn` attribute.
         """
         return hash(self.inferenceProfileArn)
-
-
 class InvocationLogSource(Boto3Model):
     """
     A storage location for invocation logs.
     """
-
     s3Uri: "str | None" = None
     """
     The URI of an invocation log in a bucket.
@@ -7049,17 +7049,15 @@ class RequestMetadataBaseFilters(Boto3Model):
     """
     A mapping of a metadata key to a value that it should or should not equal.
     """
-
-    equals: "dict[str, str] | None" = Field(default_factory=dict)
+    equals: "dict[str, str] | None" = Field(default=None)
     """
     Include results where the key equals the value.
     """
 
-    notEquals: "dict[str, str] | None" = Field(default_factory=dict)
+    notEquals: "dict[str, str] | None" = Field(default=None)
     """
     Include results where the key does not equal the value.
     """
-
 class RequestMetadataFilters(Boto3Model):
     """
     Rules for filtering invocation logs.
@@ -7068,26 +7066,22 @@ class RequestMetadataFilters(Boto3Model):
     equal (a base filter), or a list of base filters that are all applied with ``AND``
     or ``OR`` logical operators
     """
-    equals: "dict[str, str] | None" = Field(default_factory=dict)
+
+    equals: "dict[str, str] | None" = Field(default=None)
     """
     Include results where the key equals the value.
     """
 
-    notEquals: "dict[str, str] | None" = Field(default_factory=dict)
+    notEquals: "dict[str, str] | None" = Field(default=None)
     """
     Include results where the key does not equal the value.
     """
 
-    andAll: "builtins.list[RequestMetadataBaseFilters] | None" = Field(
-        default_factory=list
-    )
+    andAll: "builtins.list[RequestMetadataBaseFilters] | None" = Field(default=None)
     """
     Include results where all of the based filters match.
     """
-
-    orAll: "builtins.list[RequestMetadataBaseFilters] | None" = Field(
-        default_factory=list
-    )
+    orAll: "builtins.list[RequestMetadataBaseFilters] | None" = Field(default=None)
     """
     Include results where any of the base filters match.
     """
@@ -9114,7 +9108,6 @@ class GuardrailTopicPolicyConfig(Boto3Model):
     """
     The tier that your guardrail uses for denied topic filters.
     """
-
 class GuardrailContentFilterConfig(Boto3Model):
     """
     Contains filter strengths for harmful content.
@@ -9178,14 +9171,14 @@ class GuardrailContentFilterConfig(Boto3Model):
     """
 
     inputModalities: "builtins.list[Literal['TEXT', 'IMAGE']] | None" = Field(
-        default_factory=list
+        default=None
     )
     """
     The input modalities selected for the guardrail content filter configuration.
     """
 
     outputModalities: "builtins.list[Literal['TEXT', 'IMAGE']] | None" = Field(
-        default_factory=list
+        default=None
     )
     """
     The output modalities selected for the guardrail content filter configuration.
@@ -9204,7 +9197,6 @@ class GuardrailContentFilterConfig(Boto3Model):
 
     Supported values include:
     """
-
     inputEnabled: "bool | None" = None
     """
     Specifies whether to enable guardrail evaluation on the input.
@@ -9228,7 +9220,6 @@ class GuardrailContentFiltersTierConfig(Boto3Model):
     Consider using a tier that balances performance, accuracy, and compatibility with
     your existing generative AI workflows.
     """
-
     tierName: Literal["CLASSIC", "STANDARD"]
     """
     The tier that your guardrail uses for content filters.
@@ -9276,7 +9267,6 @@ class GuardrailWordConfig(Boto3Model):
 
     Supported values include:
     """
-
     inputEnabled: "bool | None" = None
     """
     Specifies whether to enable guardrail evaluation on the intput.
@@ -9284,7 +9274,6 @@ class GuardrailWordConfig(Boto3Model):
     When disabled, you aren't charged for the evaluation. The evaluation doesn't appear
     in the response.
     """
-
     outputEnabled: "bool | None" = None
     """
     Specifies whether to enable guardrail evaluation on the output.
@@ -9292,11 +9281,11 @@ class GuardrailWordConfig(Boto3Model):
     When disabled, you aren't charged for the evaluation. The evaluation doesn't appear
     in the response.
     """
+
 class GuardrailManagedWordsConfig(Boto3Model):
     """
     The managed word list to configure for the guardrail.
     """
-
     type: Literal["PROFANITY"]
     """
     The managed word type to configure for the guardrail.
@@ -9315,7 +9304,6 @@ class GuardrailManagedWordsConfig(Boto3Model):
 
     Supported values include:
     """
-
     inputEnabled: "bool | None" = None
     """
     Specifies whether to enable guardrail evaluation on the input.
@@ -9331,13 +9319,13 @@ class GuardrailManagedWordsConfig(Boto3Model):
     When disabled, you aren't charged for the evaluation. The evaluation doesn't appear
     in the response.
     """
+
 class GuardrailWordPolicyConfig(Boto3Model):
     """
     Contains details about the word policy to configured for the guardrail.
     """
-    wordsConfig: "builtins.list[GuardrailWordConfig] | None" = Field(
-        default_factory=list
-    )
+
+    wordsConfig: "builtins.list[GuardrailWordConfig] | None" = Field(default=None)
     """
     A list of words to configure for the guardrail.
     """
@@ -9348,12 +9336,10 @@ class GuardrailWordPolicyConfig(Boto3Model):
     """
     A list of managed words to configure for the guardrail.
     """
-
 class GuardrailPiiEntityConfig(Boto3Model):
     """
     The PII entity to configure for the guardrail.
     """
-
     type: Literal[
         "ADDRESS",
         "AGE",
@@ -9409,7 +9395,6 @@ class GuardrailPiiEntityConfig(Boto3Model):
 
     Supported values include:
     """
-
     inputEnabled: "bool | None" = None
     """
     Specifies whether to enable guardrail evaluation on the input.
@@ -9417,7 +9402,6 @@ class GuardrailPiiEntityConfig(Boto3Model):
     When disabled, you aren't charged for the evaluation. The evaluation doesn't appear
     in the response.
     """
-
     outputEnabled: "bool | None" = None
     """
     Specifies whether to enable guardrail evaluation on the output.
@@ -9430,10 +9414,12 @@ class GuardrailRegexConfig(Boto3Model):
     """
     The regular expression to configure for the guardrail.
     """
+
     name: str
     """
     The name of the regular expression to configure for the guardrail.
     """
+
     description: "str | None" = None
     """
     The description of the regular expression to configure for the guardrail.
@@ -9443,25 +9429,23 @@ class GuardrailRegexConfig(Boto3Model):
     """
     The regular expression pattern to configure for the guardrail.
     """
-
     action: Literal["BLOCK", "ANONYMIZE", "NONE"]
     """
     The guardrail action to configure when matching regular expression is detected.
     """
-
     inputAction: "Literal['BLOCK', 'ANONYMIZE', 'NONE'] | None" = None
     """
     Specifies the action to take when harmful content is detected in the input.
 
     Supported values include:
     """
+
     outputAction: "Literal['BLOCK', 'ANONYMIZE', 'NONE'] | None" = None
     """
     Specifies the action to take when harmful content is detected in the output.
 
     Supported values include:
     """
-
     inputEnabled: "bool | None" = None
     """
     Specifies whether to enable guardrail evaluation on the input.
@@ -9469,7 +9453,6 @@ class GuardrailRegexConfig(Boto3Model):
     When disabled, you aren't charged for the evaluation. The evaluation doesn't appear
     in the response.
     """
-
     outputEnabled: "bool | None" = None
     """
     Specifies whether to enable guardrail evaluation on the output.
@@ -9485,14 +9468,13 @@ class GuardrailSensitiveInformationPolicyConfig(Boto3Model):
     """
 
     piiEntitiesConfig: "builtins.list[GuardrailPiiEntityConfig] | None" = Field(
-        default_factory=list
+        default=None
     )
     """
     A list of PII entities to configure to the guardrail.
     """
-    regexesConfig: "builtins.list[GuardrailRegexConfig] | None" = Field(
-        default_factory=list
-    )
+
+    regexesConfig: "builtins.list[GuardrailRegexConfig] | None" = Field(default=None)
     """
     A list of regular expressions to configure to the guardrail.
     """

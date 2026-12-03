@@ -2591,7 +2591,7 @@ class ClaimMatchValueType(Boto3Model):
     The string value to match for.
     """
 
-    matchValueStringList: "builtins.list[str] | None" = Field(default_factory=list)
+    matchValueStringList: "builtins.list[str] | None" = Field(default=None)
     """
     An array of strings to check for a match.
     """
@@ -2800,7 +2800,7 @@ class AllowedWorkloadConfiguration(Boto3Model):
     workloads are AgentCore Gateways.
     """
     hostingEnvironments: "builtins.list[HostingEnvironment] | None" = Field(
-        default_factory=list
+        default=None
     )
     """
     The list of hosting environments whose workloads are allowed to invoke the target.
@@ -2808,7 +2808,7 @@ class AllowedWorkloadConfiguration(Boto3Model):
     At launch, the only supported hosting environment is AgentCore Gateway.
     """
 
-    workloadIdentities: "builtins.list[str] | None" = Field(default_factory=list)
+    workloadIdentities: "builtins.list[str] | None" = Field(default=None)
     """
     The list of workload identities that are allowed to invoke the target.
     """
@@ -2826,24 +2826,24 @@ class CustomJWTAuthorizerConfiguration(Boto3Model):
     metadata for validating incoming tokens.
     """
 
-    allowedAudience: "builtins.list[str] | None" = Field(default_factory=list)
+    allowedAudience: "builtins.list[str] | None" = Field(default=None)
     """
     Represents individual audience values that are validated in the incoming JWT token
     validation process.
     """
 
-    allowedClients: "builtins.list[str] | None" = Field(default_factory=list)
+    allowedClients: "builtins.list[str] | None" = Field(default=None)
     """
     Represents individual client IDs that are validated in the incoming JWT token
     validation process.
     """
 
-    allowedScopes: "builtins.list[str] | None" = Field(default_factory=list)
+    allowedScopes: "builtins.list[str] | None" = Field(default=None)
     """
     An array of scopes that are allowed to access the token.
     """
 
-    advertisedScopeMapping: "dict[str, str] | None" = Field(default_factory=dict)
+    advertisedScopeMapping: "dict[str, str] | None" = Field(default=None)
     """
     A map that associates each scope in ``allowedScopes`` with a corresponding
     advertised scope value.
@@ -2857,7 +2857,7 @@ class CustomJWTAuthorizerConfiguration(Boto3Model):
     """
 
     customClaims: "builtins.list[CustomClaimValidationType] | None" = Field(
-        default_factory=list
+        default=None
     )
     """
     An array of objects that define a custom claim validation name, value, and
@@ -2878,7 +2878,7 @@ class CustomJWTAuthorizerConfiguration(Boto3Model):
     The private endpoint overrides for the custom JWT authorizer configuration.
     """
     certificateConfigurations: "builtins.list[CertificateConfiguration] | None" = Field(
-        default_factory=list
+        default=None
     )
     """
     The private certificate authority (CA) configurations for the identity provider.
@@ -2917,7 +2917,7 @@ class RequestHeaderConfiguration(Boto3Model):
     Configuration for HTTP request headers that will be passed through to the runtime.
     """
 
-    requestHeaderAllowlist: "builtins.list[str] | None" = Field(default_factory=list)
+    requestHeaderAllowlist: "builtins.list[str] | None" = Field(default=None)
     """
     A list of HTTP request headers that are allowed to be passed through to the runtime.
     """
@@ -3741,7 +3741,7 @@ class StringListValidation(Boto3Model):
     """
     Validation for STRINGLIST fields.
     """
-    allowedValues: "builtins.list[str] | None" = Field(default_factory=list)
+    allowedValues: "builtins.list[str] | None" = Field(default=None)
     """
     Allowed values for items in this STRINGLIST field.
     """
@@ -3799,7 +3799,6 @@ class LlmExtractionConfig(Boto3Model):
     Supports built-in operators like LATEST_VALUE or custom natural-language
     instructions.
     """
-
     definition: str
     """
     Description of what this metadata field represents.
@@ -3810,16 +3809,16 @@ class LlmExtractionConfig(Boto3Model):
     Validation rules to constrain extracted values.
     """
 
+
 class ExtractionConfig(Boto3Model):
     """
     Configuration for metadata extraction from conversational content.
     """
+
     llmExtractionConfig: "LlmExtractionConfig | None" = None
     """
     Model-based extraction using a definition and instructions.
     """
-
-
 class MetadataSchemaEntry(Boto3Model):
     """
     A metadata field definition within a strategy's schema.
@@ -3842,6 +3841,7 @@ class MetadataSchemaEntry(Boto3Model):
     Specifies whether the metadata value is extracted by the LLM or passed through
     deterministically from the event.
     """
+
     extractionConfig: "ExtractionConfig | None" = None
     """
     Configuration for extracting this metadata value from conversational content.
@@ -3849,13 +3849,13 @@ class MetadataSchemaEntry(Boto3Model):
     Applicable only if extractionType is LLM inferred.
     """
 
+
 class MemoryRecordSchema(Boto3Model):
     """
     Schema for metadata on memory records generated by a strategy.
     """
-    metadataSchema: "builtins.list[MetadataSchemaEntry] | None" = Field(
-        default_factory=list
-    )
+
+    metadataSchema: "builtins.list[MetadataSchemaEntry] | None" = Field(default=None)
     """
     The metadata field definitions for this strategy.
     """
@@ -4158,7 +4158,7 @@ class NamespaceKeyValidation(Boto3Model):
     provided key-value pairs.
     """
 
-    allowedValues: "builtins.list[str] | None" = Field(default_factory=list)
+    allowedValues: "builtins.list[str] | None" = Field(default=None)
     """
     The allowed values for this namespace variable key.
     """
@@ -4481,7 +4481,7 @@ class Oauth2AuthorizationServerMetadata(Boto3Model):
     """
     The supported response types for the OAuth2 authorization server.
     """
-    tokenEndpointAuthMethods: "builtins.list[str] | None" = Field(default_factory=list)
+    tokenEndpointAuthMethods: "builtins.list[str] | None" = Field(default=None)
     """
     The authentication methods supported by the token endpoint.
 
@@ -4603,14 +4603,14 @@ class PrivateKeyJwtConfig(Boto3Model):
     Valid values are ``RS256``, ``PS256``, and ``ES256``.
     """
 
-    additionalHeaderClaims: "dict[str, str] | None" = Field(default_factory=dict)
+    additionalHeaderClaims: "dict[str, str] | None" = Field(default=None)
     """
     A map of additional claims to include in the JWT client assertion header.
 
     Standard header claims such as ``alg`` and ``typ`` cannot be added.
     """
 
-    additionalPayloadClaims: "dict[str, str] | None" = Field(default_factory=dict)
+    additionalPayloadClaims: "dict[str, str] | None" = Field(default=None)
     """
     A map of additional claims to include in the JWT client assertion payload.
 
@@ -5880,7 +5880,7 @@ class DomainOverride(Boto3Model):
 
     The gateway advertises this domain when a request doesn't select a specific domain.
     """
-    alternateDomains: "builtins.list[str] | None" = Field(default_factory=list)
+    alternateDomains: "builtins.list[str] | None" = Field(default=None)
     """
     Additional public domain names for the gateway, up to 10.
 
@@ -6277,14 +6277,14 @@ class FallbackTriggers(Boto3Model):
     errors.
     """
 
-    statusCodes: "builtins.list[str] | None" = Field(default_factory=list)
+    statusCodes: "builtins.list[str] | None" = Field(default=None)
     """
     The HTTP status codes returned by the target that trigger a fallback.
 
     You can specify the following:
     """
     errors: "builtins.list[Literal['CONNECTION_ERROR', 'FIRST_BYTE_TIMEOUT', 'UNROUTABLE']] | None" = Field(
-        default_factory=list
+        default=None
     )
     """
     The errors that trigger a fallback.
@@ -6970,7 +6970,7 @@ class ConnectorTargetConfiguration(Boto3Model):
     The source configuration identifying which connector to use.
     """
 
-    enabled: "builtins.list[str] | None" = Field(default_factory=list)
+    enabled: "builtins.list[str] | None" = Field(default=None)
     """
     A list of tool names to enable from this connector.
 
@@ -7087,7 +7087,7 @@ class StickinessConfiguration(Boto3Model):
     After this duration of inactivity, the session affinity expires. Valid values range
     from 1 to 86400.
     """
-    compositeIdentifier: "builtins.list[str] | None" = Field(default_factory=list)
+    compositeIdentifier: "builtins.list[str] | None" = Field(default=None)
     """
     Additional headers to include in session affinity routing.
 
@@ -7287,7 +7287,7 @@ class InferenceOperationConfiguration(Boto3Model):
     than the client-facing ``/v1/messages``.
     """
 
-    models: "builtins.list[ModelEntry] | None" = Field(default_factory=list)
+    models: "builtins.list[ModelEntry] | None" = Field(default=None)
     """
     The list of models supported for this operation.
     """
@@ -7312,7 +7312,7 @@ class InferenceProviderTargetConfiguration(Boto3Model):
     """
 
     operations: "builtins.list[InferenceOperationConfiguration] | None" = Field(
-        default_factory=list
+        default=None
     )
     """
     A list of per-operation configurations that map request paths to the models
@@ -7394,7 +7394,7 @@ class OAuthCredentialProvider(Boto3Model):
     These scopes define the level of access requested from the OAuth provider.
     """
 
-    customParameters: "dict[str, str] | None" = Field(default_factory=dict)
+    customParameters: "dict[str, str] | None" = Field(default=None)
     """
     The custom parameters for the OAuth credential provider.
 
@@ -7483,7 +7483,7 @@ class SvidCredentialProvider(Boto3Model):
     the audience that you specify.
     """
 
-    audiences: "builtins.list[str] | None" = Field(default_factory=list)
+    audiences: "builtins.list[str] | None" = Field(default=None)
     """
     The intended recipient of the web identity token.
 
@@ -7570,19 +7570,19 @@ class MetadataConfiguration(Boto3Model):
     and target servers.
     """
 
-    allowedRequestHeaders: "builtins.list[str] | None" = Field(default_factory=list)
+    allowedRequestHeaders: "builtins.list[str] | None" = Field(default=None)
     """
     A list of HTTP headers that are allowed to be propagated from incoming client
     requests to the target.
     """
 
-    allowedQueryParameters: "builtins.list[str] | None" = Field(default_factory=list)
+    allowedQueryParameters: "builtins.list[str] | None" = Field(default=None)
     """
     A list of URL query parameters that are allowed to be propagated from incoming
     gateway URL to the target.
     """
 
-    allowedResponseHeaders: "builtins.list[str] | None" = Field(default_factory=list)
+    allowedResponseHeaders: "builtins.list[str] | None" = Field(default=None)
     """
     A list of HTTP headers that are allowed to be propagated from the target response
     back to the client.
@@ -8412,7 +8412,7 @@ class HarnessManagedMemoryConfiguration(Boto3Model):
     """
 
     strategies: "builtins.list[Literal['SEMANTIC', 'SUMMARIZATION', 'USER_PREFERENCE', 'EPISODIC']] | None" = Field(
-        default_factory=list
+        default=None
     )
     """
     Strategy types to enable.
@@ -10181,14 +10181,14 @@ class SemanticMemoryStrategyInput(Boto3Model):
     """
     The description of the semantic memory strategy.
     """
-    namespaces: "builtins.list[str] | None" = Field(default_factory=list)
+    namespaces: "builtins.list[str] | None" = Field(default=None)
     """
     This is a legacy parameter, use ``namespaceTemplates``.
 
     The namespaces associated with the semantic memory strategy.
     """
 
-    namespaceTemplates: "builtins.list[str] | None" = Field(default_factory=list)
+    namespaceTemplates: "builtins.list[str] | None" = Field(default=None)
     """
     The namespaceTemplates associated with the semantic memory strategy.
     """
@@ -10221,14 +10221,14 @@ class SummaryMemoryStrategyInput(Boto3Model):
     """
     The description of the summary memory strategy.
     """
-    namespaces: "builtins.list[str] | None" = Field(default_factory=list)
+    namespaces: "builtins.list[str] | None" = Field(default=None)
     """
     This is a legacy parameter, use ``namespaceTemplates``.
 
     The namespaces associated with the summary memory strategy.
     """
 
-    namespaceTemplates: "builtins.list[str] | None" = Field(default_factory=list)
+    namespaceTemplates: "builtins.list[str] | None" = Field(default=None)
     """
     The namespaceTemplates associated with the summary memory strategy.
     """
@@ -10261,14 +10261,14 @@ class UserPreferenceMemoryStrategyInput(Boto3Model):
     The description of the user preference memory strategy.
     """
 
-    namespaces: "builtins.list[str] | None" = Field(default_factory=list)
+    namespaces: "builtins.list[str] | None" = Field(default=None)
     """
     This is a legacy parameter, use ``namespaceTemplates``.
 
     The namespaces associated with the user preference memory strategy.
     """
 
-    namespaceTemplates: "builtins.list[str] | None" = Field(default_factory=list)
+    namespaceTemplates: "builtins.list[str] | None" = Field(default=None)
     """
     The namespaceTemplates associated with the user preference memory strategy.
     """
@@ -10452,7 +10452,7 @@ class EpisodicOverrideReflectionConfigurationInput(Boto3Model):
     The model ID to use for the reflection step of the episodic memory strategy.
     """
 
-    namespaces: "builtins.list[str] | None" = Field(default_factory=list)
+    namespaces: "builtins.list[str] | None" = Field(default=None)
     """
     This is a legacy parameter, use ``namespaceTemplates``.
 
@@ -10460,7 +10460,7 @@ class EpisodicOverrideReflectionConfigurationInput(Boto3Model):
     namespaces.
     """
 
-    namespaceTemplates: "builtins.list[str] | None" = Field(default_factory=list)
+    namespaceTemplates: "builtins.list[str] | None" = Field(default=None)
     """
     The namespaceTemplates to use for episodic reflection.
 
@@ -10566,7 +10566,7 @@ class SelfManagedConfigurationInput(Boto3Model):
     """
 
     triggerConditions: "builtins.list[TriggerConditionInput] | None" = Field(
-        default_factory=list
+        default=None
     )
     """
     A list of conditions that trigger memory processing.
@@ -10625,13 +10625,13 @@ class CustomMemoryStrategyInput(Boto3Model):
     The description of the custom memory strategy.
     """
 
-    namespaces: "builtins.list[str] | None" = Field(default_factory=list)
+    namespaces: "builtins.list[str] | None" = Field(default=None)
     """
     This is a legacy parameter, use ``namespaceTemplates``.
 
     The namespaces associated with the custom memory strategy.
     """
-    namespaceTemplates: "builtins.list[str] | None" = Field(default_factory=list)
+    namespaceTemplates: "builtins.list[str] | None" = Field(default=None)
     """
     The namespaceTemplates associated with the custom memory strategy.
     """
@@ -10660,7 +10660,7 @@ class EpisodicReflectionConfigurationInput(Boto3Model):
     An episodic reflection configuration input.
     """
 
-    namespaces: "builtins.list[str] | None" = Field(default_factory=list)
+    namespaces: "builtins.list[str] | None" = Field(default=None)
     """
     This is a legacy parameter, use ``namespaceTemplates``.
 
@@ -10668,7 +10668,7 @@ class EpisodicReflectionConfigurationInput(Boto3Model):
     namespaces.
     """
 
-    namespaceTemplates: "builtins.list[str] | None" = Field(default_factory=list)
+    namespaceTemplates: "builtins.list[str] | None" = Field(default=None)
     """
     The namespaceTemplates over which to create reflections.
 
@@ -10695,14 +10695,14 @@ class EpisodicMemoryStrategyInput(Boto3Model):
     The description of the episodic memory strategy.
     """
 
-    namespaces: "builtins.list[str] | None" = Field(default_factory=list)
+    namespaces: "builtins.list[str] | None" = Field(default=None)
     """
     This is a legacy parameter, use ``namespaceTemplates``.
 
     The namespaces for which to create episodes.
     """
 
-    namespaceTemplates: "builtins.list[str] | None" = Field(default_factory=list)
+    namespaceTemplates: "builtins.list[str] | None" = Field(default=None)
     """
     The namespaceTemplates for which to create episodes.
     """
@@ -10881,7 +10881,7 @@ class ModifySelfManagedConfiguration(Boto3Model):
     """
 
     triggerConditions: "builtins.list[TriggerConditionInput] | None" = Field(
-        default_factory=list
+        default=None
     )
     """
     The updated list of conditions that trigger memory processing.
@@ -10935,14 +10935,14 @@ class ModifyMemoryStrategyInput(Boto3Model):
     The updated description of the memory strategy.
     """
 
-    namespaces: "builtins.list[str] | None" = Field(default_factory=list)
+    namespaces: "builtins.list[str] | None" = Field(default=None)
     """
     This is a legacy parameter, use ``namespaceTemplates``.
 
     The updated namespaces for the memory strategy.
     """
 
-    namespaceTemplates: "builtins.list[str] | None" = Field(default_factory=list)
+    namespaceTemplates: "builtins.list[str] | None" = Field(default=None)
     """
     The updated namespaceTemplates for the memory strategy.
     """
@@ -11228,7 +11228,7 @@ class CustomOauth2ProviderConfigInput(Boto3Model):
     """
 
     certificateConfigurations: "builtins.list[CertificateConfiguration] | None" = Field(
-        default_factory=list
+        default=None
     )
     """
     The private certificate authority (CA) configurations for the identity provider.

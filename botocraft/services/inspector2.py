@@ -1142,55 +1142,55 @@ class FilterCriteria(Boto3Model):
     Details on the criteria used to define the filter.
     """
 
-    findingArn: "builtins.list[StringFilter] | None" = Field(default_factory=list)
+    findingArn: "builtins.list[StringFilter] | None" = Field(default=None)
     """
     Details on the finding ARNs used to filter findings.
     """
 
-    awsAccountId: "builtins.list[StringFilter] | None" = Field(default_factory=list)
+    awsAccountId: "builtins.list[StringFilter] | None" = Field(default=None)
     """
     Details of the Amazon Web Services account IDs used to filter findings.
     """
 
-    findingType: "builtins.list[StringFilter] | None" = Field(default_factory=list)
+    findingType: "builtins.list[StringFilter] | None" = Field(default=None)
     """
     Details on the finding types used to filter findings.
     """
 
-    severity: "builtins.list[StringFilter] | None" = Field(default_factory=list)
+    severity: "builtins.list[StringFilter] | None" = Field(default=None)
     """
     Details on the severity used to filter findings.
     """
-    firstObservedAt: "builtins.list[DateFilter] | None" = Field(default_factory=list)
+    firstObservedAt: "builtins.list[DateFilter] | None" = Field(default=None)
     """
     Details on the date and time a finding was first seen used to filter findings.
     """
-    lastObservedAt: "builtins.list[DateFilter] | None" = Field(default_factory=list)
+    lastObservedAt: "builtins.list[DateFilter] | None" = Field(default=None)
     """
     Details on the date and time a finding was last seen used to filter findings.
     """
 
-    updatedAt: "builtins.list[DateFilter] | None" = Field(default_factory=list)
+    updatedAt: "builtins.list[DateFilter] | None" = Field(default=None)
     """
     Details on the date and time a finding was last updated at used to filter findings.
     """
 
-    findingStatus: "builtins.list[StringFilter] | None" = Field(default_factory=list)
+    findingStatus: "builtins.list[StringFilter] | None" = Field(default=None)
     """
     Details on the finding status types used to filter findings.
     """
 
-    title: "builtins.list[StringFilter] | None" = Field(default_factory=list)
+    title: "builtins.list[StringFilter] | None" = Field(default=None)
     """
     Details on the finding title used to filter findings.
     """
 
-    inspectorScore: "builtins.list[NumberFilter] | None" = Field(default_factory=list)
+    inspectorScore: "builtins.list[NumberFilter] | None" = Field(default=None)
     """
     The Amazon Inspector score to filter on.
     """
 
-    resourceType: "builtins.list[StringFilter] | None" = Field(default_factory=list)
+    resourceType: "builtins.list[StringFilter] | None" = Field(default=None)
     """
     Details on the resource types used to filter findings.
 
@@ -1199,135 +1199,114 @@ class FilterCriteria(Boto3Model):
     ``artifactregistry.googleapis.com/DockerImage``.
     """
 
-    resourceId: "builtins.list[StringFilter] | None" = Field(default_factory=list)
+    resourceId: "builtins.list[StringFilter] | None" = Field(default=None)
     """
     Details on the resource IDs used to filter findings.
     """
 
-    resourceTags: "builtins.list[MapFilter] | None" = Field(default_factory=list)
+    resourceTags: "builtins.list[MapFilter] | None" = Field(default=None)
     """
     Details on the resource tags used to filter findings.
     """
 
-    ec2InstanceImageId: "builtins.list[StringFilter] | None" = Field(
-        default_factory=list
-    )
+    ec2InstanceImageId: "builtins.list[StringFilter] | None" = Field(default=None)
     """
     Details of the Amazon EC2 instance image IDs used to filter findings.
     """
 
-    ec2InstanceVpcId: "builtins.list[StringFilter] | None" = Field(default_factory=list)
+    ec2InstanceVpcId: "builtins.list[StringFilter] | None" = Field(default=None)
     """
     Details of the Amazon EC2 instance VPC IDs used to filter findings.
     """
 
-    ec2InstanceSubnetId: "builtins.list[StringFilter] | None" = Field(
-        default_factory=list
-    )
+    ec2InstanceSubnetId: "builtins.list[StringFilter] | None" = Field(default=None)
     """
     Details of the Amazon EC2 instance subnet IDs used to filter findings.
     """
 
-    ecrImagePushedAt: "builtins.list[DateFilter] | None" = Field(default_factory=list)
+    ecrImagePushedAt: "builtins.list[DateFilter] | None" = Field(default=None)
     """
     Details on the Amazon ECR image push date and time used to filter findings.
     """
-
-    ecrImageArchitecture: "builtins.list[StringFilter] | None" = Field(
-        default_factory=list
-    )
+    ecrImageArchitecture: "builtins.list[StringFilter] | None" = Field(default=None)
     """
     Details of the Amazon ECR image architecture types used to filter findings.
     """
-
-    ecrImageRegistry: "builtins.list[StringFilter] | None" = Field(default_factory=list)
+    ecrImageRegistry: "builtins.list[StringFilter] | None" = Field(default=None)
     """
     Details on the Amazon ECR registry used to filter findings.
     """
 
-    ecrImageRepositoryName: "builtins.list[StringFilter] | None" = Field(
-        default_factory=list
-    )
+    ecrImageRepositoryName: "builtins.list[StringFilter] | None" = Field(default=None)
     """
     Details on the name of the Amazon ECR repository used to filter findings.
     """
 
-    ecrImageTags: "builtins.list[StringFilter] | None" = Field(default_factory=list)
+    ecrImageTags: "builtins.list[StringFilter] | None" = Field(default=None)
     """
     The tags attached to the Amazon ECR container image.
     """
-    ecrImageHash: "builtins.list[StringFilter] | None" = Field(default_factory=list)
+
+    ecrImageHash: "builtins.list[StringFilter] | None" = Field(default=None)
     """
     Details of the Amazon ECR image hashes used to filter findings.
     """
-    ecrImageLastInUseAt: "builtins.list[DateFilter] | None" = Field(
-        default_factory=list
-    )
+
+    ecrImageLastInUseAt: "builtins.list[DateFilter] | None" = Field(default=None)
     """
     Filter criteria indicating when an Amazon ECR image was last used in an Amazon ECS
     cluster task or Amazon EKS cluster pod.
     """
 
-    ecrImageInUseCount: "builtins.list[NumberFilter] | None" = Field(
-        default_factory=list
-    )
+    ecrImageInUseCount: "builtins.list[NumberFilter] | None" = Field(default=None)
     """
     Filter criteria indicating when details for an Amazon ECR image include when an
     Amazon ECR image is in use.
     """
 
-    portRange: "builtins.list[PortRangeFilter] | None" = Field(default_factory=list)
+    portRange: "builtins.list[PortRangeFilter] | None" = Field(default=None)
     """
     Details on the port ranges used to filter findings.
     """
 
-    networkProtocol: "builtins.list[StringFilter] | None" = Field(default_factory=list)
+    networkProtocol: "builtins.list[StringFilter] | None" = Field(default=None)
     """
     Details on network protocol used to filter findings.
     """
 
-    componentId: "builtins.list[StringFilter] | None" = Field(default_factory=list)
+    componentId: "builtins.list[StringFilter] | None" = Field(default=None)
     """
     Details of the component IDs used to filter findings.
     """
 
-    componentType: "builtins.list[StringFilter] | None" = Field(default_factory=list)
+    componentType: "builtins.list[StringFilter] | None" = Field(default=None)
     """
     Details of the component types used to filter findings.
     """
 
-    vulnerabilityId: "builtins.list[StringFilter] | None" = Field(default_factory=list)
+    vulnerabilityId: "builtins.list[StringFilter] | None" = Field(default=None)
     """
     Details on the vulnerability ID used to filter findings.
     """
 
-    vulnerabilitySource: "builtins.list[StringFilter] | None" = Field(
-        default_factory=list
-    )
+    vulnerabilitySource: "builtins.list[StringFilter] | None" = Field(default=None)
     """
     Details on the vulnerability type used to filter findings.
     """
-
-    vendorSeverity: "builtins.list[StringFilter] | None" = Field(default_factory=list)
+    vendorSeverity: "builtins.list[StringFilter] | None" = Field(default=None)
     """
     Details on the vendor severity used to filter findings.
     """
-
-    vulnerablePackages: "builtins.list[PackageFilter] | None" = Field(
-        default_factory=list
-    )
+    vulnerablePackages: "builtins.list[PackageFilter] | None" = Field(default=None)
     """
     Details on the vulnerable packages used to filter findings.
     """
 
-    relatedVulnerabilities: "builtins.list[StringFilter] | None" = Field(
-        default_factory=list
-    )
+    relatedVulnerabilities: "builtins.list[StringFilter] | None" = Field(default=None)
     """
     Details on the related vulnerabilities used to filter findings.
     """
-
-    fixAvailable: "builtins.list[StringFilter] | None" = Field(default_factory=list)
+    fixAvailable: "builtins.list[StringFilter] | None" = Field(default=None)
     """
     Details on whether a fix is available through a version update.
 
@@ -1335,34 +1314,25 @@ class FilterCriteria(Boto3Model):
     some, but not all, of the packages identified in the finding have fixes available
     through updated versions.
     """
-
-    lambdaFunctionName: "builtins.list[StringFilter] | None" = Field(
-        default_factory=list
-    )
+    lambdaFunctionName: "builtins.list[StringFilter] | None" = Field(default=None)
     """
     Filters the list of Amazon Web Services Lambda functions by the name of the
     function.
     """
-
-    lambdaFunctionLayers: "builtins.list[StringFilter] | None" = Field(
-        default_factory=list
-    )
+    lambdaFunctionLayers: "builtins.list[StringFilter] | None" = Field(default=None)
     """
 Filters the list of Amazon Web Services Lambda functions by the function's
 `layers <https://docs.aws.amazon.com/lambda/latest/dg/configuration-layers.html>`_. A Lambda function can have up to five
 layers.
     """
-
-    lambdaFunctionRuntime: "builtins.list[StringFilter] | None" = Field(
-        default_factory=list
-    )
+    lambdaFunctionRuntime: "builtins.list[StringFilter] | None" = Field(default=None)
     """
     Filters the list of Amazon Web Services Lambda functions by the runtime environment
     for the Lambda function.
     """
 
     lambdaFunctionLastModifiedAt: "builtins.list[DateFilter] | None" = Field(
-        default_factory=list
+        default=None
     )
     """
 Filters the list of Amazon Web Services Lambda functions by the date and time that a
@@ -1370,20 +1340,20 @@ user last updated the
 configuration, in `ISO 8601 format <https://www.iso.org/iso-8601-date-and-time-format.html>`_
     """
     lambdaFunctionExecutionRoleArn: "builtins.list[StringFilter] | None" = Field(
-        default_factory=list
+        default=None
     )
     """
     Filters the list of Amazon Web Services Lambda functions by execution role.
     """
 
-    exploitAvailable: "builtins.list[StringFilter] | None" = Field(default_factory=list)
+    exploitAvailable: "builtins.list[StringFilter] | None" = Field(default=None)
     """
     Filters the list of Amazon Web Services Lambda findings by the availability of
     exploits.
     """
 
     codeVulnerabilityDetectorName: "builtins.list[StringFilter] | None" = Field(
-        default_factory=list
+        default=None
     )
     """
     The name of the detector used to identify a code vulnerability in a Lambda function
@@ -1391,7 +1361,7 @@ configuration, in `ISO 8601 format <https://www.iso.org/iso-8601-date-and-time-f
     """
 
     codeVulnerabilityDetectorTags: "builtins.list[StringFilter] | None" = Field(
-        default_factory=list
+        default=None
     )
     """
     The detector type tag associated with the vulnerability used to filter findings.
@@ -1404,172 +1374,149 @@ configuration, in `ISO 8601 format <https://www.iso.org/iso-8601-date-and-time-f
     """
 
     codeVulnerabilityFilePath: "builtins.list[StringFilter] | None" = Field(
-        default_factory=list
+        default=None
     )
     """
     The file path to the file in a Lambda function that contains a code vulnerability
     used to filter findings.
     """
 
-    epssScore: "builtins.list[NumberFilter] | None" = Field(default_factory=list)
+    epssScore: "builtins.list[NumberFilter] | None" = Field(default=None)
     """
     The EPSS score used to filter findings.
     """
 
     codeRepositoryProjectName: "builtins.list[StringFilter] | None" = Field(
-        default_factory=list
+        default=None
     )
     """
     Filter criteria for findings based on the project name in a code repository.
     """
 
     codeRepositoryProviderType: "builtins.list[StringFilter] | None" = Field(
-        default_factory=list
+        default=None
     )
     """
     Filter criteria for findings based on the repository provider type (such as GitHub,
     GitLab, etc.).
     """
-
-    machineImageId: "builtins.list[StringFilter] | None" = Field(default_factory=list)
+    machineImageId: "builtins.list[StringFilter] | None" = Field(default=None)
     """
     The ID of the Amazon Machine Image (AMI) used to filter findings.
     """
 
-    machineImageName: "builtins.list[StringFilter] | None" = Field(default_factory=list)
+    machineImageName: "builtins.list[StringFilter] | None" = Field(default=None)
     """
     The name of the Amazon Machine Image (AMI) used to filter findings.
     """
 
     machineImageOwnerAccountId: "builtins.list[StringFilter] | None" = Field(
-        default_factory=list
+        default=None
     )
     """
     The ID of the Amazon Web Services account that owns the Amazon Machine Image (AMI)
     used to filter findings.
     """
 
-    machineImagePlatform: "builtins.list[StringFilter] | None" = Field(
-        default_factory=list
-    )
+    machineImagePlatform: "builtins.list[StringFilter] | None" = Field(default=None)
     """
     The platform of the Amazon Machine Image (AMI) used to filter findings.
     """
 
-    cloudProvider: "builtins.list[StringFilter] | None" = Field(default_factory=list)
+    cloudProvider: "builtins.list[StringFilter] | None" = Field(default=None)
     """
     Filter criteria for the cloud provider.
     """
-    cloudProviderRegion: "builtins.list[StringFilter] | None" = Field(
-        default_factory=list
-    )
+
+    cloudProviderRegion: "builtins.list[StringFilter] | None" = Field(default=None)
     """
     Filter criteria for the cloud provider region.
     """
-    cloudProviderAccountId: "builtins.list[StringFilter] | None" = Field(
-        default_factory=list
-    )
+
+    cloudProviderAccountId: "builtins.list[StringFilter] | None" = Field(default=None)
     """
     Filter criteria for the cloud provider account ID.
     """
 
-    cloudProviderOrgId: "builtins.list[StringFilter] | None" = Field(
-        default_factory=list
-    )
+    cloudProviderOrgId: "builtins.list[StringFilter] | None" = Field(default=None)
     """
     Filter criteria for the cloud provider organization ID.
     """
 
-    cloudVmImageReference: "builtins.list[StringFilter] | None" = Field(
-        default_factory=list
-    )
+    cloudVmImageReference: "builtins.list[StringFilter] | None" = Field(default=None)
     """
     Filter criteria for the image reference of a VM instance.
     """
 
-    cloudVmNetworkId: "builtins.list[StringFilter] | None" = Field(default_factory=list)
+    cloudVmNetworkId: "builtins.list[StringFilter] | None" = Field(default=None)
     """
     Filter criteria for the network ID of a VM instance.
     """
-
-    cloudVmSubnetIds: "builtins.list[StringFilter] | None" = Field(default_factory=list)
+    cloudVmSubnetIds: "builtins.list[StringFilter] | None" = Field(default=None)
     """
     Filter criteria for the subnet IDs of a VM instance.
     """
-
-    cloudImageRepositoryName: "builtins.list[StringFilter] | None" = Field(
-        default_factory=list
-    )
+    cloudImageRepositoryName: "builtins.list[StringFilter] | None" = Field(default=None)
     """
     Filter criteria for the repository name of a container image.
     """
 
-    cloudImageRegistry: "builtins.list[StringFilter] | None" = Field(
-        default_factory=list
-    )
+    cloudImageRegistry: "builtins.list[StringFilter] | None" = Field(default=None)
     """
     Filter criteria for the registry of a container image.
     """
-
-    cloudImageDigest: "builtins.list[StringFilter] | None" = Field(default_factory=list)
+    cloudImageDigest: "builtins.list[StringFilter] | None" = Field(default=None)
     """
     Filter criteria for the digest of a container image.
     """
-
-    cloudImageTags: "builtins.list[StringFilter] | None" = Field(default_factory=list)
+    cloudImageTags: "builtins.list[StringFilter] | None" = Field(default=None)
     """
     Filter criteria for the tags of a container image.
     """
 
-    cloudImagePushedAt: "builtins.list[DateFilter] | None" = Field(default_factory=list)
+    cloudImagePushedAt: "builtins.list[DateFilter] | None" = Field(default=None)
     """
     Filter criteria for when a container image was pushed.
     """
 
-    cloudImageArchitecture: "builtins.list[StringFilter] | None" = Field(
-        default_factory=list
-    )
+    cloudImageArchitecture: "builtins.list[StringFilter] | None" = Field(default=None)
     """
     Filter criteria for the architecture of a container image.
     """
 
-    cloudImageLastInUseAt: "builtins.list[DateFilter] | None" = Field(
-        default_factory=list
-    )
+    cloudImageLastInUseAt: "builtins.list[DateFilter] | None" = Field(default=None)
     """
     Filter criteria for the last time a container image was in use.
     """
 
-    cloudImageInUseCount: "builtins.list[NumberFilter] | None" = Field(
-        default_factory=list
-    )
+    cloudImageInUseCount: "builtins.list[NumberFilter] | None" = Field(default=None)
     """
     Filter criteria for the in-use count of a container image.
     """
 
     cloudServerlessFunctionName: "builtins.list[StringFilter] | None" = Field(
-        default_factory=list
+        default=None
     )
     """
     Filter criteria for the name of a serverless function.
     """
 
     cloudServerlessFunctionRuntime: "builtins.list[StringFilter] | None" = Field(
-        default_factory=list
+        default=None
     )
     """
     Filter criteria for the runtime of a serverless function.
     """
 
     cloudServerlessFunctionLastModifiedAt: "builtins.list[DateFilter] | None" = Field(
-        default_factory=list
+        default=None
     )
     """
     Filter criteria for when a serverless function was last modified.
     """
 
     cloudServerlessFunctionExecutionRole: "builtins.list[StringFilter] | None" = Field(
-        default_factory=list
+        default=None
     )
     """
     Filter criteria for the execution role of a serverless function.
@@ -3777,6 +3724,7 @@ class Vulnerability(ReadonlyPrimaryBoto3Model):
     An object that contains information about the Amazon Web Services Threat Intel Group
     (ATIG) details for the vulnerability.
     """
+
     vendorSeverity: "str | None" = None
     """
     The severity assigned by the vendor.
@@ -3787,7 +3735,6 @@ class Vulnerability(ReadonlyPrimaryBoto3Model):
     An object that contains the Common Vulnerability Scoring System (CVSS) Version 4
     details for the vulnerability.
     """
-
     cvss3: "Cvss3 | None" = None
     """
     An object that contains the Common Vulnerability Scoring System (CVSS) Version 3
@@ -3798,12 +3745,12 @@ class Vulnerability(ReadonlyPrimaryBoto3Model):
     """
     A list of related vulnerabilities.
     """
-
     cvss2: "Cvss2 | None" = None
     """
     An object that contains the Common Vulnerability Scoring System (CVSS) Version 2
     details for the vulnerability.
     """
+
     vendorCreatedAt: "datetime | None" = None
     """
     The date and time when the vendor created this vulnerability.
@@ -3813,6 +3760,7 @@ class Vulnerability(ReadonlyPrimaryBoto3Model):
     """
     The date and time when the vendor last updated this vulnerability.
     """
+
     sourceUrl: "str | None" = None
     """
     A link to the official source material for this vulnerability.
@@ -3827,10 +3775,12 @@ class Vulnerability(ReadonlyPrimaryBoto3Model):
     """
     An object that contains details on when the exploit was observed.
     """
+
     detectionPlatforms: "builtins.list[str] | None" = Field(default_factory=list)
     """
     Platforms that the vulnerability can be detected on.
     """
+
     epss: "Epss | None" = None
     """
     An object that contains the Exploit Prediction Scoring System (EPSS) score for a
@@ -3857,12 +3807,9 @@ class Vulnerability(ReadonlyPrimaryBoto3Model):
         :py:attr:`id` attribute.
         """
         return hash(self.id)
-
-
 # =======================
 # Request/Response Models
 # =======================
-
 
 class CreateCisTargets(Boto3Model):
     """
@@ -3898,14 +3845,12 @@ class UpdateCisTargets(Boto3Model):
     Updates CIS targets.
     """
 
-    accountIds: "builtins.list[str] | None" = Field(default_factory=list)
+    accountIds: "builtins.list[str] | None" = Field(default=None)
     """
     The target account ids.
     """
 
-    targetResourceTags: "dict[str, builtins.list[str]] | None" = Field(
-        default_factory=dict
-    )
+    targetResourceTags: "dict[str, builtins.list[str]] | None" = Field(default=None)
     """
     The target resource tags.
     """
@@ -3915,6 +3860,8 @@ class UpdateCisScanConfigurationResponse(Boto3Model):
     """
     The CIS scan configuration ARN.
     """
+
+
 class CisStringFilter(Boto3Model):
     """
     The CIS string filter.
@@ -3930,10 +3877,12 @@ class CisStringFilter(Boto3Model):
     The value of the CIS string filter.
     """
 
+
 class TagFilter(Boto3Model):
     """
     The tag filter.
     """
+
     comparison: Literal["EQUALS"]
     """
     The tag filter comparison value.
@@ -3943,31 +3892,30 @@ class TagFilter(Boto3Model):
     """
     The tag filter key.
     """
+
     value: str
     """
     The tag filter value.
     """
+
+
 class ListCisScanConfigurationsFilterCriteria(Boto3Model):
     """
     A list of CIS scan configurations filter criteria.
     """
 
-    scanNameFilters: "builtins.list[CisStringFilter] | None" = Field(
-        default_factory=list
-    )
+    scanNameFilters: "builtins.list[CisStringFilter] | None" = Field(default=None)
     """
     The list of scan name filters.
     """
 
-    targetResourceTagFilters: "builtins.list[TagFilter] | None" = Field(
-        default_factory=list
-    )
+    targetResourceTagFilters: "builtins.list[TagFilter] | None" = Field(default=None)
     """
     The list of target resource tag filters.
     """
 
     scanConfigurationArnFilters: "builtins.list[CisStringFilter] | None" = Field(
-        default_factory=list
+        default=None
     )
     """
     The list of scan configuration ARN filters.
@@ -4103,7 +4051,7 @@ class AmiAggregation(Boto3Model):
     The details that define an aggregation based on Amazon machine images (AMIs).
     """
 
-    amis: "builtins.list[StringFilter] | None" = Field(default_factory=list)
+    amis: "builtins.list[StringFilter] | None" = Field(default=None)
     """
     The IDs of AMIs to aggregate findings for.
     """
@@ -4118,7 +4066,7 @@ class AmiAggregation(Boto3Model):
     The value to sort results by.
     """
     scanSources: "builtins.list[Literal['INSTANCE_SCAN', 'MACHINE_IMAGE_SCAN']] | None" = Field(
-        default_factory=list
+        default=None
     )
     """
     The scan sources to filter the aggregation results by.
@@ -4129,27 +4077,27 @@ class AwsEcrContainerAggregation(Boto3Model):
     An aggregation of information about Amazon ECR containers.
     """
 
-    resourceIds: "builtins.list[StringFilter] | None" = Field(default_factory=list)
+    resourceIds: "builtins.list[StringFilter] | None" = Field(default=None)
     """
     The container resource IDs.
     """
 
-    imageShas: "builtins.list[StringFilter] | None" = Field(default_factory=list)
+    imageShas: "builtins.list[StringFilter] | None" = Field(default=None)
     """
     The image SHA values.
     """
 
-    repositories: "builtins.list[StringFilter] | None" = Field(default_factory=list)
+    repositories: "builtins.list[StringFilter] | None" = Field(default=None)
     """
     The container repositories.
     """
 
-    architectures: "builtins.list[StringFilter] | None" = Field(default_factory=list)
+    architectures: "builtins.list[StringFilter] | None" = Field(default=None)
     """
     The architecture of the containers.
     """
 
-    imageTags: "builtins.list[StringFilter] | None" = Field(default_factory=list)
+    imageTags: "builtins.list[StringFilter] | None" = Field(default=None)
     """
     The image tags.
     """
@@ -4164,12 +4112,12 @@ class AwsEcrContainerAggregation(Boto3Model):
     The value to sort by.
     """
 
-    lastInUseAt: "builtins.list[DateFilter] | None" = Field(default_factory=list)
+    lastInUseAt: "builtins.list[DateFilter] | None" = Field(default=None)
     """
     The last time an Amazon ECR image was used in an Amazon ECS task or Amazon EKS pod.
     """
 
-    inUseCount: "builtins.list[NumberFilter] | None" = Field(default_factory=list)
+    inUseCount: "builtins.list[NumberFilter] | None" = Field(default=None)
     """
     The number of Amazon ECS tasks or Amazon EKS pods where the Amazon ECR container
     image is in use.
@@ -4180,12 +4128,12 @@ class Ec2InstanceAggregation(Boto3Model):
     The details that define an aggregation based on Amazon EC2 instances.
     """
 
-    amis: "builtins.list[StringFilter] | None" = Field(default_factory=list)
+    amis: "builtins.list[StringFilter] | None" = Field(default=None)
     """
     The AMI IDs associated with the Amazon EC2 instances to aggregate findings for.
     """
 
-    operatingSystems: "builtins.list[StringFilter] | None" = Field(default_factory=list)
+    operatingSystems: "builtins.list[StringFilter] | None" = Field(default=None)
     """
     The operating system types to aggregate findings for.
 
@@ -4193,12 +4141,12 @@ class Ec2InstanceAggregation(Boto3Model):
     ``ORACLE_LINUX_7`` and ``ALPINE_LINUX_3_8``.
     """
 
-    instanceIds: "builtins.list[StringFilter] | None" = Field(default_factory=list)
+    instanceIds: "builtins.list[StringFilter] | None" = Field(default=None)
     """
     The Amazon EC2 instance IDs to aggregate findings for.
     """
 
-    instanceTags: "builtins.list[MapFilter] | None" = Field(default_factory=list)
+    instanceTags: "builtins.list[MapFilter] | None" = Field(default=None)
     """
     The Amazon EC2 instance tags to aggregate findings for.
     """
@@ -4247,46 +4195,46 @@ class ImageLayerAggregation(Boto3Model):
     The details that define an aggregation based on container image layers.
     """
 
-    repositories: "builtins.list[StringFilter] | None" = Field(default_factory=list)
+    repositories: "builtins.list[StringFilter] | None" = Field(default=None)
     """
     The repository associated with the container image hosting the layers.
     """
 
-    resourceIds: "builtins.list[StringFilter] | None" = Field(default_factory=list)
+    resourceIds: "builtins.list[StringFilter] | None" = Field(default=None)
     """
     The ID of the container image layer.
     """
 
-    layerHashes: "builtins.list[StringFilter] | None" = Field(default_factory=list)
+    layerHashes: "builtins.list[StringFilter] | None" = Field(default=None)
     """
     The hashes associated with the layers.
     """
 
-    cloudProviders: "builtins.list[StringFilter] | None" = Field(default_factory=list)
+    cloudProviders: "builtins.list[StringFilter] | None" = Field(default=None)
     """
     The cloud providers to aggregate findings for.
 
     Valid values:
     """
 
-    cloudAccountIds: "builtins.list[StringFilter] | None" = Field(default_factory=list)
+    cloudAccountIds: "builtins.list[StringFilter] | None" = Field(default=None)
     """
     The cloud account IDs to aggregate findings for.
     """
 
-    cloudOrgIds: "builtins.list[StringFilter] | None" = Field(default_factory=list)
+    cloudOrgIds: "builtins.list[StringFilter] | None" = Field(default=None)
     """
     The cloud organization IDs to aggregate findings for.
     """
 
-    cloudRegions: "builtins.list[StringFilter] | None" = Field(default_factory=list)
+    cloudRegions: "builtins.list[StringFilter] | None" = Field(default=None)
     """
     The cloud regions to aggregate findings for.
 
     The value format depends on the cloud provider:
     """
 
-    cloudPartitions: "builtins.list[StringFilter] | None" = Field(default_factory=list)
+    cloudPartitions: "builtins.list[StringFilter] | None" = Field(default=None)
     """
     The cloud partitions to aggregate findings for.
 
@@ -4308,7 +4256,7 @@ class PackageAggregation(Boto3Model):
     The details that define an aggregation based on operating system package type.
     """
 
-    packageNames: "builtins.list[StringFilter] | None" = Field(default_factory=list)
+    packageNames: "builtins.list[StringFilter] | None" = Field(default=None)
     """
     The names of packages to aggregate findings on.
     """
@@ -4327,7 +4275,7 @@ class RepositoryAggregation(Boto3Model):
     The details that define an aggregation based on repository.
     """
 
-    repositories: "builtins.list[StringFilter] | None" = Field(default_factory=list)
+    repositories: "builtins.list[StringFilter] | None" = Field(default=None)
     """
     The names of repositories to aggregate findings on.
     """
@@ -4346,12 +4294,12 @@ class TitleAggregation(Boto3Model):
     The details that define an aggregation based on finding title.
     """
 
-    titles: "builtins.list[StringFilter] | None" = Field(default_factory=list)
+    titles: "builtins.list[StringFilter] | None" = Field(default=None)
     """
     The finding titles to aggregate on.
     """
 
-    vulnerabilityIds: "builtins.list[StringFilter] | None" = Field(default_factory=list)
+    vulnerabilityIds: "builtins.list[StringFilter] | None" = Field(default=None)
     """
     The vulnerability IDs of the findings.
     """
@@ -4369,6 +4317,7 @@ class TitleAggregation(Boto3Model):
     """
     The type of finding to aggregate on.
     """
+
     sortOrder: "Literal['ASC', 'DESC'] | None" = None
     """
     The order to sort results by.
@@ -4384,17 +4333,18 @@ class LambdaLayerAggregation(Boto3Model):
     The details that define a findings aggregation based on an Amazon Web Services
     Lambda function's layers.
     """
-    functionNames: "builtins.list[StringFilter] | None" = Field(default_factory=list)
+
+    functionNames: "builtins.list[StringFilter] | None" = Field(default=None)
     """
     The names of the Amazon Web Services Lambda functions associated with the layers.
     """
 
-    resourceIds: "builtins.list[StringFilter] | None" = Field(default_factory=list)
+    resourceIds: "builtins.list[StringFilter] | None" = Field(default=None)
     """
     The resource IDs for the Amazon Web Services Lambda function layers.
     """
 
-    layerArns: "builtins.list[StringFilter] | None" = Field(default_factory=list)
+    layerArns: "builtins.list[StringFilter] | None" = Field(default=None)
     """
     The Amazon Resource Name (ARN) of the Amazon Web Services Lambda function layer.
     """
@@ -4403,7 +4353,6 @@ class LambdaLayerAggregation(Boto3Model):
     """
     The order to use for sorting the results.
     """
-
     sortBy: "Literal['CRITICAL', 'HIGH', 'ALL'] | None" = None
     """
     The finding severity to use for sorting the results.
@@ -4415,27 +4364,26 @@ class LambdaFunctionAggregation(Boto3Model):
     functions.
     """
 
-    resourceIds: "builtins.list[StringFilter] | None" = Field(default_factory=list)
+    resourceIds: "builtins.list[StringFilter] | None" = Field(default=None)
     """
     The resource IDs to include in the aggregation results.
     """
 
-    functionNames: "builtins.list[StringFilter] | None" = Field(default_factory=list)
+    functionNames: "builtins.list[StringFilter] | None" = Field(default=None)
     """
     The Amazon Web Services Lambda function names to include in the aggregation results.
     """
 
-    runtimes: "builtins.list[StringFilter] | None" = Field(default_factory=list)
+    runtimes: "builtins.list[StringFilter] | None" = Field(default=None)
     """
     Returns findings aggregated by Amazon Web Services Lambda function runtime
     environments.
     """
 
-    functionTags: "builtins.list[MapFilter] | None" = Field(default_factory=list)
+    functionTags: "builtins.list[MapFilter] | None" = Field(default=None)
     """
     The tags to include in the aggregation results.
     """
-
     sortOrder: "Literal['ASC', 'DESC'] | None" = None
     """
     The order to use for sorting the results.
@@ -4451,12 +4399,12 @@ class CodeRepositoryAggregation(Boto3Model):
     The details that define an aggregation based on code repositories.
     """
 
-    projectNames: "builtins.list[StringFilter] | None" = Field(default_factory=list)
+    projectNames: "builtins.list[StringFilter] | None" = Field(default=None)
     """
     The project names to include in the aggregation results.
     """
 
-    providerTypes: "builtins.list[StringFilter] | None" = Field(default_factory=list)
+    providerTypes: "builtins.list[StringFilter] | None" = Field(default=None)
     """
     The repository provider types to include in the aggregation results.
     """
@@ -4472,7 +4420,7 @@ class CodeRepositoryAggregation(Boto3Model):
     The value to sort results by in the code repository aggregation.
     """
 
-    resourceIds: "builtins.list[StringFilter] | None" = Field(default_factory=list)
+    resourceIds: "builtins.list[StringFilter] | None" = Field(default=None)
     """
     The resource IDs to include in the aggregation results.
     """
@@ -4482,53 +4430,51 @@ class VmInstanceAggregation(Boto3Model):
     An aggregation of information about VM instances.
     """
 
-    resourceIds: "builtins.list[StringFilter] | None" = Field(default_factory=list)
+    resourceIds: "builtins.list[StringFilter] | None" = Field(default=None)
     """
     The resource IDs to aggregate findings for.
     """
 
-    operatingSystems: "builtins.list[StringFilter] | None" = Field(default_factory=list)
+    operatingSystems: "builtins.list[StringFilter] | None" = Field(default=None)
     """
     The operating systems to aggregate findings for.
     """
 
-    instanceTags: "builtins.list[MapFilter] | None" = Field(default_factory=list)
+    instanceTags: "builtins.list[MapFilter] | None" = Field(default=None)
     """
     The instance tags to aggregate findings for.
     """
 
-    vmImageReferences: "builtins.list[StringFilter] | None" = Field(
-        default_factory=list
-    )
+    vmImageReferences: "builtins.list[StringFilter] | None" = Field(default=None)
     """
     The VM image references to aggregate findings for.
     """
 
-    cloudProviders: "builtins.list[StringFilter] | None" = Field(default_factory=list)
+    cloudProviders: "builtins.list[StringFilter] | None" = Field(default=None)
     """
     The cloud providers to aggregate findings for.
 
     Valid values:
     """
 
-    cloudPartitions: "builtins.list[StringFilter] | None" = Field(default_factory=list)
+    cloudPartitions: "builtins.list[StringFilter] | None" = Field(default=None)
     """
     The cloud partitions to aggregate findings for.
 
     Valid values:
     """
-    cloudRegions: "builtins.list[StringFilter] | None" = Field(default_factory=list)
+    cloudRegions: "builtins.list[StringFilter] | None" = Field(default=None)
     """
     The cloud regions to aggregate findings for.
 
     The value format depends on the cloud provider:
     """
-    cloudOrgIds: "builtins.list[StringFilter] | None" = Field(default_factory=list)
+    cloudOrgIds: "builtins.list[StringFilter] | None" = Field(default=None)
     """
     The cloud organization IDs to aggregate findings for.
     """
 
-    cloudAccountIds: "builtins.list[StringFilter] | None" = Field(default_factory=list)
+    cloudAccountIds: "builtins.list[StringFilter] | None" = Field(default=None)
     """
     The cloud account IDs to aggregate findings for.
     """
@@ -4550,70 +4496,70 @@ class ContainerImageAggregation(Boto3Model):
     An aggregation of information about container images.
     """
 
-    resourceIds: "builtins.list[StringFilter] | None" = Field(default_factory=list)
+    resourceIds: "builtins.list[StringFilter] | None" = Field(default=None)
     """
     The resource IDs to aggregate findings for.
     """
 
-    imageDigests: "builtins.list[StringFilter] | None" = Field(default_factory=list)
+    imageDigests: "builtins.list[StringFilter] | None" = Field(default=None)
     """
     The image digests to aggregate findings for.
     """
-    repositories: "builtins.list[StringFilter] | None" = Field(default_factory=list)
+    repositories: "builtins.list[StringFilter] | None" = Field(default=None)
     """
     The image repositories to aggregate findings for.
     """
 
-    registries: "builtins.list[StringFilter] | None" = Field(default_factory=list)
+    registries: "builtins.list[StringFilter] | None" = Field(default=None)
     """
     The image registries to aggregate findings for.
     """
 
-    architectures: "builtins.list[StringFilter] | None" = Field(default_factory=list)
+    architectures: "builtins.list[StringFilter] | None" = Field(default=None)
     """
     The image architectures to aggregate findings for.
     """
 
-    imageTags: "builtins.list[StringFilter] | None" = Field(default_factory=list)
+    imageTags: "builtins.list[StringFilter] | None" = Field(default=None)
     """
     The image tags to aggregate findings for.
     """
-    cloudProviders: "builtins.list[StringFilter] | None" = Field(default_factory=list)
+    cloudProviders: "builtins.list[StringFilter] | None" = Field(default=None)
     """
     The cloud providers to aggregate findings for.
 
     Valid values:
     """
 
-    cloudPartitions: "builtins.list[StringFilter] | None" = Field(default_factory=list)
+    cloudPartitions: "builtins.list[StringFilter] | None" = Field(default=None)
     """
     The cloud partitions to aggregate findings for.
 
     Valid values:
     """
 
-    cloudRegions: "builtins.list[StringFilter] | None" = Field(default_factory=list)
+    cloudRegions: "builtins.list[StringFilter] | None" = Field(default=None)
     """
     The cloud regions to aggregate findings for.
 
     The value format depends on the cloud provider:
     """
 
-    cloudOrgIds: "builtins.list[StringFilter] | None" = Field(default_factory=list)
+    cloudOrgIds: "builtins.list[StringFilter] | None" = Field(default=None)
     """
     The cloud organization IDs to aggregate findings for.
     """
 
-    cloudAccountIds: "builtins.list[StringFilter] | None" = Field(default_factory=list)
+    cloudAccountIds: "builtins.list[StringFilter] | None" = Field(default=None)
     """
     The cloud account IDs to aggregate findings for.
     """
-    lastInUseAt: "builtins.list[DateFilter] | None" = Field(default_factory=list)
+    lastInUseAt: "builtins.list[DateFilter] | None" = Field(default=None)
     """
     The last in-use timestamps to aggregate findings for.
     """
 
-    inUseCount: "builtins.list[NumberFilter] | None" = Field(default_factory=list)
+    inUseCount: "builtins.list[NumberFilter] | None" = Field(default=None)
     """
     The in-use counts to aggregate findings for.
     """
@@ -4636,52 +4582,52 @@ class ServerlessFunctionAggregation(Boto3Model):
     An aggregation of information about serverless functions.
     """
 
-    resourceIds: "builtins.list[StringFilter] | None" = Field(default_factory=list)
+    resourceIds: "builtins.list[StringFilter] | None" = Field(default=None)
     """
     The resource IDs to aggregate findings for.
     """
 
-    functionNames: "builtins.list[StringFilter] | None" = Field(default_factory=list)
+    functionNames: "builtins.list[StringFilter] | None" = Field(default=None)
     """
     The function names to aggregate findings for.
     """
 
-    runtimes: "builtins.list[StringFilter] | None" = Field(default_factory=list)
+    runtimes: "builtins.list[StringFilter] | None" = Field(default=None)
     """
     The runtimes to aggregate findings for.
     """
 
-    functionTags: "builtins.list[MapFilter] | None" = Field(default_factory=list)
+    functionTags: "builtins.list[MapFilter] | None" = Field(default=None)
     """
     The function tags to aggregate findings for.
     """
-    cloudProviders: "builtins.list[StringFilter] | None" = Field(default_factory=list)
+    cloudProviders: "builtins.list[StringFilter] | None" = Field(default=None)
     """
     The cloud providers to aggregate findings for.
 
     Valid values:
     """
 
-    cloudPartitions: "builtins.list[StringFilter] | None" = Field(default_factory=list)
+    cloudPartitions: "builtins.list[StringFilter] | None" = Field(default=None)
     """
     The cloud partitions to aggregate findings for.
 
     Valid values:
     """
 
-    cloudRegions: "builtins.list[StringFilter] | None" = Field(default_factory=list)
+    cloudRegions: "builtins.list[StringFilter] | None" = Field(default=None)
     """
     The cloud regions to aggregate findings for.
 
     The value format depends on the cloud provider:
     """
 
-    cloudOrgIds: "builtins.list[StringFilter] | None" = Field(default_factory=list)
+    cloudOrgIds: "builtins.list[StringFilter] | None" = Field(default=None)
     """
     The cloud organization IDs to aggregate findings for.
     """
 
-    cloudAccountIds: "builtins.list[StringFilter] | None" = Field(default_factory=list)
+    cloudAccountIds: "builtins.list[StringFilter] | None" = Field(default=None)
     """
     The cloud account IDs to aggregate findings for.
     """
@@ -5647,6 +5593,7 @@ class AggregationResponse(Boto3Model):
     """
     An object that contains details about an aggregation response based on VM instances.
     """
+
     containerImageAggregation: "ContainerImageAggregationResponse | None" = None
     """
     An object that contains details about an aggregation response based on container
@@ -5718,7 +5665,6 @@ class FindingDetail(Boto3Model):
     """
     Details of the vulnerability identified in a finding.
     """
-
     findingArn: "str | None" = None
     """
     The finding ARN that the vulnerability details are associated with.
@@ -5734,7 +5680,6 @@ class FindingDetail(Boto3Model):
     """
     The risk score of the vulnerability.
     """
-
     evidences: "builtins.list[Evidence] | None" = Field(default_factory=list)
     """
     Information on the evidence of the vulnerability.
@@ -5770,7 +5715,6 @@ class FindingDetail(Boto3Model):
     """
     The Exploit Prediction Scoring System (EPSS) score of the vulnerability.
     """
-
 class FindingDetailsError(Boto3Model):
     """
     Details about an error encountered when trying to return vulnerability data for a
@@ -5793,7 +5737,6 @@ class FindingDetailsError(Boto3Model):
     """
     The error message.
     """
-
 
 class BatchGetFindingDetailsResponse(Boto3Model):
     findingDetails: "builtins.list[FindingDetail] | None" = Field(default_factory=list)
@@ -5820,6 +5763,8 @@ class CoverageStringFilter(Boto3Model):
     """
     The value to compare strings on.
     """
+
+
 class CoverageMapFilter(Boto3Model):
     """
     Contains details of a coverage map filter.
@@ -5829,7 +5774,6 @@ class CoverageMapFilter(Boto3Model):
     """
     The operator to compare coverage on.
     """
-
     key: str
     """
     The tag key associated with the coverage map filter.
@@ -5874,108 +5818,88 @@ class CoverageFilterCriteria(Boto3Model):
     """
     A structure that identifies filter criteria for ``GetCoverageStatistics``.
     """
-    scanStatusCode: "builtins.list[CoverageStringFilter] | None" = Field(
-        default_factory=list
-    )
+
+    scanStatusCode: "builtins.list[CoverageStringFilter] | None" = Field(default=None)
     """
     The scan status code to filter on.
 
     Valid values are: ``ValidationException``, ``InternalServerException``,
     ``ResourceNotFoundException``, ``BadRequestException``, and ``ThrottlingException``.
     """
-    scanStatusReason: "builtins.list[CoverageStringFilter] | None" = Field(
-        default_factory=list
-    )
+    scanStatusReason: "builtins.list[CoverageStringFilter] | None" = Field(default=None)
     """
     The scan status reason to filter on.
     """
-
-    accountId: "builtins.list[CoverageStringFilter] | None" = Field(
-        default_factory=list
-    )
+    accountId: "builtins.list[CoverageStringFilter] | None" = Field(default=None)
     """
     An array of Amazon Web Services account IDs to return coverage statistics for.
     """
-
-    resourceId: "builtins.list[CoverageStringFilter] | None" = Field(
-        default_factory=list
-    )
+    resourceId: "builtins.list[CoverageStringFilter] | None" = Field(default=None)
     """
     An array of Amazon Web Services resource IDs to return coverage statistics for.
     """
-
-    resourceType: "builtins.list[CoverageStringFilter] | None" = Field(
-        default_factory=list
-    )
+    resourceType: "builtins.list[CoverageStringFilter] | None" = Field(default=None)
     """
     An array of resource types to return coverage statistics for.
 
     Valid values:
     """
-
-    scanType: "builtins.list[CoverageStringFilter] | None" = Field(default_factory=list)
+    scanType: "builtins.list[CoverageStringFilter] | None" = Field(default=None)
     """
     An array of Amazon Inspector scan types to return coverage statistics for.
     """
 
     ecrRepositoryName: "builtins.list[CoverageStringFilter] | None" = Field(
-        default_factory=list
+        default=None
     )
     """
     The Amazon ECR repository name to filter on.
     """
 
-    ecrImageTags: "builtins.list[CoverageStringFilter] | None" = Field(
-        default_factory=list
-    )
+    ecrImageTags: "builtins.list[CoverageStringFilter] | None" = Field(default=None)
     """
     The Amazon ECR image tags to filter on.
     """
 
-    ec2InstanceTags: "builtins.list[CoverageMapFilter] | None" = Field(
-        default_factory=list
-    )
+    ec2InstanceTags: "builtins.list[CoverageMapFilter] | None" = Field(default=None)
     """
     The Amazon EC2 instance tags to filter on.
     """
+
     lambdaFunctionName: "builtins.list[CoverageStringFilter] | None" = Field(
-        default_factory=list
+        default=None
     )
     """
     Returns coverage statistics for Amazon Web Services Lambda functions filtered by
     function names.
     """
-    lambdaFunctionTags: "builtins.list[CoverageMapFilter] | None" = Field(
-        default_factory=list
-    )
+
+    lambdaFunctionTags: "builtins.list[CoverageMapFilter] | None" = Field(default=None)
     """
     Returns coverage statistics for Amazon Web Services Lambda functions filtered by
     tag.
     """
+
     lambdaFunctionRuntime: "builtins.list[CoverageStringFilter] | None" = Field(
-        default_factory=list
+        default=None
     )
     """
     Returns coverage statistics for Amazon Web Services Lambda functions filtered by
     runtime.
     """
 
-    machineImageTags: "builtins.list[CoverageMapFilter] | None" = Field(
-        default_factory=list
-    )
+    machineImageTags: "builtins.list[CoverageMapFilter] | None" = Field(default=None)
     """
     The machine image tags to filter coverage results by.
     """
 
-    lastScannedAt: "builtins.list[CoverageDateFilter] | None" = Field(
-        default_factory=list
-    )
+    lastScannedAt: "builtins.list[CoverageDateFilter] | None" = Field(default=None)
     """
     Filters Amazon Web Services resources based on whether Amazon Inspector has checked
     them for vulnerabilities within the specified time range.
     """
 
-    scanMode: "builtins.list[CoverageStringFilter] | None" = Field(default_factory=list)
+    scanMode: "builtins.list[CoverageStringFilter] | None" = Field(default=None)
     """
     The filter to search for Amazon EC2 instance coverage by scan mode.
 
@@ -5983,36 +5907,33 @@ class CoverageFilterCriteria(Boto3Model):
     ``EC2_INSPECTOR_AGENT_BASED``.
     """
 
-    imagePulledAt: "builtins.list[CoverageDateFilter] | None" = Field(
-        default_factory=list
-    )
+    imagePulledAt: "builtins.list[CoverageDateFilter] | None" = Field(default=None)
     """
     The date an image was last pulled at.
     """
-
     ecrImageLastInUseAt: "builtins.list[CoverageDateFilter] | None" = Field(
-        default_factory=list
+        default=None
     )
     """
     The Amazon ECR image that was last in use.
     """
 
     ecrImageInUseCount: "builtins.list[CoverageNumberFilter] | None" = Field(
-        default_factory=list
+        default=None
     )
     """
     The number of Amazon ECR images in use.
     """
 
     codeRepositoryProjectName: "builtins.list[CoverageStringFilter] | None" = Field(
-        default_factory=list
+        default=None
     )
     """
     Filter criteria for code repositories based on project name.
     """
 
     codeRepositoryProviderType: "builtins.list[CoverageStringFilter] | None" = Field(
-        default_factory=list
+        default=None
     )
     """
     Filter criteria for code repositories based on provider type (such as GitHub,
@@ -6020,7 +5941,7 @@ class CoverageFilterCriteria(Boto3Model):
     """
 
     codeRepositoryProviderTypeVisibility: "builtins.list[CoverageStringFilter] | None" = Field(
-        default_factory=list
+        default=None
     )
     """
     Filter criteria for code repositories based on visibility setting (public or
@@ -6028,15 +5949,13 @@ class CoverageFilterCriteria(Boto3Model):
     """
 
     lastScannedCommitId: "builtins.list[CoverageStringFilter] | None" = Field(
-        default_factory=list
+        default=None
     )
     """
     Filter criteria for code repositories based on the ID of the last scanned commit.
     """
 
-    cloudProvider: "builtins.list[CoverageStringFilter] | None" = Field(
-        default_factory=list
-    )
+    cloudProvider: "builtins.list[CoverageStringFilter] | None" = Field(default=None)
     """
     The cloud provider to filter coverage results by.
 
@@ -6044,7 +5963,7 @@ class CoverageFilterCriteria(Boto3Model):
     """
 
     cloudProviderAccountId: "builtins.list[CoverageStringFilter] | None" = Field(
-        default_factory=list
+        default=None
     )
     """
     The cloud provider account ID to filter coverage results by.
@@ -6053,7 +5972,7 @@ class CoverageFilterCriteria(Boto3Model):
     """
 
     cloudProviderRegion: "builtins.list[CoverageStringFilter] | None" = Field(
-        default_factory=list
+        default=None
     )
     """
     The cloud provider region to filter coverage results by.
@@ -6061,57 +5980,55 @@ class CoverageFilterCriteria(Boto3Model):
     The value format depends on the cloud provider:
     """
 
-    cloudVmInstanceTags: "builtins.list[CoverageMapFilter] | None" = Field(
-        default_factory=list
-    )
+    cloudVmInstanceTags: "builtins.list[CoverageMapFilter] | None" = Field(default=None)
     """
     The cloud VM instance tags to filter coverage results by.
     """
 
     cloudContainerImageTags: "builtins.list[CoverageStringFilter] | None" = Field(
-        default_factory=list
+        default=None
     )
     """
     The cloud container image tags to filter coverage results by.
     """
 
     cloudContainerRepositoryName: "builtins.list[CoverageStringFilter] | None" = Field(
-        default_factory=list
+        default=None
     )
     """
     The cloud container repository name to filter coverage results by.
     """
 
     cloudContainerRegistryName: "builtins.list[CoverageStringFilter] | None" = Field(
-        default_factory=list
+        default=None
     )
     """
     The cloud container registry name to filter coverage results by.
     """
 
     cloudServerlessFunctionName: "builtins.list[CoverageStringFilter] | None" = Field(
-        default_factory=list
+        default=None
     )
     """
     The cloud serverless function name to filter coverage results by.
     """
 
     cloudServerlessFunctionRuntime: "builtins.list[CoverageStringFilter] | None" = (
-        Field(default_factory=list)
+        Field(default=None)
     )
     """
     The cloud serverless function runtime to filter coverage results by.
     """
 
     cloudServerlessFunctionTags: "builtins.list[CoverageMapFilter] | None" = Field(
-        default_factory=list
+        default=None
     )
     """
     The cloud serverless function tags to filter coverage results by.
     """
 
     cloudProviderOrgId: "builtins.list[CoverageStringFilter] | None" = Field(
-        default_factory=list
+        default=None
     )
     """
     The cloud provider organization ID to filter coverage results by.

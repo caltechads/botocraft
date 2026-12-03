@@ -670,7 +670,7 @@ class OutputArtifact(Boto3Model):
     The name of the output of an artifact, such as "My App".
     """
 
-    files: "builtins.list[str] | None" = Field(default_factory=list)
+    files: "builtins.list[str] | None" = Field(default=None)
     """
     The files that you want to associate with the output artifact that will be exported
     from the compute action.
@@ -725,7 +725,7 @@ class ActionDeclaration(Boto3Model):
     User Guide*.
     """
 
-    commands: "builtins.list[str] | None" = Field(default_factory=list)
+    commands: "builtins.list[str] | None" = Field(default=None)
     """
     The shell commands to run with your compute action in CodePipeline.
 
@@ -746,7 +746,7 @@ class ActionDeclaration(Boto3Model):
     artifact.
     """
 
-    outputVariables: "builtins.list[str] | None" = Field(default_factory=list)
+    outputVariables: "builtins.list[str] | None" = Field(default=None)
     """
     The list of variables that are to be exported from the compute action.
 
@@ -779,7 +779,7 @@ only to the manual approval ActionType.
     """
 
     environmentVariables: "builtins.list[EnvironmentVariable] | None" = Field(
-        default_factory=list
+        default=None
     )
     """
     The environment variables for the action.
@@ -823,7 +823,7 @@ class FailureConditions(Boto3Model):
     configured retry mode.
     """
 
-    conditions: "builtins.list[Condition] | None" = Field(default_factory=list)
+    conditions: "builtins.list[Condition] | None" = Field(default=None)
     """
     The conditions that are configured as failure conditions.
 
@@ -980,12 +980,12 @@ class GitTagFilterCriteria(Boto3Model):
     The Git tags specified as filter criteria for whether a Git tag repository event
     will start the pipeline.
     """
-    includes: "builtins.list[str] | None" = Field(default_factory=list)
+    includes: "builtins.list[str] | None" = Field(default=None)
     """
     The list of patterns of Git tags that, when pushed, are to be included as criteria
     that starts the pipeline.
     """
-    excludes: "builtins.list[str] | None" = Field(default_factory=list)
+    excludes: "builtins.list[str] | None" = Field(default=None)
     """
     The list of patterns of Git tags that, when pushed, are to be excluded from starting
     the pipeline.
@@ -994,12 +994,12 @@ class GitBranchFilterCriteria(Boto3Model):
     """
     The Git repository branches specified as filter criteria to start the pipeline.
     """
-    includes: "builtins.list[str] | None" = Field(default_factory=list)
+    includes: "builtins.list[str] | None" = Field(default=None)
     """
     The list of patterns of Git branches that, when a commit is pushed, are to be
     included as criteria that starts the pipeline.
     """
-    excludes: "builtins.list[str] | None" = Field(default_factory=list)
+    excludes: "builtins.list[str] | None" = Field(default=None)
     """
     The list of patterns of Git branches that, when a commit is pushed, are to be
     excluded from starting the pipeline.
@@ -1008,13 +1008,13 @@ class GitFilePathFilterCriteria(Boto3Model):
     """
     The Git repository file paths specified as filter criteria to start the pipeline.
     """
-    includes: "builtins.list[str] | None" = Field(default_factory=list)
+    includes: "builtins.list[str] | None" = Field(default=None)
     """
     The list of patterns of Git repository file paths that, when a commit is pushed, are
     to be included as criteria that starts the pipeline.
     """
 
-    excludes: "builtins.list[str] | None" = Field(default_factory=list)
+    excludes: "builtins.list[str] | None" = Field(default=None)
     """
     The list of patterns of Git repository file paths that, when a commit is pushed, are
     to be excluded from starting the pipeline.
@@ -1055,7 +1055,7 @@ class GitPullRequestFilter(Boto3Model):
     """
 
     events: "builtins.list[Literal['OPEN', 'UPDATED', 'CLOSED']] | None" = Field(
-        default_factory=list
+        default=None
     )
     """
     The field that specifies which pull request events to filter on (OPEN, UPDATED,
@@ -1088,15 +1088,14 @@ class GitConfiguration(Boto3Model):
 
     The trigger configuration will start the pipeline upon the specified change only.
     """
-    push: "builtins.list[GitPushFilter] | None" = Field(default_factory=list)
+
+    push: "builtins.list[GitPushFilter] | None" = Field(default=None)
     """
     The field where the repository event that will start the pipeline, such as pushing
     Git tags, is specified with details.
     """
 
-    pullRequest: "builtins.list[GitPullRequestFilter] | None" = Field(
-        default_factory=list
-    )
+    pullRequest: "builtins.list[GitPullRequestFilter] | None" = Field(default=None)
     """
     The field where the repository event that will start the pipeline is specified as
     pull requests.
@@ -1988,13 +1987,13 @@ class JobWorkerExecutorConfiguration(Boto3Model):
     executor.
     """
 
-    pollingAccounts: "builtins.list[str] | None" = Field(default_factory=list)
+    pollingAccounts: "builtins.list[str] | None" = Field(default=None)
     """
     The accounts in which the job worker is configured and might poll for jobs as part
     of the action execution.
     """
 
-    pollingServicePrincipals: "builtins.list[str] | None" = Field(default_factory=list)
+    pollingServicePrincipals: "builtins.list[str] | None" = Field(default=None)
     """
     The service Principals in which the job worker is configured and might poll for jobs
     as part of the action execution.

@@ -446,7 +446,7 @@ class ParameterStringFilter(Boto3Model):
     ``OneLevel``.)
     """
 
-    Values: "builtins.list[str] | None" = Field(default_factory=list)
+    Values: "builtins.list[str] | None" = Field(default=None)
     """
     The value you want to search for.
     """

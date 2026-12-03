@@ -1959,14 +1959,14 @@ class CloudWatchAlarmTagsPropagation(Boto3Model):
     Set to ``false`` to stop including them.
     """
 
-    IncludedTagKeys: "builtins.list[str] | None" = Field(default_factory=list)
+    IncludedTagKeys: "builtins.list[str] | None" = Field(default=None)
     """
     The tag keys to include.
 
     Only the alarm's tags with these keys are included.
     """
 
-    ExcludedTagKeys: "builtins.list[str] | None" = Field(default_factory=list)
+    ExcludedTagKeys: "builtins.list[str] | None" = Field(default=None)
     """
     The tag keys to exclude.
 
@@ -3549,7 +3549,7 @@ class CloudWatchEntity(Boto3Model):
     service as the entity.
     """
 
-    KeyAttributes: "dict[str, str] | None" = Field(default_factory=dict)
+    KeyAttributes: "dict[str, str] | None" = Field(default=None)
     """
     The attributes of the entity which identify the specific entity, as a list of key-
     value pairs.
@@ -3630,7 +3630,7 @@ class CloudWatchScheduledQueryConfiguration(TagsDictMixin, Boto3Model):
     Length constraints: maximum of 10,000 characters.
     """
 
-    LogGroupIdentifiers: "builtins.list[str] | None" = Field(default_factory=list)
+    LogGroupIdentifiers: "builtins.list[str] | None" = Field(default=None)
     """
     The log groups to query.
 
