@@ -1903,8 +1903,8 @@ class Route53ResourceRecordSet(PrimaryBoto3Model):
     Note the following:
     """
 
-    ResourceRecords: "builtins.list[ResourceRecord]" = Field(
-        default_factory=list, frozen=True
+    ResourceRecords: "builtins.list[ResourceRecord] | None" = Field(
+        default=None, frozen=True
     )
     """
     Information about the resource records to act upon.
