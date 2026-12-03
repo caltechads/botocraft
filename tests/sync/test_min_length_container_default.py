@@ -109,6 +109,7 @@ def _render(
 ) -> str:
     service_model = _service_model({})
     model_shape = service_model.shape_for(shape_name)
+    assert isinstance(model_shape, botocore.model.StructureShape)
     field_def = field_def or ModelAttributeDefinition()
     field_def.botocore_shape = model_shape.members[field_name]
     formatter = BotocoreFieldsFormatter(_FakeModelGenerator(service_model))  # type: ignore[arg-type]
