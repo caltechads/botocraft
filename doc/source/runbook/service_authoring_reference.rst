@@ -198,6 +198,37 @@ Example patterns from existing services:
 Use ``imports`` when the custom type annotation needs extra imports in the
 generated module.
 
+Defaults for optional list and map fields
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+The generator picks the default for an optional (not required) list or map
+field from its botocore shape:
+
+* If the member's shape has ``min >= 1`` and the owning shape is reachable from
+  any operation input, the field defaults to ``None`` (``Field(default=None)``).
+  Botocore rejects an empty value for these members before the request is
+  sent, so an empty default could never go over the wire.  Generated managers
+  dump with ``exclude_none=True``, so an unset member is left out of the
+  request.
+* A member with no minimum (or ``min`` of 0) keeps
+  ``default_factory=list`` or ``default_factory=dict``.  An empty value is
+  legal there, and an unset one is still sent as ``[]`` or ``{}``.
+* Output-only shapes are not affected and keep ``default_factory``.
+* Required fields, ``readonly`` fields, and fields with an explicit
+  ``default`` or ``python_type`` override keep their normal default.  For
+  example, Secrets Manager ``SecretsFilter.Values`` is required and Route 53
+  ``ResourceRecords`` is readonly, so both keep ``default_factory``.
+
+A shape used as both input and output follows the same rule.  Inspector2
+``FilterCriteria`` is an input to ``ListFindings`` and the ``criteria`` of an
+``Inspector2Filter`` read back from ``ListFilters``, so its unset members read
+as ``None`` instead of ``[]``.
+
+The rule only changes the default.  ``serialize()`` does not drop empty
+values: an explicit ``[]`` or ``{}`` on a ``min >= 1`` member is still sent,
+and botocore raises a validation error for it.  Pass ``None`` (or leave the
+field unset) to leave the member out.
+
 
 When to use bespoke models
 ~~~~~~~~~~~~~~~~~~~~~~~~~~

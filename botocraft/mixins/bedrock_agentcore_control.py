@@ -113,9 +113,14 @@ class OmitEmptyContainersMixin:
     Keep empty AgentCore create and update containers off the wire.
 
     Generated managers dump the model with ``exclude_none=True`` and forward
-    every remaining value. List and map fields default to ``[]`` or ``{}``,
-    which are not ``None``. Botocore rejects the ones whose minimum length is
-    1 before the request is sent. The in-memory default stays ``[]`` or ``{}``.
+    every remaining value. On nested input shapes, optional list and map
+    members whose minimum length is 1 (such as a JWT authorizer's
+    ``allowedAudience``) default to ``None`` and that dump leaves them out.
+    Other list and map fields still default to ``[]`` or ``{}``, which are not
+    ``None``: members with no minimum, and the primary model's fields, which
+    come from the response shape (such as ``allowedPorts``, whose minimum
+    length is 1). This mixin drops the empty ones it names before the request
+    is sent, including an empty value set explicitly or read back from AWS.
     """
 
     def model_dump(self, *args: Any, **kwargs: Any) -> dict[str, Any]:
