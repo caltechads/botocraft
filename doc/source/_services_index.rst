@@ -32,6 +32,7 @@
    api/services/inspector2
    api/services/kinesis
    api/services/kms
+   api/services/lambda_
    api/services/logs
    api/services/opensearch
    api/services/rds

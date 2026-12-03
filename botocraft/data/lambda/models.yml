@@ -1,0 +1,114 @@
+---
+primary:
+  FunctionConfiguration:
+    alternate_name: LambdaFunction
+    primary_key: FunctionName
+    arn_key: FunctionArn
+    name_key: FunctionName
+    input_shapes:
+      - CreateFunctionRequest
+      - UpdateFunctionConfigurationRequest
+    imports:
+      - from botocraft.services.common import Tag
+      - from botocraft.mixins.lambda_ import LayerArn
+    # The response shapes carry read-only members (VpcId, Environment.Error,
+    # SnapStart.OptimizationStatus, Layer.CodeSize) that boto3 rejects when the
+    # model is sent back to create/update, so type these fields as their
+    # request shapes; unknown response members are ignored on load.
+    fields:
+      VpcConfig:
+        python_type: '"LambdaFunctionVpcConfig | None"'
+        default: None
+      Environment:
+        python_type: '"LambdaEnvironment | None"'
+        default: None
+      SnapStart:
+        python_type: '"LambdaSnapStart | None"'
+        default: None
+      Layers:
+        python_type: 'builtins.list[LayerArn] | None'
+        default: None
+    extra_fields:
+      Tags:
+        python_type: builtins.list[Tag] | None
+        default: None
+        docstring: >-
+          The tags associated with the function.
+  EventSourceMappingConfiguration:
+    alternate_name: LambdaEventSourceMapping
+    primary_key: UUID
+    arn_key: EventSourceMappingArn
+    name_key: UUID
+    input_shapes:
+      - CreateEventSourceMappingRequest
+      - UpdateEventSourceMappingRequest
+    imports:
+      - from botocraft.services.common import Tag
+    extra_fields:
+      Tags:
+        python_type: builtins.list[Tag] | None
+        default: None
+        docstring: >-
+          The tags associated with the event source mapping.
+secondary:
+  AcceleratorConfig:
+    alternate_name: LambdaAcceleratorConfig
+  AmazonManagedKafkaEventSourceConfig:
+    alternate_name: LambdaAmazonManagedKafkaEventSourceConfig
+  CapacityProviderConfig:
+    alternate_name: LambdaCapacityProviderConfig
+  DeadLetterConfig:
+    alternate_name: LambdaDeadLetterConfig
+  DestinationConfig:
+    alternate_name: LambdaDestinationConfig
+  DocumentDBEventSourceConfig:
+    alternate_name: LambdaDocumentDBEventSourceConfig
+  DurableConfig:
+    alternate_name: LambdaDurableConfig
+  Environment:
+    alternate_name: LambdaEnvironment
+    force_create: true
+  EphemeralStorage:
+    alternate_name: LambdaEphemeralStorage
+  Filter:
+    alternate_name: LambdaFilter
+  FilterCriteria:
+    alternate_name: LambdaFilterCriteria
+  FilterCriteriaError:
+    alternate_name: LambdaFilterCriteriaError
+  ImageConfig:
+    alternate_name: LambdaImageConfig
+  ImageConfigResponse:
+    alternate_name: LambdaImageConfigResponse
+  LambdaManagedInstancesCapacityProviderConfig:
+    alternate_name: LambdaManagedInstancesConfig
+  LoggingConfig:
+    alternate_name: LambdaLoggingConfig
+  OnFailure:
+    alternate_name: LambdaOnFailure
+  OnSuccess:
+    alternate_name: LambdaOnSuccess
+  ProvisionedPollerConfig:
+    alternate_name: LambdaProvisionedPollerConfig
+  RuntimeVersionConfig:
+    alternate_name: LambdaRuntimeVersionConfig
+  S3FilesConfig:
+    alternate_name: LambdaS3FilesConfig
+  ScalingConfig:
+    alternate_name: LambdaScalingConfig
+  SelfManagedEventSource:
+    alternate_name: LambdaSelfManagedEventSource
+  SelfManagedKafkaEventSourceConfig:
+    alternate_name: LambdaSelfManagedKafkaEventSourceConfig
+  SnapStart:
+    alternate_name: LambdaSnapStart
+    force_create: true
+  TenancyConfig:
+    alternate_name: LambdaTenancyConfig
+  TracingConfig:
+    alternate_name: LambdaTracingConfig
+  VpcConfig:
+    alternate_name: LambdaFunctionVpcConfig
+    force_create: true
+  EnvironmentError:
+    alternate_name: LambdaEnvironmentError

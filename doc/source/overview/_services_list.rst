@@ -27,6 +27,7 @@
 - :doc:`/api/services/inspector2`
 - :doc:`/api/services/kinesis`
 - :doc:`/api/services/kms`
+- :doc:`/api/services/lambda_`
 - :doc:`/api/services/logs`
 - :doc:`/api/services/opensearch`
 - :doc:`/api/services/rds`

@@ -1,0 +1,61 @@
+---
+FunctionConfiguration:
+  methods:
+    get:
+      boto3_name: get_function_configuration
+      response_attr: None
+      decorators:
+        - name: function_include_tags
+          import_path: botocraft.mixins.lambda_
+    list:
+      boto3_name: list_functions
+      response_attr: Functions
+      decorators:
+        - name: functions_include_tags
+          import_path: botocraft.mixins.lambda_
+    create:
+      boto3_name: create_function
+      response_attr: None
+      decorators:
+        - name: function_create_with_tags
+          import_path: botocraft.mixins.lambda_
+      args:
+        Tags:
+          hidden: true
+    update:
+      boto3_name: update_function_configuration
+      response_attr: None
+    delete:
+      boto3_name: delete_function
+      return_type: None
+      response_attr: None
+EventSourceMappingConfiguration:
+  methods:
+    get:
+      boto3_name: get_event_source_mapping
+      response_attr: None
+      decorators:
+        - name: event_source_mapping_include_tags
+          import_path: botocraft.mixins.lambda_
+    list:
+      boto3_name: list_event_source_mappings
+      response_attr: EventSourceMappings
+      decorators:
+        - name: event_source_mappings_include_tags
+          import_path: botocraft.mixins.lambda_
+    create:
+      boto3_name: create_event_source_mapping
+      response_attr: None
+      decorators:
+        - name: event_source_mapping_create_with_tags
+          import_path: botocraft.mixins.lambda_
+      args:
+        Tags:
+          hidden: true
+    update:
+      boto3_name: update_event_source_mapping
+      response_attr: None
+    delete:
+      boto3_name: delete_event_source_mapping
+      return_type: None
+      response_attr: None
