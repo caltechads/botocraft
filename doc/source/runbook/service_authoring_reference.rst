@@ -216,8 +216,12 @@ field from its botocore shape:
 * Output-only shapes are not affected and keep ``default_factory``.
 * Required fields, ``readonly`` fields, and fields with an explicit
   ``default`` or ``python_type`` override keep their normal default.  For
-  example, Secrets Manager ``SecretsFilter.Values`` is required and Route 53
-  ``ResourceRecords`` is readonly, so both keep ``default_factory``.
+  example, Secrets Manager ``SecretsFilter.Values`` is required, so it keeps
+  ``default_factory``.
+* Known exception: ``readonly`` here means ``frozen=True``, and a frozen
+  member is still dumped and sent.  Route 53 ``ResourceRecords`` is excluded
+  by the rule, so it still defaults to ``[]`` and can be sent as ``[]`` for
+  alias records.  This is tracked as a follow-up.
 
 A shape used as both input and output follows the same rule.  Inspector2
 ``FilterCriteria`` is an input to ``ListFindings`` and the ``criteria`` of an

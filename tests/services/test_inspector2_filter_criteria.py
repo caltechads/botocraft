@@ -72,8 +72,8 @@ def test_parsed_response_dumps_only_present_members() -> None:
     }
 
 
-def test_explicit_empty_list_is_preserved() -> None:
-    assert FilterCriteria(ecrImageHash=[]).model_dump(exclude_none=True) == {
+def test_explicit_empty_list_is_preserved(finding_manager: FindingManager) -> None:
+    assert finding_manager.serialize(FilterCriteria(ecrImageHash=[])) == {
         "ecrImageHash": []
     }
 

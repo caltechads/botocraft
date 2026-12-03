@@ -307,8 +307,13 @@ class BotocoreFieldsFormatter:
         Botocore rejects an empty value for a list or map member whose shape
         has ``min >= 1``, so such a member on an input-reachable shape must be
         left unset rather than defaulting to ``[]`` or ``{}``.  Fields with an
-        explicit ``default`` or ``python_type`` override, and readonly fields
-        (which are never sent to AWS), keep their normal default.
+        explicit ``default`` or ``python_type`` override keep their normal
+        default.  Readonly fields are also skipped: here ``readonly`` means
+        ``frozen=True``, and such fields are generated without ``| None``, so
+        they cannot default to ``None``.  This leaves a known exception: a
+        frozen field is still dumped and sent, so route53
+        ``Route53ResourceRecordSet.ResourceRecords`` still defaults to ``[]``
+        and can be sent as ``[]`` for alias records.
 
         Args:
             field_def: The field definition.
@@ -410,6 +415,7 @@ class BotocoreFieldsFormatter:
         field_def: ModelAttributeDefinition,
         python_type: str,
         required: bool,
+        *,
         omit_empty: bool = False,
     ) -> str:
         """

@@ -119,8 +119,8 @@ class OmitEmptyContainersMixin:
     Other list and map fields still default to ``[]`` or ``{}``, which are not
     ``None``: members with no minimum, and the primary model's fields, which
     come from the response shape (such as ``allowedPorts``, whose minimum
-    length is 1). This mixin drops the empty ones it names before the request
-    is sent, including an empty value set explicitly or read back from AWS.
+    length is 1). This mixin overrides ``model_dump`` so every dump drops the
+    empty ones it names, including an empty value set explicitly or read back from AWS.
     """
 
     def model_dump(self, *args: Any, **kwargs: Any) -> dict[str, Any]:
