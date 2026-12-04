@@ -772,3 +772,140 @@ def test_client_error_propagates() -> None:
     with pytest.raises(ClientError) as raised:
         make_manager(LambdaFunctionManager, client).invoke("demo")
     assert raised.value is error
+
+
+@pytest.mark.usefixtures("role_arn")
+def test_full_release_cycle_in_moto(  # noqa: PLR0915
+    manager: Any, role_arn: str
+) -> None:
+    fn_mgr = manager(LambdaFunctionManager)
+    fn_mgr.client = MagicMock(wraps=fn_mgr.client)
+    alias_mgr = manager(LambdaAliasManager)
+    alias_mgr.client = MagicMock(wraps=alias_mgr.client)
+
+    def wait(model: LambdaFunction, method: str, **kwargs: Any) -> None:
+        assert run_wait(model, fn_mgr, method, delay=0, **kwargs) is None
+
+    def fresh() -> LambdaFunction:
+        model = fn_mgr.get("demo")
+        assert model is not None
+        return model
+
+    def deployed_image() -> str:
+        # The function model carries no Code member, so read it from the client.
+        code = fn_mgr.client.get_function(FunctionName="demo")["Code"]
+        return str(code["ImageUri"])
+
+    # Create with all three ImageConfig members.
+    fn_mgr.create(
+        LambdaFunction(
+            FunctionName="demo",
+            Role=role_arn,
+            PackageType="Image",
+            ImageConfig=LambdaImageConfig(**IMAGE_CONFIG),
+        ),
+        Code=FunctionCode(ImageUri=IMAGE_URI),
+    )
+
+    # Update the code to :2 and wait.
+    image_2 = f"{ACCOUNT}.dkr.ecr.us-east-1.amazonaws.com/demo:2"
+    updated_code = fn_mgr.update_code("demo", image_2)
+    assert updated_code.Version == "$LATEST"
+    wait(updated_code, "wait_until_updated")
+    current = fresh()
+    assert deployed_image() == image_2
+
+    # Change MemorySize and ImageConfig.Command, then update.
+    assert current.ImageConfig is not None
+    current.MemorySize = 256
+    current.ImageConfig = LambdaImageConfig(
+        Command=["b.h"],
+        EntryPoint=current.ImageConfig.EntryPoint,
+        WorkingDirectory=current.ImageConfig.WorkingDirectory,
+    )
+    fn_mgr.update(current)
+    sent = fn_mgr.client.update_function_configuration.call_args.kwargs
+    assert sent["MemorySize"] == 256
+    # moto limitation: moto ignores a changed ImageConfig.Command, so assert the
+    # kwargs sent rather than the value read back.
+    assert sent["ImageConfig"] == {
+        "Command": ["b.h"],
+        "EntryPoint": ["/e"],
+        "WorkingDirectory": "/w",
+    }
+    wait(current, "wait_until_updated")
+    current = fresh()
+    assert current.MemorySize == 256
+
+    # Publish v1 and wait for it.
+    v1 = fn_mgr.publish_version("demo")
+    assert v1.Version == "1"
+    wait(v1, "wait_until_version_active")
+
+    # Alias 'live' on v1.
+    alias_mgr.create(LambdaAlias(FunctionName="demo", Name="live", FunctionVersion="1"))
+    alias = alias_mgr.get("demo", "live")
+    assert alias is not None
+    assert alias.FunctionVersion == "1"
+
+    # Second code update, wait, re-read, publish v2.
+    image_3 = f"{ACCOUNT}.dkr.ecr.us-east-1.amazonaws.com/demo:3"
+    wait(fn_mgr.update_code("demo", image_3), "wait_until_updated")
+    assert deployed_image() == image_3
+    v2 = fn_mgr.publish_version("demo")
+    assert v2.Version == "2"
+    wait(v2, "wait_until_version_active")
+
+    # Shift traffic gradually: 0.1 then 0.5 to version 2.
+    for weight in (0.1, 0.5):
+        alias = alias_mgr.get("demo", "live")
+        assert alias is not None
+        read_revision = alias.RevisionId
+        alias.RoutingConfig = LambdaAliasRoutingConfig(
+            AdditionalVersionWeights={"2": weight}
+        )
+        alias_mgr.update(alias)
+        # moto limitation: moto never changes RevisionId and accepts stale ids, so
+        # assert only that the id we read is the one sent.
+        assert alias_mgr.client.update_alias.call_args.kwargs["RevisionId"] == (
+            read_revision
+        )
+        shifted = alias_mgr.get("demo", "live")
+        assert shifted is not None
+        assert shifted.FunctionVersion == "1"
+        assert shifted.RoutingConfig is not None
+        assert shifted.RoutingConfig.AdditionalVersionWeights == {"2": weight}
+
+    # Move fully to version 2 with an empty weight map.
+    alias = alias_mgr.get("demo", "live")
+    assert alias is not None
+    alias.FunctionVersion = "2"
+    alias.RoutingConfig = LambdaAliasRoutingConfig(AdditionalVersionWeights={})
+    alias_mgr.update(alias)
+    assert alias_mgr.client.update_alias.call_args.kwargs["RoutingConfig"] == {
+        "AdditionalVersionWeights": {}
+    }
+    moved = alias_mgr.get("demo", "live")
+    assert moved is not None
+    assert moved.FunctionVersion == "2"
+    assert not (moved.RoutingConfig and moved.RoutingConfig.AdditionalVersionWeights)
+
+    # All versions are listed.
+    assert [f.Version for f in fn_mgr.versions("demo")] == ["$LATEST", "1", "2"]
+
+    # Demote the alias to v1, then delete it.
+    moved.FunctionVersion = "1"
+    alias_mgr.update(moved)
+    demoted = alias_mgr.get("demo", "live")
+    assert demoted is not None
+    assert demoted.FunctionVersion == "1"
+    alias_mgr.delete("demo", "live")
+    with pytest.raises(ClientError) as alias_gone:
+        alias_mgr.get("demo", "live")
+    assert alias_gone.value.response["Error"]["Code"] == "ResourceNotFoundException"
+
+    # Delete the function; a later get raises (get does not swallow the error).
+    fn_mgr.delete("demo")
+    with pytest.raises(ClientError) as fn_gone:
+        fn_mgr.get("demo")
+    assert fn_gone.value.response["Error"]["Code"] == "ResourceNotFoundException"
