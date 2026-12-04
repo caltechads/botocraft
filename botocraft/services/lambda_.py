@@ -9,6 +9,7 @@ from .abstract import (
     ReadonlyBoto3ModelManager,
 )
 from .abstract import PrimaryBoto3ModelQuerySet
+from botocraft.mixins.lambda_ import LambdaFunctionManagerMixin
 from botocraft.mixins.lambda_ import LambdaFunctionModelMixin
 from botocraft.mixins.lambda_ import LayerArn
 from botocraft.mixins.lambda_ import event_source_mapping_create_with_tags
@@ -29,7 +30,7 @@ import builtins
 # ===============
 
 
-class LambdaFunctionManager(Boto3ModelManager):
+class LambdaFunctionManager(LambdaFunctionManagerMixin, Boto3ModelManager):
     service_name: str = "lambda"
 
     @function_include_tags

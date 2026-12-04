@@ -1,5 +1,8 @@
 ---
 FunctionConfiguration:
+  mixins:
+    - name: LambdaFunctionManagerMixin
+      import_path: botocraft.mixins.lambda_
   methods:
     get:
       boto3_name: get_function_configuration

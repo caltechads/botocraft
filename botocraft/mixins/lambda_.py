@@ -4,11 +4,14 @@
 from __future__ import annotations
 
 from functools import wraps
-from typing import Annotated, Any, Callable
+from typing import TYPE_CHECKING, Annotated, Any, Callable
 
 from pydantic import BeforeValidator, model_validator
 
 from botocraft.services.abstract import PrimaryBoto3ModelQuerySet
+
+if TYPE_CHECKING:
+    from botocraft.services.lambda_ import LambdaFunction
 
 
 def _layer_arn(value: Any) -> Any:
@@ -272,3 +275,44 @@ class LambdaFunctionModelMixin:
         """
         self._refuse_published_version("delete")
         return super().delete()  # type: ignore[misc]
+
+
+class LambdaFunctionManagerMixin:
+    """
+    A mixin class that extends
+    :py:class:`~botocraft.services.lambda_.LambdaFunctionManager` to add
+    :py:meth:`versions`.
+
+    The generator only returns a
+    :py:class:`~botocraft.services.abstract.PrimaryBoto3ModelQuerySet` from
+    ``list`` and ``get_many``, so this method is written by hand to give
+    function versions the same return type as ``list``.
+    """
+
+    def versions(
+        self,
+        FunctionName: str,  # noqa: N803
+    ) -> PrimaryBoto3ModelQuerySet[LambdaFunction]:
+        """
+        List ``$LATEST`` and every published version of a function.
+
+        Each item is a :py:class:`~botocraft.services.lambda_.LambdaFunction`
+        whose ``Version`` is ``$LATEST`` or a version number. Tags are not
+        fetched, so ``Tags`` keeps its default. An empty page does not end the
+        listing; the paginator decides when there are no more pages.
+
+        Args:
+            FunctionName: The name, ARN or partial ARN of the function.
+
+        Returns:
+            A queryset of function versions, empty if there are none.
+
+        """
+        from botocraft.services.lambda_ import LambdaFunction
+
+        paginator = self.client.get_paginator("list_versions_by_function")
+        results: list[LambdaFunction] = []
+        for page in paginator.paginate(FunctionName=self.serialize(FunctionName)):
+            results.extend(LambdaFunction(**item) for item in page.get("Versions", []))
+        self.sessionize(results)
+        return PrimaryBoto3ModelQuerySet(results)

@@ -10,6 +10,7 @@ import boto3
 import pytest
 from moto import mock_aws
 
+from botocraft.services.abstract import PrimaryBoto3ModelQuerySet
 from botocraft.services.lambda_ import (
     FunctionCode,
     LambdaFunction,
@@ -292,3 +293,56 @@ def test_manager_delete_version_passes_qualifier() -> None:
     client = MagicMock()
     make_manager(LambdaFunctionManager, client).delete("demo", Qualifier="2")
     client.delete_function.assert_called_once_with(FunctionName="demo", Qualifier="2")
+
+
+def versions_manager(*pages: list[dict[str, Any]]) -> tuple[Any, MagicMock]:
+    """Build a manager whose ``list_versions_by_function`` paginator yields ``pages``."""
+    client = MagicMock()
+    paginator = MagicMock()
+    paginator.paginate.return_value = [{"Versions": page} for page in pages]
+    client.get_paginator.return_value = paginator
+    return make_manager(LambdaFunctionManager, client), client
+
+
+def test_versions_paginates_all_pages() -> None:
+    mgr, client = versions_manager(
+        [function_payload(Version="$LATEST"), function_payload(Version="1")],
+        [function_payload(Version="2")],
+    )
+    result = mgr.versions("demo")
+    assert [fn.Version for fn in result] == ["$LATEST", "1", "2"]
+    client.get_paginator.assert_called_once_with("list_versions_by_function")
+    client.get_paginator.return_value.paginate.assert_called_once_with(
+        FunctionName="demo"
+    )
+
+
+def test_versions_empty_page_with_marker_continues() -> None:
+    mgr, _ = versions_manager([], [function_payload(Version="1")])
+    assert [fn.Version for fn in mgr.versions("demo")] == ["1"]
+
+
+def test_versions_empty_returns_queryset() -> None:
+    mgr, _ = versions_manager()
+    result = mgr.versions("demo")
+    assert isinstance(result, PrimaryBoto3ModelQuerySet)
+    assert len(result) == 0
+
+
+def test_versions_items_have_no_tag_calls() -> None:
+    mgr, client = versions_manager([function_payload(Version="1")])
+    (item,) = mgr.versions("demo")
+    client.list_tags.assert_not_called()
+    assert item.Tags == []
+    with pytest.raises(ValueError, match="version"):
+        item.delete()
+
+
+@pytest.mark.usefixtures("image_function")
+def test_versions_in_moto(manager: Any) -> None:
+    mgr = manager(LambdaFunctionManager)
+    mgr.publish_version("demo")
+    # Lambda reuses the last version when nothing changed, so change something.
+    mgr.client.update_function_configuration(FunctionName="demo", Description="v2")
+    mgr.publish_version("demo")
+    assert [fn.Version for fn in mgr.versions("demo")] == ["$LATEST", "1", "2"]
