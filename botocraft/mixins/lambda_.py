@@ -6,6 +6,7 @@ from __future__ import annotations
 from functools import wraps
 from typing import TYPE_CHECKING, Annotated, Any, Callable
 
+from botocore.exceptions import WaiterError
 from pydantic import BeforeValidator, model_validator
 
 from botocraft.services.abstract import PrimaryBoto3ModelQuerySet
@@ -181,17 +182,172 @@ event_source_mapping_create_with_tags = _create_with_tags
 UNPUBLISHED_VERSIONS = (None, "$LATEST")
 
 
+#: Where each Lambda waiter's failure reason lives in ``last_response``.
+#: Each value is ``(path to the parent mapping, reason key, reason code key)``.
+WAITER_REASON_PATHS: dict[str, tuple[tuple[str, ...], str, str]] = {
+    "function_updated_v2": (
+        ("Configuration",),
+        "LastUpdateStatusReason",
+        "LastUpdateStatusReasonCode",
+    ),
+    "function_active_v2": (("Configuration",), "StateReason", "StateReasonCode"),
+    "published_version_active": ((), "StateReason", "StateReasonCode"),
+}
+
+
+class LambdaFunctionWaiterError(WaiterError):
+    """
+    A Lambda waiter stopped before the function reached the wanted state.
+
+    It is a :py:class:`botocore.exceptions.WaiterError`, so code that catches
+    that class keeps working. ``status_reason`` and ``status_reason_code`` are
+    set only when Lambda reported a terminal failure state; a timeout or a
+    ``ResourceNotFoundException`` leaves them ``None``.
+
+    Args:
+        name: The waiter name.
+        reason: Why botocore stopped the waiter.
+        last_response: The last response the waiter saw.
+
+    Keyword Args:
+        status_reason: Lambda's reason for the failure, if reported.
+        status_reason_code: Lambda's reason code for the failure, if reported.
+
+    """
+
+    def __init__(
+        self,
+        name: str,
+        reason: str,
+        last_response: Any,
+        status_reason: str | None = None,
+        status_reason_code: str | None = None,
+    ) -> None:
+        """
+        Build the error and add the Lambda failure details to its message.
+
+        Args:
+            name: The waiter name.
+            reason: Why botocore stopped the waiter.
+            last_response: The last response the waiter saw.
+            status_reason: Lambda's reason for the failure, if reported.
+            status_reason_code: Lambda's reason code for the failure, if reported.
+
+        """
+        details = [d for d in (status_reason_code, status_reason) if d]
+        if details:
+            reason = f"{reason} ({': '.join(details)})"
+        super().__init__(name, reason, last_response)
+        #: Lambda's ``...StatusReason``/``StateReason``, or ``None``.
+        self.status_reason = status_reason
+        #: Lambda's ``...ReasonCode``, or ``None``.
+        self.status_reason_code = status_reason_code
+
+
+class LambdaFunctionWaiter:
+    """
+    Run a botocore waiter for a Lambda function and report failures clearly.
+
+    Args:
+        manager: The generated manager whose ``get_waiter`` supplies waiters.
+
+    """
+
+    def __init__(self, manager: Any) -> None:
+        """
+        Store the manager that supplies waiters.
+
+        Args:
+            manager: The generated manager with a ``get_waiter`` method.
+
+        """
+        #: The manager whose ``get_waiter`` builds the botocore waiter.
+        self.manager = manager
+
+    def wait(
+        self,
+        waiter_name: str,
+        *,
+        max_attempts: int | None = None,
+        delay: int | None = None,
+        **wait_kwargs: Any,
+    ) -> None:
+        """
+        Wait until the named waiter succeeds.
+
+        Side Effects:
+            Polls AWS until the waiter reaches a terminal state.
+
+        Args:
+            waiter_name: A botocore Lambda waiter name.
+
+        Keyword Args:
+            max_attempts: Polls before giving up; botocore's default if ``None``.
+            delay: Seconds between polls; botocore's default if ``None``.
+            wait_kwargs: Arguments for the waiter's operation.
+
+        Raises:
+            LambdaFunctionWaiterError: The waiter failed, timed out, or the
+                function was not found.
+
+        """
+        config = {
+            key: value
+            for key, value in (("MaxAttempts", max_attempts), ("Delay", delay))
+            if value is not None
+        }
+        if config:
+            wait_kwargs["WaiterConfig"] = config
+        waiter = self.manager.get_waiter(waiter_name)
+        try:
+            waiter.wait(**wait_kwargs)
+        except WaiterError as exc:
+            last_response = exc.last_response
+            reason, code = self._status(waiter_name, last_response)
+            raise LambdaFunctionWaiterError(
+                exc.kwargs["name"],
+                exc.kwargs["reason"],
+                last_response,
+                status_reason=reason,
+                status_reason_code=code,
+            ) from exc
+
+    @staticmethod
+    def _status(waiter_name: str, last_response: Any) -> tuple[str | None, str | None]:
+        """
+        Read Lambda's failure reason and code from a waiter's last response.
+
+        Args:
+            waiter_name: The waiter that stopped.
+            last_response: The last response the waiter saw.
+
+        Returns:
+            The ``(reason, reason code)`` pair, each ``None`` when absent.
+
+        """
+        parents, reason_key, code_key = WAITER_REASON_PATHS[waiter_name]
+        node = last_response
+        for key in parents:
+            node = node.get(key) if isinstance(node, dict) else None
+        if not isinstance(node, dict):
+            return None, None
+        return node.get(reason_key), node.get(code_key)
+
+
 class LambdaFunctionModelMixin:
     """
-    Model behavior for :py:class:`botocraft.services.lambda_.LambdaFunction`.
+        Model behavior for :py:class:`botocraft.services.lambda_.LambdaFunction`.
 
-    It fills the writable ``ImageConfig`` field from the read-only
-    ``ImageConfigResponse`` and refuses ``save``/``delete`` on a published
-    version, which Lambda treats as immutable.
+        It fills the writable ``ImageConfig`` field from the read-only
+        ``ImageConfigResponse`` and refuses ``save``/``delete`` on a published
+        version, which Lambda treats as immutable. It also offers waiters for
+    function updates and activation.
     """
 
     #: The published version number, or ``$LATEST`` for the mutable function.
     Version: str | None
+    #: The function name; also the waiters' ``FunctionName``.
+    FunctionName: str
 
     @model_validator(mode="before")
     @classmethod
@@ -275,6 +431,102 @@ class LambdaFunctionModelMixin:
         """
         self._refuse_published_version("delete")
         return super().delete()  # type: ignore[misc]
+
+    def wait_until_updated(
+        self,
+        *,
+        max_attempts: int | None = None,
+        delay: int | None = None,
+    ) -> None:
+        """
+        Wait until the last update of ``$LATEST`` is ``Successful``.
+
+        Only ``FunctionName`` is sent, so this checks ``$LATEST`` even when
+        this model is a published version.
+
+        Keyword Args:
+            max_attempts: Polls before giving up; botocore's default if ``None``.
+            delay: Seconds between polls; botocore's default if ``None``.
+
+        Raises:
+            LambdaFunctionWaiterError: The update failed, timed out, or the
+                function was not found.
+
+        """
+        self._waiter().wait(
+            "function_updated_v2",
+            max_attempts=max_attempts,
+            delay=delay,
+            FunctionName=self.FunctionName,
+        )
+
+    def wait_until_active(
+        self,
+        *,
+        max_attempts: int | None = None,
+        delay: int | None = None,
+    ) -> None:
+        """
+        Wait until ``$LATEST`` is ``Active``.
+
+        Only ``FunctionName`` is sent, so this checks ``$LATEST`` even when
+        this model is a published version.
+
+        Keyword Args:
+            max_attempts: Polls before giving up; botocore's default if ``None``.
+            delay: Seconds between polls; botocore's default if ``None``.
+
+        Raises:
+            LambdaFunctionWaiterError: The function failed, timed out, or was
+                not found.
+
+        """
+        self._waiter().wait(
+            "function_active_v2",
+            max_attempts=max_attempts,
+            delay=delay,
+            FunctionName=self.FunctionName,
+        )
+
+    def wait_until_version_active(
+        self,
+        Qualifier: str | None = None,  # noqa: N803
+        *,
+        max_attempts: int | None = None,
+        delay: int | None = None,
+    ) -> None:
+        """
+        Wait until a published version is ``Active``.
+
+        Args:
+            Qualifier: The version to check; ``self.Version`` if ``None``.
+
+        Keyword Args:
+            max_attempts: Polls before giving up; botocore's default if ``None``.
+            delay: Seconds between polls; botocore's default if ``None``.
+
+        Raises:
+            LambdaFunctionWaiterError: The version failed, timed out, or was
+                not found.
+
+        """
+        self._waiter().wait(
+            "published_version_active",
+            max_attempts=max_attempts,
+            delay=delay,
+            FunctionName=self.FunctionName,
+            Qualifier=Qualifier if Qualifier is not None else self.Version,
+        )
+
+    def _waiter(self) -> LambdaFunctionWaiter:
+        """
+        Build a waiter delegate bound to this model's manager.
+
+        Returns:
+            A :py:class:`LambdaFunctionWaiter`.
+
+        """
+        return LambdaFunctionWaiter(self.objects.using(self.session))
 
 
 class LambdaAliasFunctionName:

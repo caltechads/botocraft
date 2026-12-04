@@ -8,6 +8,8 @@ from unittest.mock import MagicMock, patch
 
 import boto3
 import pytest
+from botocore.exceptions import WaiterError
+from botocore.stub import Stubber
 from moto import mock_aws
 
 from botocraft.services.abstract import PrimaryBoto3ModelQuerySet
@@ -21,6 +23,10 @@ from botocraft.services.lambda_ import (
     LambdaImageConfig,
     LambdaImageConfigResponse,
 )
+
+# isort: split
+# The generated service module must load before the mixin module it imports.
+from botocraft.mixins.lambda_ import LambdaFunctionWaiterError
 
 ACCOUNT = "123456789012"
 IMAGE_URI = f"{ACCOUNT}.dkr.ecr.us-east-1.amazonaws.com/demo:1"
@@ -509,3 +515,155 @@ def test_alias_weights_in_moto(manager: Any) -> None:
     after = mgr.get("demo", "live")
     assert after is not None
     assert not (after.RoutingConfig and after.RoutingConfig.AdditionalVersionWeights)
+
+
+def waiting_model(manager: Any, **extra: Any) -> tuple[LambdaFunction, Stubber, Any]:
+    """Return a function model whose ``objects`` use a stubbed client."""
+    mgr = manager(LambdaFunctionManager)
+    stubber = Stubber(mgr.client)
+    model = LambdaFunction(FunctionName="demo", **extra)
+    return model, stubber, mgr
+
+
+def run_wait(model: LambdaFunction, mgr: Any, method: str, **kwargs: Any) -> Any:
+    """Call a model wait method with ``objects`` patched to ``mgr``."""
+    with patch.object(LambdaFunction, "objects") as objects:
+        objects.using.return_value = mgr
+        return getattr(model, method)(**kwargs)
+
+
+def test_wait_until_updated_polls_then_succeeds(manager: Any) -> None:
+    model, stubber, mgr = waiting_model(manager)
+    for status in ("InProgress", "Successful"):
+        stubber.add_response(
+            "get_function",
+            {"Configuration": {"LastUpdateStatus": status}},
+            {"FunctionName": "demo"},
+        )
+    with stubber:
+        assert run_wait(model, mgr, "wait_until_updated", delay=0) is None
+        stubber.assert_no_pending_responses()
+
+
+def test_wait_until_updated_failure_surfaces_reason(manager: Any) -> None:
+    model, stubber, mgr = waiting_model(manager)
+    stubber.add_response(
+        "get_function",
+        {
+            "Configuration": {
+                "LastUpdateStatus": "Failed",
+                "LastUpdateStatusReason": "image deleted",
+                "LastUpdateStatusReasonCode": "ImageDeleted",
+            }
+        },
+        {"FunctionName": "demo"},
+    )
+    with stubber, pytest.raises(LambdaFunctionWaiterError) as info:
+        run_wait(model, mgr, "wait_until_updated", delay=0)
+    exc = info.value
+    assert isinstance(exc, WaiterError)
+    assert exc.status_reason == "image deleted"
+    assert exc.status_reason_code == "ImageDeleted"
+    assert "image deleted" in str(exc)
+    assert "ImageDeleted" in str(exc)
+
+
+def test_wait_until_active_failure_reads_state_reason(manager: Any) -> None:
+    model, stubber, mgr = waiting_model(manager)
+    stubber.add_response(
+        "get_function",
+        {
+            "Configuration": {
+                "State": "Failed",
+                "StateReason": "no eni",
+                "StateReasonCode": "EniLimitExceeded",
+            }
+        },
+        {"FunctionName": "demo"},
+    )
+    with stubber, pytest.raises(LambdaFunctionWaiterError) as info:
+        run_wait(model, mgr, "wait_until_active", delay=0)
+    assert info.value.status_reason == "no eni"
+    assert info.value.status_reason_code == "EniLimitExceeded"
+
+
+def test_wait_until_version_active_flat_response(manager: Any) -> None:
+    model, stubber, mgr = waiting_model(manager, Version="3")
+    stubber.add_response(
+        "get_function_configuration",
+        {"State": "Pending"},
+        {"FunctionName": "demo", "Qualifier": "3"},
+    )
+    stubber.add_response(
+        "get_function_configuration",
+        {"State": "Active"},
+        {"FunctionName": "demo", "Qualifier": "3"},
+    )
+    with stubber:
+        assert run_wait(model, mgr, "wait_until_version_active", delay=0) is None
+        stubber.assert_no_pending_responses()
+
+    failing, stubber, mgr = waiting_model(manager, Version="3")
+    stubber.add_response(
+        "get_function_configuration",
+        {"State": "Failed", "StateReason": "boom", "StateReasonCode": "InternalError"},
+        {"FunctionName": "demo", "Qualifier": "4"},
+    )
+    with stubber, pytest.raises(LambdaFunctionWaiterError) as info:
+        run_wait(failing, mgr, "wait_until_version_active", Qualifier="4", delay=0)
+    assert info.value.status_reason == "boom"
+    assert info.value.status_reason_code == "InternalError"
+
+
+def test_waiter_config_only_non_none_keys(manager: Any) -> None:
+    model, _, mgr = waiting_model(manager)
+    waiter = MagicMock()
+    mgr.get_waiter = MagicMock(return_value=waiter)
+    run_wait(model, mgr, "wait_until_updated")
+    mgr.get_waiter.assert_called_once_with("function_updated_v2")
+    waiter.wait.assert_called_once_with(FunctionName="demo")
+    waiter.wait.reset_mock()
+    run_wait(model, mgr, "wait_until_updated", delay=0)
+    waiter.wait.assert_called_once_with(FunctionName="demo", WaiterConfig={"Delay": 0})
+
+
+def test_wait_timeout_has_no_reason(manager: Any) -> None:
+    model, stubber, mgr = waiting_model(manager)
+    for _ in range(2):
+        stubber.add_response(
+            "get_function",
+            {"Configuration": {"LastUpdateStatus": "InProgress"}},
+            {"FunctionName": "demo"},
+        )
+    with stubber, pytest.raises(LambdaFunctionWaiterError) as info:
+        run_wait(model, mgr, "wait_until_updated", max_attempts=2, delay=0)
+    exc = info.value
+    assert exc.status_reason is None
+    assert exc.status_reason_code is None
+    assert "FunctionUpdatedV2" in str(exc)
+    assert "Max attempts exceeded" in str(exc)
+
+
+def test_wait_not_found_has_no_reason(manager: Any) -> None:
+    model, stubber, mgr = waiting_model(manager)
+    stubber.add_client_error("get_function", "ResourceNotFoundException")
+    with stubber, pytest.raises(LambdaFunctionWaiterError) as info:
+        run_wait(model, mgr, "wait_until_active", delay=0)
+    exc = info.value
+    assert exc.status_reason is None
+    assert exc.status_reason_code is None
+    assert "ResourceNotFoundException" in str(exc)
+    assert "FunctionActiveV2" in str(exc)
+
+
+@pytest.mark.usefixtures("image_function")
+def test_waiters_pass_in_moto(manager: Any) -> None:
+    mgr = manager(LambdaFunctionManager)
+    model = mgr.get("demo")
+    assert model is not None
+    assert run_wait(model, mgr, "wait_until_updated", delay=0) is None
+    assert run_wait(model, mgr, "wait_until_active", delay=0) is None
+    assert (
+        run_wait(model, mgr, "wait_until_version_active", Qualifier="$LATEST", delay=0)
+        is None
+    )
