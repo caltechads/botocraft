@@ -326,7 +326,9 @@ class LambdaFunctionWaiter:
             The ``(reason, reason code)`` pair, each ``None`` when absent.
 
         """
-        parents, reason_key, code_key = WAITER_REASON_PATHS[waiter_name]
+        parents, reason_key, code_key = WAITER_REASON_PATHS.get(
+            waiter_name, ((), "", "")
+        )
         node = last_response
         for key in parents:
             node = node.get(key) if isinstance(node, dict) else None
@@ -337,12 +339,16 @@ class LambdaFunctionWaiter:
 
 class LambdaFunctionModelMixin:
     """
-        Model behavior for :py:class:`botocraft.services.lambda_.LambdaFunction`.
+    Model behavior for :py:class:`botocraft.services.lambda_.LambdaFunction`.
 
-        It fills the writable ``ImageConfig`` field from the read-only
-        ``ImageConfigResponse`` and refuses ``save``/``delete`` on a published
-        version, which Lambda treats as immutable. It also offers waiters for
+    It fills the writable ``ImageConfig`` field from the read-only
+    ``ImageConfigResponse`` and refuses ``save``/``delete`` on a published
+    version, which Lambda treats as immutable. It also offers waiters for
     function updates and activation.
+
+    ``update`` sends only members that are not ``None``, so assigning
+    ``ImageConfig = None`` sends nothing and cannot clear the image config.
+    Assign ``LambdaImageConfig(Command=[])`` to send an empty list instead.
     """
 
     #: The published version number, or ``$LATEST`` for the mutable function.
@@ -406,6 +412,9 @@ class LambdaFunctionModelMixin:
         """
         Save the function, refusing a published version.
 
+        Side Effects:
+            Creates or updates the function in AWS.
+
         Keyword Args:
             kwargs: Arguments forwarded to the manager ``create`` or ``update``.
 
@@ -422,6 +431,9 @@ class LambdaFunctionModelMixin:
     def delete(self) -> Any:
         """
         Delete the function, refusing a published version.
+
+        Side Effects:
+            Deletes the function in AWS.
 
         Raises:
             ValueError: ``Version`` is a published version number.
@@ -468,7 +480,7 @@ class LambdaFunctionModelMixin:
             The invocation response; ``Payload`` is an unread stream.
 
         """
-        if Qualifier is None and self.Version not in UNPUBLISHED_VERSIONS:
+        if Qualifier is None and str(self.Version).isdigit():
             Qualifier = self.Version  # noqa: N806
         return self.objects.using(self.session).invoke(  # type: ignore[attr-defined]
             self.FunctionName,

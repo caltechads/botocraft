@@ -28,7 +28,7 @@ from botocraft.services.lambda_ import (
 
 # isort: split
 # The generated service module must load before the mixin module it imports.
-from botocraft.mixins.lambda_ import LambdaFunctionWaiterError
+from botocraft.mixins.lambda_ import LambdaFunctionWaiter, LambdaFunctionWaiterError
 
 ACCOUNT = "123456789012"
 IMAGE_URI = f"{ACCOUNT}.dkr.ecr.us-east-1.amazonaws.com/demo:1"
@@ -253,6 +253,7 @@ def test_assignment_is_not_clobbered() -> None:
     other = LambdaFunction(FunctionName="d", ImageConfigResponse=response)
     assert other.ImageConfig is not None
     assert other.ImageConfig.Command == ["m"]
+    assert LambdaFunction.model_config.get("validate_assignment")
     other.ImageConfig = None
     other.Timeout = 5
     assert other.ImageConfig is None
@@ -298,6 +299,17 @@ def test_version_function_refuses_save_and_delete() -> None:
         objects.using.return_value = mgr
         latest.delete()
     client.delete_function.assert_called_once_with(FunctionName="demo")
+
+
+@pytest.mark.parametrize("method", ["save", "delete"])
+def test_empty_version_refuses_save_and_delete(method: str) -> None:
+    client = MagicMock()
+    fn = LambdaFunction(FunctionName="demo", Role=ROLE, Version="")
+    with patch.object(LambdaFunction, "objects") as objects:
+        objects.using.return_value = make_manager(LambdaFunctionManager, client)
+        with pytest.raises(ValueError, match="version"):
+            getattr(fn, method)()
+    assert client.mock_calls == []
 
 
 def test_manager_delete_version_passes_qualifier() -> None:
@@ -646,6 +658,19 @@ def test_wait_timeout_has_no_reason(manager: Any) -> None:
     assert "Max attempts exceeded" in str(exc)
 
 
+def test_unknown_waiter_name_still_raises_original_error() -> None:
+    error = WaiterError("mystery", "boom", {"Configuration": {}})
+    manager = MagicMock()
+    manager.get_waiter.return_value.wait.side_effect = error
+    with pytest.raises(LambdaFunctionWaiterError) as info:
+        LambdaFunctionWaiter(manager).wait("mystery")
+    assert isinstance(info.value, WaiterError)
+    assert info.value.__cause__ is error
+    assert info.value.status_reason is None
+    assert info.value.status_reason_code is None
+    assert "boom" in str(info.value)
+
+
 def test_wait_not_found_has_no_reason(manager: Any) -> None:
     model, stubber, mgr = waiting_model(manager)
     stubber.add_client_error("get_function", "ResourceNotFoundException")
@@ -685,7 +710,15 @@ def invoke_client(status: int = 200, **extra: Any) -> MagicMock:
 
 @pytest.mark.parametrize(
     ("payload", "sent"),
-    [({"a": 1}, b'{"a": 1}'), ("raw", "raw"), (b"raw", b"raw")],
+    [
+        ({"a": 1}, b'{"a": 1}'),
+        ("raw", "raw"),
+        (b"raw", b"raw"),
+        (0, b"0"),
+        (False, b"false"),
+        ("", ""),
+        (b"", b""),
+    ],
 )
 def test_invoke_serializes_payload(payload: Any, sent: Any) -> None:
     client = invoke_client()
@@ -752,7 +785,12 @@ def test_invoke_event_type() -> None:
 
 @pytest.mark.parametrize(
     ("version", "explicit", "expected"),
-    [("3", None, "3"), ("$LATEST", None, None), ("3", "7", "7")],
+    [
+        ("3", None, "3"),
+        ("$LATEST", None, None),
+        ("3", "7", "7"),
+        ("", None, None),
+    ],
 )
 def test_model_invoke_uses_numeric_version_as_qualifier(
     version: str, explicit: str | None, expected: str | None
@@ -762,6 +800,7 @@ def test_model_invoke_uses_numeric_version_as_qualifier(
     with patch.object(LambdaFunction, "objects") as objects:
         objects.using.return_value = make_manager(LambdaFunctionManager, client)
         function.invoke({"a": 1}, Qualifier=explicit)
+    objects.using.assert_called_once_with(function.session)
     assert client.invoke.call_args.kwargs.get("Qualifier") == expected
 
 
@@ -774,7 +813,6 @@ def test_client_error_propagates() -> None:
     assert raised.value is error
 
 
-@pytest.mark.usefixtures("role_arn")
 def test_full_release_cycle_in_moto(  # noqa: PLR0915
     manager: Any, role_arn: str
 ) -> None:
@@ -851,6 +889,7 @@ def test_full_release_cycle_in_moto(  # noqa: PLR0915
     # Second code update, wait, re-read, publish v2.
     image_3 = f"{ACCOUNT}.dkr.ecr.us-east-1.amazonaws.com/demo:3"
     wait(fn_mgr.update_code("demo", image_3), "wait_until_updated")
+    fresh()
     assert deployed_image() == image_3
     v2 = fn_mgr.publish_version("demo")
     assert v2.Version == "2"
@@ -867,9 +906,11 @@ def test_full_release_cycle_in_moto(  # noqa: PLR0915
         alias_mgr.update(alias)
         # moto limitation: moto never changes RevisionId and accepts stale ids, so
         # assert only that the id we read is the one sent.
-        assert alias_mgr.client.update_alias.call_args.kwargs["RevisionId"] == (
-            read_revision
-        )
+        sent_alias = alias_mgr.client.update_alias.call_args.kwargs
+        assert sent_alias["RevisionId"] == read_revision
+        assert sent_alias["RoutingConfig"] == {
+            "AdditionalVersionWeights": {"2": weight}
+        }
         shifted = alias_mgr.get("demo", "live")
         assert shifted is not None
         assert shifted.FunctionVersion == "1"
@@ -896,6 +937,7 @@ def test_full_release_cycle_in_moto(  # noqa: PLR0915
     # Demote the alias to v1, then delete it.
     moved.FunctionVersion = "1"
     alias_mgr.update(moved)
+    assert alias_mgr.client.update_alias.call_args.kwargs["FunctionVersion"] == "1"
     demoted = alias_mgr.get("demo", "live")
     assert demoted is not None
     assert demoted.FunctionVersion == "1"

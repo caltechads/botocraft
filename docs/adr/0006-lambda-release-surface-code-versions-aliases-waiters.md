@@ -1,5 +1,5 @@
 ---
-status: proposed
+status: accepted
 ---
 
 # Lambda Release Surface: Code Updates, Versions, Aliases and Waiters
@@ -47,9 +47,10 @@ and returns a `PrimaryBoto3ModelQuerySet`. This is the same shape as
 `AgentCoreAgentRuntimeManagerMixin.list_versions`. The name is `versions`, not
 `list_versions`, because it is discoverable next to `get` and `list` on the
 manager the caller already holds. It is wired through `mixins:` in
-`managers.yml`, with no matching `methods:` entry. Items have `Tags=None`; the
-tag-hydrating decorators are not applied, so a listing of N versions costs one
-call, not N+1.
+`managers.yml`, with no matching `methods:` entry. The results of `versions()`
+and `update_code` are not hydrated (no `list_tags` call): `Tags` keeps the model
+default `[]`. The tag-hydrating decorators are not applied, so a listing of N
+versions costs one call, not N+1.
 
 A `LambdaFunction` returned by `versions()` or `publish_version` has a numeric
 `Version` but the same primary key (`FunctionName`) as `$LATEST`. Left alone,
@@ -73,19 +74,21 @@ call argument (ECS `TaskSet` does not do this; its `cluster` and `service` are
 response fields), so decorators set it, the way `_hydrate_one` and
 `_hydrate_many` set `Tags` for functions. A helper class `LambdaAliasFunctionName`
 in `botocraft/mixins/lambda_.py` owns the logic and three decorators use it:
-`alias_set_function_name` on `get` and `update` (the `FunctionName` argument, or
-the model's value for `update`), `alias_set_function_names` on `list`, and
-`alias_require_function_name` on `create` and `update`, which raises
-`ValueError` before boto3 is called when the model has no `FunctionName`
-(`create` and `update` read it from the model, so a missing value would
-otherwise become a boto3 validation error). `create` is hydrated from the
-model it was given.
+`alias_set_function_name` on `get` and `alias_set_function_names` on `list`
+(both set `FunctionName` from the argument), and `alias_require_function_name`
+on `create` and `update`, which raises `ValueError` before boto3 is called when
+the model has no `FunctionName` (`create` and `update` read it from the model,
+so a missing value would otherwise become a boto3 validation error) and also
+stamps `FunctionName` on the result.
 
 The primary key is `AliasArn` and `Name` is the name key, but the model defines
 a `pk` property returning `OrderedDict(FunctionName=..., Name=...)`.
 `PrimaryBoto3Model.delete` calls `manager.delete(**self.pk)` for an
 `OrderedDict` pk, and `delete_alias` needs both values. The manager's `delete`
 and `get` take `(FunctionName, Name)` as arguments; they do not read the model.
+The generator's pk transformer cannot raise, so `LambdaAliasModelMixin.delete`
+owns the check: it raises `ValueError` when `FunctionName` is unset, before the
+pk is built.
 
 `RoutingConfig` is `LambdaAliasRoutingConfig` (declared under `secondary:` with
 the botocore shape key `AliasRoutingConfiguration` and that `alternate_name`) with
@@ -168,7 +171,11 @@ An explicit empty `Command` list is sent as an empty list. Passing `None` means
 defaults must change: `LambdaImageConfig.Command` and `EntryPoint` default to
 `[]` today, so a model with only `Command` set also sends `EntryPoint: []`, and
 `[]` cannot mean "unset". `models.yml` overrides both to `default: None`
-(`secondary.ImageConfig.fields`).
+(`secondary.ImageConfig.fields`). A list field needs a `python_type` without the
+`builtins.` prefix for `= None` to take effect; a `default: None` alone still
+generates `default_factory`. Likewise `AdditionalVersionWeights` generates as
+`dict[str, float] | None` with an empty-dict default. `LambdaFunction.Layers` has
+the same latent default issue and is left alone.
 
 ## Existing defect fixed on the way: `Architectures`
 
