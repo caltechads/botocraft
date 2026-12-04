@@ -16579,7 +16579,7 @@ class FlowLog(TagsDictMixin, PrimaryBoto3Model):
     """
 
     TagFieldSpecifications: "builtins.list[TagFieldSpecificationResponse] | None" = (
-        Field(default_factory=list)
+        Field(default=None)
     )
     """
     The tag configuration associated with the Flow Logs Amazon EC2 Tags feature fields

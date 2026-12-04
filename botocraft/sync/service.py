@@ -284,7 +284,9 @@ class BotocoreFieldsFormatter:
             field_def,
             python_type,
             required,
-            omit_empty=self._omit_empty_container(field_def, model_shape, required),
+            omit_empty=self._omit_empty_container(
+                model_name, field_name, field_def, model_shape, required
+            ),
         )
         field_code.append(field_line)
 
@@ -296,6 +298,8 @@ class BotocoreFieldsFormatter:
 
     def _omit_empty_container(
         self,
+        model_name: str,
+        field_name: str,
         field_def: ModelAttributeDefinition,
         model_shape: botocore.model.Shape,
         required: bool,
@@ -315,6 +319,8 @@ class BotocoreFieldsFormatter:
         ``frozen=True``.
 
         Args:
+            model_name: The name of the model that owns the field.
+            field_name: The field name.
             field_def: The field definition.
             model_shape: The botocore shape that owns the field.
             required: Whether the field is required.
@@ -336,7 +342,17 @@ class BotocoreFieldsFormatter:
             return False
         if field_shape.metadata.get("min", 0) < 1:
             return False
-        return model_shape.name in self.model_generator.input_reachable_shape_names()
+        if model_shape.name in self.model_generator.input_reachable_shape_names():
+            return True
+        # A primary model built from an output shape with input shapes merged in
+        # still sends its writable members, so they count as input-reachable.
+        for input_shape_name in (
+            self.model_generator.get_model_def(model_name).input_shapes or []
+        ):
+            input_shape = self.model_generator.get_shape(input_shape_name)
+            if field_name in getattr(input_shape, "members", {}):
+                return True
+        return False
 
     def _is_field_required(
         self,

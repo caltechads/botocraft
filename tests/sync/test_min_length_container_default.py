@@ -1,3 +1,4 @@
+from types import SimpleNamespace
 from typing import Any
 
 import botocore.model
@@ -83,9 +84,20 @@ def _model_generator(service_model: botocore.model.ServiceModel) -> ModelGenerat
 class _FakeModelGenerator:
     """Stands in for ModelGenerator: fixed python types, real reachability."""
 
-    def __init__(self, service_model: botocore.model.ServiceModel) -> None:
+    def __init__(
+        self,
+        service_model: botocore.model.ServiceModel,
+        input_shapes: list[str] | None = None,
+    ) -> None:
         self.real = _model_generator(service_model)
         self.docformatter = DocumentationFormatter()
+        self.input_shapes = input_shapes
+
+    def get_model_def(self, _model_name: str) -> Any:
+        return SimpleNamespace(input_shapes=self.input_shapes)
+
+    def get_shape(self, name: str) -> botocore.model.Shape:
+        return self.real.service_model.shape_for(name)
 
     def input_reachable_shape_names(self) -> frozenset[str]:
         return self.real.input_reachable_shape_names()
@@ -106,13 +118,16 @@ def _render(
     shape_name: str,
     field_name: str,
     field_def: ModelAttributeDefinition | None = None,
+    input_shapes: list[str] | None = None,
 ) -> str:
     service_model = _service_model({})
     model_shape = service_model.shape_for(shape_name)
     assert isinstance(model_shape, botocore.model.StructureShape)
     field_def = field_def or ModelAttributeDefinition()
     field_def.botocore_shape = model_shape.members[field_name]
-    formatter = BotocoreFieldsFormatter(_FakeModelGenerator(service_model))  # type: ignore[arg-type]
+    formatter = BotocoreFieldsFormatter(
+        _FakeModelGenerator(service_model, input_shapes)
+    )  # type: ignore[arg-type]
     lines = formatter._format_field(  # noqa: SLF001
         shape_name, field_name, field_def, model_shape
     )
@@ -138,6 +153,18 @@ def test_list_without_min_keeps_default_factory() -> None:
 
 def test_min1_list_on_output_only_shape_keeps_default_factory() -> None:
     line = _render("Report", "names")
+    assert "default_factory=list" in line
+
+
+def test_min1_list_on_output_shape_merged_with_input_shape_defaults_none() -> None:
+    """A primary model built from an output shape sends its merged members."""
+    line = _render("Report", "names", input_shapes=["Criteria"])
+    assert line == '    names: "builtins.list[str] | None" = Field(default=None)'
+
+
+def test_merged_input_shape_does_not_affect_members_it_lacks() -> None:
+    """Only members present on a merged input shape count as input-reachable."""
+    line = _render("Report", "names", input_shapes=["PutThingResponse"])
     assert "default_factory=list" in line
 
 
