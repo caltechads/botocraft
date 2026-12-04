@@ -9,6 +9,7 @@ from .abstract import (
     ReadonlyBoto3ModelManager,
 )
 from .abstract import PrimaryBoto3ModelQuerySet
+from botocraft.mixins.lambda_ import LambdaFunctionModelMixin
 from botocraft.mixins.lambda_ import LayerArn
 from botocraft.mixins.lambda_ import event_source_mapping_create_with_tags
 from botocraft.mixins.lambda_ import event_source_mapping_include_tags
@@ -118,7 +119,6 @@ class LambdaFunctionManager(Boto3ModelManager):
         Publish: "bool | None" = None,
         PublishTo: "Literal['LATEST_PUBLISHED'] | None" = None,
         CodeSigningConfigArn: "str | None" = None,
-        ImageConfig: "LambdaImageConfig | None" = None,
     ) -> "LambdaFunction":
         """
         Creates a Lambda Event Function.
@@ -144,9 +144,6 @@ class LambdaFunctionManager(Boto3ModelManager):
                 code-signing configuration includes a set of signing profiles, which
                 define the trusted publishers for this
                 function.
-            ImageConfig: Container image `configuration values <https://docs.aws.amazon.com/lambda/latest/dg/images-
-                create.html#images-parms>`_ that override the values in the container
-                image Dockerfile.
         """
         data = model.model_dump(exclude_none=True, by_alias=True)
         args = dict(
@@ -169,7 +166,7 @@ class LambdaFunctionManager(Boto3ModelManager):
             Layers=data.get("Layers"),
             FileSystemConfigs=data.get("FileSystemConfigs"),
             CodeSigningConfigArn=self.serialize(CodeSigningConfigArn),
-            ImageConfig=self.serialize(ImageConfig),
+            ImageConfig=data.get("ImageConfig"),
             Architectures=data.get("Architectures"),
             EphemeralStorage=data.get("EphemeralStorage"),
             SnapStart=data.get("SnapStart"),
@@ -188,19 +185,12 @@ class LambdaFunctionManager(Boto3ModelManager):
         self.sessionize(response)
         return cast("LambdaFunction", response)
 
-    def update(
-        self, model: "LambdaFunction", ImageConfig: "LambdaImageConfig | None" = None
-    ) -> "LambdaFunction":
+    def update(self, model: "LambdaFunction") -> "LambdaFunction":
         """
         Modifies the version-specific settings of a Lambda Event Function.
 
         Args:
             model: The :py:class:`FunctionConfiguration` to update.
-
-        Keyword Args:
-            ImageConfig: `Container image configuration values <https://docs.aws.amazon.com/lambda/latest/dg/images-
-                create.html#images-parms>`_ that override the values in the container
-                image Docker file.
         """
         data = model.model_dump(exclude_none=True, by_alias=True)
         args = dict(
@@ -219,7 +209,7 @@ class LambdaFunctionManager(Boto3ModelManager):
             RevisionId=data.get("RevisionId"),
             Layers=data.get("Layers"),
             FileSystemConfigs=data.get("FileSystemConfigs"),
-            ImageConfig=self.serialize(ImageConfig),
+            ImageConfig=data.get("ImageConfig"),
             EphemeralStorage=data.get("EphemeralStorage"),
             SnapStart=data.get("SnapStart"),
             LoggingConfig=data.get("LoggingConfig"),
@@ -635,13 +625,13 @@ class LambdaImageConfig(Boto3Model):
     `Container image settings <https://docs.aws.amazon.com/lambda/latest/dg/images-create.html#images-parms>`_.
     """
 
-    EntryPoint: "builtins.list[str] | None" = Field(default_factory=list)
+    EntryPoint: "list[str] | None" = None
     """
     Specifies the entry point to their application, which is typically the location of
     the runtime executable.
     """
 
-    Command: "builtins.list[str] | None" = Field(default_factory=list)
+    Command: "list[str] | None" = None
     """
     Specifies parameters that you want to pass in with ENTRYPOINT.
     """
@@ -884,7 +874,7 @@ class LambdaAcceleratorConfig(Boto3Model):
     """
 
 
-class LambdaFunction(TagsDictMixin, PrimaryBoto3Model):
+class LambdaFunction(TagsDictMixin, LambdaFunctionModelMixin, PrimaryBoto3Model):
     """
     Details about a function's configuration.
     """
@@ -915,6 +905,14 @@ from CloudTrail logs.
 The function's `layers <https://docs.aws.amazon.com/lambda/latest/dg/configuration-layers.html>`_.
     """
 
+    Architectures: "list[Literal['x86_64', 'arm64']] | None" = None
+    """
+    The instruction set architecture that the function supports.
+
+    Architecture is a string array with one of the valid values. The default
+    architecture value is ``x86_64``.
+    """
+
     FunctionName: "str | None" = None
     """
     The name of the function.
@@ -942,11 +940,11 @@ deploying a function using a container image.
     """
     The function that Lambda calls to begin running your function.
     """
-
     CodeSize: int = Field(default=None, frozen=True)
     """
     The size of the function's deployment package, in bytes.
     """
+
     Description: "str | None" = None
     """
     The function's description.
@@ -978,7 +976,6 @@ MM-DDThh:mm:ss.sTZD).
     """
     The version of the Lambda function.
     """
-
     DeadLetterConfig: "LambdaDeadLetterConfig | None" = None
     """
     The function's dead letter queue.
@@ -993,6 +990,7 @@ MM-DDThh:mm:ss.sTZD).
     """
     The function's X-Ray tracing configuration.
     """
+
     MasterArn: str = Field(default=None, frozen=True)
     """
     For Lambda@Edge functions, the ARN of the main function.
@@ -1038,7 +1036,6 @@ MM-DDThh:mm:ss.sTZD).
     """
     The reason for the last update that was performed on the function.
     """
-
     LastUpdateStatusReasonCode: "Literal['EniLimitExceeded', 'InsufficientRolePermissions', 'InvalidConfiguration', 'InternalError', 'SubnetOutOfIPAddresses', 'InvalidSubnet', 'InvalidSecurityGroup', 'ImageDeleted', 'ImageAccessDenied', 'InvalidImage', 'KMSKeyAccessDenied', 'KMSKeyNotFound', 'InvalidStateKMSKey', 'DisabledKMSKey', 'EFSIOError', 'EFSMountConnectivityError', 'EFSMountFailure', 'EFSMountTimeout', 'InvalidRuntime', 'InvalidZipFileException', 'FunctionError', 'ServiceQuotaExceededException', 'VcpuLimitExceeded', 'CapacityProviderScalingLimitExceeded', 'InsufficientCapacity', 'EC2RequestLimitExceeded', 'FunctionError.InitTimeout', 'FunctionError.RuntimeInitError', 'FunctionError.ExtensionInitError', 'FunctionError.InvalidEntryPoint', 'FunctionError.InvalidWorkingDirectory', 'FunctionError.PermissionDenied', 'FunctionError.TooManyExtensions', 'FunctionError.InitResourceExhausted', 'DisallowedByVpcEncryptionControl', 'IncompatibleAcceleratorInstanceTypes', 'DependencyError'] | None" = Field(
         default=None, frozen=True
     )
@@ -1054,6 +1051,7 @@ Connection settings for an `Amazon EFS file system <https://docs.aws.amazon.com/
 filesystem.html>`_ or an `Amazon S3 file system <https://docs.aws.amazon.com/lambda/latest/dg/configuration-
 filesystem.html>`_.
     """
+
     SigningProfileVersionArn: str = Field(default=None, frozen=True)
     """
     The ARN of the signing profile version.
@@ -1074,16 +1072,6 @@ filesystem.html>`_.
     ImageConfigResponse: LambdaImageConfigResponse = Field(default=None, frozen=True)
     """
     The function's image configuration values.
-    """
-
-    Architectures: "builtins.list[Literal['x86_64', 'arm64']] | None" = Field(
-        default_factory=list
-    )
-    """
-    The instruction set architecture that the function supports.
-
-    Architecture is a string array with one of the valid values. The default
-    architecture value is ``x86_64``.
     """
 
     EphemeralStorage: "LambdaEphemeralStorage | None" = None
@@ -1143,6 +1131,11 @@ filesystem.html>`_.
     The accelerator resource settings for a Lambda execution environment.
     """
 
+    ImageConfig: "LambdaImageConfig | None" = None
+    """
+    Container image configuration values that override the image Dockerfile.
+    """
+
     Tags: builtins.list[Tag] | None = Field(default_factory=list)
     """
     The tags associated with the function.
@@ -1192,11 +1185,13 @@ filesystem.html>`_.
         :py:attr:`FunctionName` attribute.
         """
         return hash(self.FunctionName)
+
 class LambdaFilter(Boto3Model):
     """
     A structure within a ``FilterCriteria`` object that defines an event filtering
     pattern.
     """
+
     Pattern: "str | None" = None
     """
     A filter pattern.
@@ -1204,6 +1199,7 @@ class LambdaFilter(Boto3Model):
     For more information on the syntax of a filter pattern, see
     `Filter rule syntax <https://docs.aws.amazon.com/lambda/latest/dg/invocation-eventfiltering.html#filtering-syntax>`_.
     """
+
 class LambdaFilterCriteria(Boto3Model):
     """
     An object that contains the filters for an event source.
@@ -1291,10 +1287,12 @@ class LambdaOnSuccess(Boto3Model):
     ``OnSuccess`` is not supported in ``CreateEventSourceMapping`` or
     ``UpdateEventSourceMapping`` requests.
     """
+
     Destination: "str | None" = None
     """
     The Amazon Resource Name (ARN) of the destination resource.
     """
+
 class LambdaOnFailure(Boto3Model):
     """
     A destination for events that failed processing.
@@ -1308,6 +1306,7 @@ class LambdaOnFailure(Boto3Model):
     """
     The Amazon Resource Name (ARN) of the destination resource.
     """
+
 class LambdaDestinationConfig(Boto3Model):
     """
     A configuration object that specifies the destination of an event after Lambda
@@ -1329,6 +1328,7 @@ class LambdaDestinationConfig(Boto3Model):
     """
     The destination configuration for failed invocations.
     """
+
 class SourceAccessConfiguration(Boto3Model):
     """
     To secure and define access to your event source, you can specify the authentication
@@ -1383,13 +1383,11 @@ class KafkaSchemaRegistryAccessConfig(Boto3Model):
     """
     The type of authentication Lambda uses to access your schema registry.
     """
-
     URI: "str | None" = None
     """
     The URI of the secret (Secrets Manager secret ARN) to authenticate with your schema
     registry.
     """
-
 class KafkaSchemaValidationConfig(Boto3Model):
     """
     Specific schema validation configuration settings that tell Lambda the message
@@ -1415,6 +1413,7 @@ class KafkaSchemaRegistryConfig(Boto3Model):
 
     The correct URI format depends on the type of schema registry you're using.
     """
+
     EventRecordFormat: "Literal['JSON', 'SOURCE'] | None" = None
     """
     The record format that Lambda delivers to your function after schema validation.
@@ -1435,6 +1434,7 @@ class KafkaSchemaRegistryConfig(Boto3Model):
     An array of schema validation configuration objects, which tell Lambda the message
     attributes you want to validate and filter using your schema registry.
     """
+
 class LambdaAmazonManagedKafkaEventSourceConfig(Boto3Model):
     """
     Specific configuration settings for an Amazon Managed Streaming for Apache Kafka
@@ -1502,7 +1502,6 @@ class LambdaDocumentDBEventSourceConfig(Boto3Model):
 
     If you do not specify a collection, Lambda consumes all collections.
     """
-
     FullDocument: "Literal['UpdateLookup', 'Default'] | None" = None
     """
     Determines what DocumentDB sends to your event stream during document update
@@ -1572,7 +1571,6 @@ class LambdaEventSourceMapping(TagsDictMixin, PrimaryBoto3Model):
     ``AT_TIMESTAMP`` is supported only for Amazon Kinesis streams, Amazon DocumentDB,
     Amazon MSK, and self-managed Apache Kafka.
     """
-
     StartingPositionTimestamp: "datetime | None" = None
     """
     With ``StartingPosition`` set to ``AT_TIMESTAMP``, the time from which to start
@@ -1597,6 +1595,7 @@ class LambdaEventSourceMapping(TagsDictMixin, PrimaryBoto3Model):
     You can configure ``MaximumBatchingWindowInSeconds`` to any value from 0 seconds to
     300 seconds in increments of seconds.
     """
+
     ParallelizationFactor: "int | None" = None
     """
     (Kinesis and DynamoDB Streams only) The number of batches to process concurrently
@@ -1668,6 +1667,7 @@ criteria <https://docs.aws.amazon.com/lambda/latest/dg/invocation-eventfiltering
     """
     The date that the event source mapping was last updated or that its state changed.
     """
+
     LastProcessingResult: str = Field(default=None, frozen=True)
     """
     The result of the event source mapping's last processing attempt.
@@ -1742,7 +1742,6 @@ criteria <https://docs.aws.amazon.com/lambda/latest/dg/invocation-eventfiltering
     MaximumRetryAttempts is infinite, Lambda retries failed records until the record
     expires in the event source.
     """
-
     TumblingWindowInSeconds: "int | None" = None
     """
     (Kinesis and DynamoDB Streams only) The duration in seconds of a processing window
@@ -1875,7 +1874,6 @@ class LambdaFunctionVpcConfig(Boto3Model):
     For more information, see
     `Configuring a Lambda function to access resources in a VPC <https://docs.aws.amazon.com/lambda/latest/dg/configuration-vpc.html>`_.
     """
-
     SubnetIds: "builtins.list[str] | None" = Field(default_factory=list)
     """
     A list of VPC subnet IDs.
@@ -1917,7 +1915,6 @@ class FunctionCode(Boto3Model):
     You can either specify an object in Amazon S3, upload a .zip file archive deployment
     package directly, or specify the URI of a container image.
     """
-
     ZipFile: "bytes | None" = None
     """
     The base64-encoded contents of the deployment package.

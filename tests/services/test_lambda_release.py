@@ -1,9 +1,10 @@
 """Offline tests for the Lambda release surface (code, versions, aliases, waiters)."""
 
+import inspect
 import json
 from collections.abc import Iterator
 from typing import Any
-from unittest.mock import MagicMock
+from unittest.mock import MagicMock, patch
 
 import boto3
 import pytest
@@ -13,6 +14,8 @@ from botocraft.services.lambda_ import (
     FunctionCode,
     LambdaFunction,
     LambdaFunctionManager,
+    LambdaImageConfig,
+    LambdaImageConfigResponse,
 )
 
 ACCOUNT = "123456789012"
@@ -73,7 +76,6 @@ def image_function(manager: Any, role_arn: str) -> LambdaFunction:
         FunctionName="demo",
         Role=role_arn,
         PackageType="Image",
-        Architectures=["x86_64"],
     )
     return manager(LambdaFunctionManager).create(
         model, Code=FunctionCode(ImageUri=IMAGE_URI)
@@ -139,7 +141,6 @@ def test_publish_version_returns_numbered_function(published: LambdaFunction) ->
     assert published.Version == "3"
 
 
-@pytest.mark.xfail(strict=True, reason="version guard added in Task 3")
 def test_publish_version_result_cannot_delete(published: LambdaFunction) -> None:
     with pytest.raises(ValueError):  # noqa: PT011
         published.delete()
@@ -151,3 +152,143 @@ def test_update_and_publish_in_moto(manager: Any):
     mgr.update_code("demo", IMAGE_URI)
     version = mgr.publish_version("demo")
     assert version.Version == "1"
+
+
+ROLE = f"arn:aws:iam::{ACCOUNT}:role/demo"
+IMAGE_CONFIG = {
+    "Command": ["a.h"],
+    "EntryPoint": ["/e"],
+    "WorkingDirectory": "/w",
+}
+
+
+def image_manager(**extra: Any) -> tuple[Any, MagicMock]:
+    """Return a manager whose mock client serves an image function."""
+    client = MagicMock()
+    payload = function_payload(**extra)
+    client.get_function_configuration.return_value = payload
+    client.list_tags.return_value = {"Tags": {}}
+    client.update_function_configuration.return_value = payload
+    client.create_function.return_value = payload
+    return make_manager(LambdaFunctionManager, client), client
+
+
+def test_create_with_default_architectures_sends_none() -> None:
+    mgr, client = image_manager()
+    model = LambdaFunction(FunctionName="d", Role=ROLE, PackageType="Image")
+    mgr.create(model, Code=FunctionCode(ImageUri=IMAGE_URI))
+    assert "Architectures" not in client.create_function.call_args.kwargs
+
+
+def test_get_fills_image_config_from_response() -> None:
+    mgr, _ = image_manager(ImageConfigResponse={"ImageConfig": IMAGE_CONFIG})
+    fn = mgr.get("demo")
+    assert fn.ImageConfig is not None
+    assert fn.ImageConfig.Command == ["a.h"]
+    assert fn.ImageConfig.EntryPoint == ["/e"]
+    assert fn.ImageConfig.WorkingDirectory == "/w"
+
+
+def test_response_with_only_error_leaves_image_config_none() -> None:
+    error = {"ErrorCode": "Failed", "Message": "boom"}
+    mgr, _ = image_manager(ImageConfigResponse={"Error": error})
+    assert mgr.get("demo").ImageConfig is None
+
+
+def test_update_sends_only_set_image_members() -> None:
+    mgr, client = image_manager()
+    fn = mgr.get("demo")
+    fn.ImageConfig = LambdaImageConfig(Command=["b.h"])
+    mgr.update(fn)
+    sent = client.update_function_configuration.call_args.kwargs
+    assert sent["ImageConfig"] == {"Command": ["b.h"]}
+    assert "ImageConfigResponse" not in sent
+
+
+def test_update_round_trips_read_image_config() -> None:
+    mgr, client = image_manager(ImageConfigResponse={"ImageConfig": IMAGE_CONFIG})
+    mgr.update(mgr.get("demo"))
+    sent = client.update_function_configuration.call_args.kwargs
+    assert sent["ImageConfig"] == IMAGE_CONFIG
+    assert "ImageConfigResponse" not in sent
+
+
+def test_empty_command_is_sent_and_none_is_not() -> None:
+    mgr, client = image_manager()
+    fn = mgr.get("demo")
+    fn.ImageConfig = LambdaImageConfig(Command=[])
+    mgr.update(fn)
+    sent = client.update_function_configuration.call_args.kwargs
+    assert sent["ImageConfig"] == {"Command": []}
+    fn.ImageConfig = LambdaImageConfig(Command=None, WorkingDirectory="/w")
+    mgr.update(fn)
+    sent = client.update_function_configuration.call_args.kwargs
+    assert sent["ImageConfig"] == {"WorkingDirectory": "/w"}
+
+
+def test_assignment_is_not_clobbered() -> None:
+    mgr, _ = image_manager(ImageConfigResponse={"ImageConfig": IMAGE_CONFIG})
+    fn = mgr.get("demo")
+    assert fn.ImageConfig is not None
+    fn.ImageConfig = None
+    assert fn.ImageConfig is None
+    new = LambdaImageConfig(Command=["n"])
+    fn.ImageConfig = new
+    assert fn.ImageConfig == new
+    # A model-instance ImageConfigResponse must not break the before-validator,
+    # on construction or when another field is assigned (re-validation).
+    response = LambdaImageConfigResponse(ImageConfig=LambdaImageConfig(Command=["m"]))
+    other = LambdaFunction(FunctionName="d", ImageConfigResponse=response)
+    assert other.ImageConfig is not None
+    assert other.ImageConfig.Command == ["m"]
+    other.ImageConfig = None
+    other.Timeout = 5
+    assert other.ImageConfig is None
+
+
+def test_create_signature_has_no_image_config() -> None:
+    for name in ("create", "update"):
+        sig = inspect.signature(getattr(LambdaFunctionManager, name))
+        assert "ImageConfig" not in sig.parameters
+    fn = LambdaFunction(FunctionName="d", Role=ROLE, PackageType="Image")
+    assert "ImageConfig" in fn.model_dump()
+
+
+@pytest.mark.usefixtures("role_arn")
+def test_create_sends_image_config_in_moto(manager: Any, role_arn: str) -> None:
+    mgr = manager(LambdaFunctionManager)
+    model = LambdaFunction(
+        FunctionName="img",
+        Role=role_arn,
+        PackageType="Image",
+        ImageConfig=LambdaImageConfig(**IMAGE_CONFIG),
+    )
+    mgr.create(model, Code=FunctionCode(ImageUri=IMAGE_URI))
+    fetched = mgr.get("img")
+    assert fetched is not None
+    assert fetched.ImageConfig is not None
+    assert fetched.ImageConfig.model_dump(exclude_none=True) == IMAGE_CONFIG
+
+
+def test_version_function_refuses_save_and_delete() -> None:
+    client = MagicMock()
+    mgr = make_manager(LambdaFunctionManager, client)
+    fn = LambdaFunction(FunctionName="demo", Role=ROLE, Version="2")
+    with patch.object(LambdaFunction, "objects") as objects:
+        objects.using.return_value = mgr
+        with pytest.raises(ValueError, match="version"):
+            fn.save()
+        with pytest.raises(ValueError, match="version"):
+            fn.delete()
+    assert client.mock_calls == []
+    latest = LambdaFunction(FunctionName="demo", Role=ROLE, Version="$LATEST")
+    with patch.object(LambdaFunction, "objects") as objects:
+        objects.using.return_value = mgr
+        latest.delete()
+    client.delete_function.assert_called_once_with(FunctionName="demo")
+
+
+def test_manager_delete_version_passes_qualifier() -> None:
+    client = MagicMock()
+    make_manager(LambdaFunctionManager, client).delete("demo", Qualifier="2")
+    client.delete_function.assert_called_once_with(FunctionName="demo", Qualifier="2")

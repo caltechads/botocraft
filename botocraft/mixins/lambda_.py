@@ -6,7 +6,7 @@ from __future__ import annotations
 from functools import wraps
 from typing import Annotated, Any, Callable
 
-from pydantic import BeforeValidator
+from pydantic import BeforeValidator, model_validator
 
 from botocraft.services.abstract import PrimaryBoto3ModelQuerySet
 
@@ -172,3 +172,103 @@ event_source_mapping_include_tags = _hydrate_one
 event_source_mappings_include_tags = _hydrate_many
 #: Decorator: apply ``Tags`` after creating an event source mapping.
 event_source_mapping_create_with_tags = _create_with_tags
+
+
+#: ``Version`` values that name the mutable function, not a published version.
+UNPUBLISHED_VERSIONS = (None, "$LATEST")
+
+
+class LambdaFunctionModelMixin:
+    """
+    Model behavior for :py:class:`botocraft.services.lambda_.LambdaFunction`.
+
+    It fills the writable ``ImageConfig`` field from the read-only
+    ``ImageConfigResponse`` and refuses ``save``/``delete`` on a published
+    version, which Lambda treats as immutable.
+    """
+
+    #: The published version number, or ``$LATEST`` for the mutable function.
+    Version: str | None
+
+    @model_validator(mode="before")
+    @classmethod
+    def _fill_image_config(cls, data: Any) -> Any:
+        """
+        Copy ``ImageConfigResponse.ImageConfig`` into ``ImageConfig`` on load.
+
+        ``GetFunctionConfiguration`` reports image settings only in the
+        read-only ``ImageConfigResponse``; the write operations take
+        ``ImageConfig``. An explicit ``ImageConfig`` key, even ``None``, is
+        left alone so assignments are never overwritten. An
+        ``ImageConfigResponse`` that carries only an ``Error`` fills nothing.
+
+        Args:
+            data: The raw input for the model, a mapping on load.
+
+        Returns:
+            ``data`` with ``ImageConfig`` added when it was absent and the
+            response held image settings.
+
+        """
+        if not isinstance(data, dict) or "ImageConfig" in data:
+            return data
+        response = data.get("ImageConfigResponse")
+        if response is None:
+            return data
+        if isinstance(response, dict):
+            image_config = response.get("ImageConfig")
+        else:
+            image_config = getattr(response, "ImageConfig", None)
+        if image_config is None:
+            return data
+        return {**data, "ImageConfig": image_config}
+
+    def _refuse_published_version(self, action: str) -> None:
+        """
+        Raise when this model represents a published version.
+
+        Args:
+            action: The verb used in the error message.
+
+        Raises:
+            ValueError: ``Version`` is a published version number.
+
+        """
+        if self.Version not in UNPUBLISHED_VERSIONS:
+            msg = (
+                f"Cannot {action} a published version ({self.Version}) of a "
+                "function; versions are immutable. Use the function manager "
+                "with a Qualifier to delete one."
+            )
+            raise ValueError(msg)
+
+    def save(self, **kwargs: Any) -> Any:
+        """
+        Save the function, refusing a published version.
+
+        Keyword Args:
+            kwargs: Arguments forwarded to the manager ``create`` or ``update``.
+
+        Raises:
+            ValueError: ``Version`` is a published version number.
+
+        Returns:
+            The manager ``create`` or ``update`` result.
+
+        """
+        self._refuse_published_version("save")
+        return super().save(**kwargs)  # type: ignore[misc]
+
+    def delete(self) -> Any:
+        """
+        Delete the function, refusing a published version.
+
+        Raises:
+            ValueError: ``Version`` is a published version number.
+
+        Returns:
+            The manager ``delete`` result.
+
+        """
+        self._refuse_published_version("delete")
+        return super().delete()  # type: ignore[misc]

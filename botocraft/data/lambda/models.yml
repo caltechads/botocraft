@@ -2,6 +2,9 @@
 primary:
   FunctionConfiguration:
     alternate_name: LambdaFunction
+    mixins:
+      - name: LambdaFunctionModelMixin
+        import_path: botocraft.mixins.lambda_
     primary_key: FunctionName
     arn_key: FunctionArn
     name_key: FunctionName
@@ -28,7 +31,21 @@ primary:
       Layers:
         python_type: 'builtins.list[LayerArn] | None'
         default: None
+      # ``list[`` (not ``builtins.list[``) keeps ``default=None``: the generator
+      # turns a ``builtins.list`` default of None into ``default_factory=list``,
+      # and botocore rejects an empty Architectures (min length 1).
+      Architectures:
+        python_type: "\"list[Literal['x86_64', 'arm64']] | None\""
+        default: None
     extra_fields:
+      # Written by create/update and filled from the read-only
+      # ImageConfigResponse by LambdaFunctionModelMixin.
+      ImageConfig:
+        python_type: '"LambdaImageConfig | None"'
+        default: None
+        docstring: >-
+          Container image configuration values that override the image
+          Dockerfile.
       Tags:
         python_type: builtins.list[Tag] | None
         default: None
@@ -78,6 +95,15 @@ secondary:
     alternate_name: LambdaFilterCriteriaError
   ImageConfig:
     alternate_name: LambdaImageConfig
+    fields:
+      # ``list[`` keeps ``default=None`` (see Architectures above), so an unset
+      # member is omitted and an explicit ``[]`` is sent.
+      EntryPoint:
+        python_type: '"list[str] | None"'
+        default: None
+      Command:
+        python_type: '"list[str] | None"'
+        default: None
   ImageConfigResponse:
     alternate_name: LambdaImageConfigResponse
   LambdaManagedInstancesCapacityProviderConfig:
