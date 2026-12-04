@@ -24,6 +24,8 @@
 - `get()` or `versions()` followed by `update()` no longer sends an empty `EntryPoint`, `Command` or `WorkingDirectory` read back from AWS. An explicit `[]` set by the caller is still sent.
 - `ECSServiceModelMixin.wait_until_stable()` no longer raises `TypeError`; it passes `WaiterConfig` to `waiter.wait()`.
 - The minimum-length default rule now covers primary models built from an output shape with input shapes merged in. `TagFieldSpecifications` in `botocraft.services.ec2` changed from `[]` to `None`.
+- `Repository.imageTagMutabilityExclusionFilters` in `botocraft.services.ecr` defaults to `None` instead of `[]`.
+- The ECR enhanced-scanning finding models are now always defined in `botocraft.services.ecr` instead of being imported from `botocraft.services.inspector2` or duplicated depending on service generation order. They are renamed with an `Ecr` prefix: `EcrAwsEcrContainerImageDetails`, `EcrCvssScore`, `EcrCvssScoreAdjustment`, `EcrCvssScoreDetails`, `EcrPackageVulnerabilityDetails`, `EcrRecommendation`, `EcrRemediation`, `EcrResourceDetails` and `EcrVulnerablePackage`. **Possibly breaking:** code that imported `CvssScoreDetails`, `PackageVulnerabilityDetails`, `Remediation` or `ResourceDetails` from `botocraft.services.ecr` must use the new names. The `botocraft.services.inspector2` models are unchanged.
 
 ## [0.37.0] - 2026-12-03
 

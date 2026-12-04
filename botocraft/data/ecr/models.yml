@@ -97,4 +97,28 @@ secondary:
     fields:
       tags:
         rename: Tags
+  # NOTE: the enhanced-scanning finding shapes below share their names with
+  # (different) inspector2 shapes.  botocraft model names are global across
+  # all services, so without alternate_name the generated ecr module either
+  # imports these from botocraft.services.inspector2 or defines its own copies
+  # depending on whether inspector2 was generated earlier in the same process.
+  # The Ecr prefix makes ecr always define its own classes.
+  AwsEcrContainerImageDetails:
+    alternate_name: EcrAwsEcrContainerImageDetails
+  CvssScore:
+    alternate_name: EcrCvssScore
+  CvssScoreAdjustment:
+    alternate_name: EcrCvssScoreAdjustment
+  CvssScoreDetails:
+    alternate_name: EcrCvssScoreDetails
+  PackageVulnerabilityDetails:
+    alternate_name: EcrPackageVulnerabilityDetails
+  Recommendation:
+    alternate_name: EcrRecommendation
+  Remediation:
+    alternate_name: EcrRemediation
+  ResourceDetails:
+    alternate_name: EcrResourceDetails
+  VulnerablePackage:
+    alternate_name: EcrVulnerablePackage
 

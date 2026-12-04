@@ -18,10 +18,6 @@ from botocraft.mixins.ecr import repo_list_add_tags
 from botocraft.mixins.ecr import repo_list_images_ecr_images_only
 from botocraft.mixins.tags import TagsDictMixin
 from botocraft.services.common import Tag
-from botocraft.services.inspector2 import CvssScoreDetails
-from botocraft.services.inspector2 import PackageVulnerabilityDetails
-from botocraft.services.inspector2 import Remediation
-from botocraft.services.inspector2 import ResourceDetails
 from collections import OrderedDict
 from datetime import datetime
 from functools import cached_property
@@ -667,7 +663,7 @@ class Repository(TagsDictMixin, RepositoryMixin, PrimaryBoto3Model):
     """
 
     imageTagMutabilityExclusionFilters: "builtins.list[ImageTagMutabilityExclusionFilter] | None" = Field(
-        default_factory=list
+        default=None
     )
     """
     A list of filters that specify which image tags are excluded from the repository's
@@ -1041,6 +1037,223 @@ class ImageScanFinding(Boto3Model):
     A collection of attributes of the host from which the finding is generated.
     """
 
+class EcrCvssScore(Boto3Model):
+    """
+    The CVSS score for a finding.
+    """
+    baseScore: "float | None" = None
+    """
+    The base CVSS score used for the finding.
+    """
+
+    scoringVector: "str | None" = None
+    """
+    The vector string of the CVSS score.
+    """
+
+    source: "str | None" = None
+    """
+    The source of the CVSS score.
+    """
+
+    version: "str | None" = None
+    """
+    The version of CVSS used for the score.
+    """
+
+class EcrVulnerablePackage(Boto3Model):
+    """
+    Information on the vulnerable package identified by a finding.
+    """
+
+    arch: "str | None" = None
+    """
+    The architecture of the vulnerable package.
+    """
+
+    epoch: "int | None" = None
+    """
+    The epoch of the vulnerable package.
+    """
+
+    filePath: "str | None" = None
+    """
+    The file path of the vulnerable package.
+    """
+
+    name: "str | None" = None
+    """
+    The name of the vulnerable package.
+    """
+
+    packageManager: "str | None" = None
+    """
+    The package manager of the vulnerable package.
+    """
+    release: "str | None" = None
+    """
+    The release of the vulnerable package.
+    """
+    sourceLayerHash: "str | None" = None
+    """
+    The source layer hash of the vulnerable package.
+    """
+
+    version: "str | None" = None
+    """
+    The version of the vulnerable package.
+    """
+
+    fixedInVersion: "str | None" = None
+    """
+    The version of the package that contains the vulnerability fix.
+    """
+class EcrPackageVulnerabilityDetails(Boto3Model):
+    """
+    Information about a package vulnerability finding.
+    """
+    cvss: "builtins.list[EcrCvssScore] | None" = Field(default_factory=list)
+    """
+    An object that contains details about the CVSS score of a finding.
+    """
+    referenceUrls: "builtins.list[str] | None" = Field(default_factory=list)
+    """
+    One or more URLs that contain details about this vulnerability type.
+    """
+
+    relatedVulnerabilities: "builtins.list[str] | None" = Field(default_factory=list)
+    """
+    One or more vulnerabilities related to the one identified in this finding.
+    """
+
+    source: "str | None" = None
+    """
+    The source of the vulnerability information.
+    """
+
+    sourceUrl: "str | None" = None
+    """
+    A URL to the source of the vulnerability information.
+    """
+
+    vendorCreatedAt: "datetime | None" = None
+    """
+    The date and time that this vulnerability was first added to the vendor's database.
+    """
+
+    vendorSeverity: "str | None" = None
+    """
+    The severity the vendor has given to this vulnerability type.
+    """
+
+    vendorUpdatedAt: "datetime | None" = None
+    """
+    The date and time the vendor last updated this vulnerability in their database.
+    """
+
+    vulnerabilityId: "str | None" = None
+    """
+    The ID given to this vulnerability.
+    """
+
+    vulnerablePackages: "builtins.list[EcrVulnerablePackage] | None" = Field(
+        default_factory=list
+    )
+    """
+    The packages impacted by this vulnerability.
+    """
+
+class EcrRecommendation(Boto3Model):
+    """
+    Details about the recommended course of action to remediate the finding.
+    """
+
+    url: "str | None" = None
+    """
+    The URL address to the CVE remediation recommendations.
+    """
+
+    text: "str | None" = None
+    """
+    The recommended course of action to remediate the finding.
+    """
+class EcrRemediation(Boto3Model):
+    """
+    Information on how to remediate a finding.
+    """
+
+    recommendation: "EcrRecommendation | None" = None
+    """
+    An object that contains information about the recommended course of action to
+    remediate the finding.
+    """
+
+class EcrAwsEcrContainerImageDetails(Boto3Model):
+    """
+    The image details of the Amazon ECR container image.
+    """
+
+    architecture: "str | None" = None
+    """
+    The architecture of the Amazon ECR container image.
+    """
+
+    author: "str | None" = None
+    """
+    The image author of the Amazon ECR container image.
+    """
+
+    imageHash: "str | None" = None
+    """
+    The image hash of the Amazon ECR container image.
+    """
+
+    imageTags: "builtins.list[str] | None" = Field(default_factory=list)
+    """
+    The image tags attached to the Amazon ECR container image.
+    """
+
+    platform: "str | None" = None
+    """
+    The platform of the Amazon ECR container image.
+    """
+
+    pushedAt: "datetime | None" = None
+    """
+    The date and time the Amazon ECR container image was pushed.
+    """
+
+    lastInUseAt: "datetime | None" = None
+    """
+    The most recent date and time a cluster was running the image.
+    """
+
+    inUseCount: "int | None" = None
+    """
+    The number of Amazon ECS or Amazon EKS clusters currently running the image.
+    """
+
+    registry: "str | None" = None
+    """
+    The registry the Amazon ECR container image belongs to.
+    """
+
+    repositoryName: "str | None" = None
+    """
+    The name of the repository the Amazon ECR container image resides in.
+    """
+
+class EcrResourceDetails(Boto3Model):
+    """
+    Contains details about the resource involved in the finding.
+    """
+
+    awsEcrContainerImage: "EcrAwsEcrContainerImageDetails | None" = None
+    """
+    An object that contains details about the Amazon ECR container image involved in the
+    finding.
+    """
+
 class Resource(Boto3Model):
     """
     Details about the resource involved in a finding.
@@ -1051,7 +1264,7 @@ class Resource(Boto3Model):
     The tags attached to the resource.
     """
 
-    details: "ResourceDetails | None" = None
+    details: "EcrResourceDetails | None" = None
     """
     An object that contains details about the resource involved in a finding.
     """
@@ -1065,17 +1278,63 @@ class Resource(Boto3Model):
     """
     The type of resource.
     """
+class EcrCvssScoreAdjustment(Boto3Model):
+    """
+    Details on adjustments Amazon Inspector made to the CVSS score for a finding.
+    """
+
+    metric: "str | None" = None
+    """
+    The metric used to adjust the CVSS score.
+    """
+
+    reason: "str | None" = None
+    """
+    The reason the CVSS score has been adjustment.
+    """
+
+class EcrCvssScoreDetails(Boto3Model):
+    """
+    Information about the CVSS score.
+    """
+
+    adjustments: "builtins.list[EcrCvssScoreAdjustment] | None" = Field(
+        default_factory=list
+    )
+    """
+    An object that contains details about adjustment Amazon Inspector made to the CVSS
+    score.
+    """
+
+    score: "float | None" = None
+    """
+    The CVSS score.
+    """
+
+    scoreSource: "str | None" = None
+    """
+    The source for the CVSS score.
+    """
+
+    scoringVector: "str | None" = None
+    """
+    The vector for the CVSS score.
+    """
+
+    version: "str | None" = None
+    """
+    The CVSS version used in scoring.
+    """
 
 class ScoreDetails(Boto3Model):
     """
     Information about the Amazon Inspector score given to a finding.
     """
 
-    cvss: "CvssScoreDetails | None" = None
+    cvss: "EcrCvssScoreDetails | None" = None
     """
     An object that contains details about the CVSS score given to a finding.
     """
-
 class EnhancedImageScanFinding(Boto3Model):
     """
     The details of an enhanced image scan.
@@ -1108,12 +1367,12 @@ class EnhancedImageScanFinding(Boto3Model):
     The date and time that the finding was last observed.
     """
 
-    packageVulnerabilityDetails: "PackageVulnerabilityDetails | None" = None
+    packageVulnerabilityDetails: "EcrPackageVulnerabilityDetails | None" = None
     """
     An object that contains the details of a package vulnerability finding.
     """
 
-    remediation: "Remediation | None" = None
+    remediation: "EcrRemediation | None" = None
     """
     An object that contains the details about how to remediate a finding.
     """
