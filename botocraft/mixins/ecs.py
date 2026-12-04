@@ -795,17 +795,12 @@ class ECSServiceModelMixin(ECSExecMixin):
             delay: The number of seconds to wait between attempts.
 
         """
-        waiter_config = {}
-        if max_attempts:
-            waiter_config["maxAttempts"] = max_attempts
-        if delay:
-            waiter_config["delay"] = delay
-        if waiter_config:
-            waiter_config["operation"] = "DescribeServices"  # type: ignore[assignment]
-        waiter = self.objects.using(self.session).get_waiter(
-            "services_stable", WaiterConfig=waiter_config
-        )  # type: ignore[attr-defined]
-        waiter.wait(cluster=self.clusterArn, services=[self.serviceName])  # type: ignore[attr-defined]
+        waiter = self.objects.using(self.session).get_waiter("services_stable")  # type: ignore[attr-defined]
+        waiter.wait(
+            cluster=self.clusterArn,  # type: ignore[attr-defined]
+            services=[self.serviceName],  # type: ignore[attr-defined]
+            WaiterConfig={"MaxAttempts": max_attempts, "Delay": delay},
+        )
 
     def scale(
         self,

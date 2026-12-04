@@ -1271,3 +1271,31 @@ class TestECSRelations:
         revision_manager.list.assert_called_once_with(
             serviceRevisionArns=["revision-arn-1", "revision-arn-2"]
         )
+
+
+class TestServiceWaiters:
+    def _service(self) -> Service:
+        service = Service(
+            serviceName="svc",
+            taskDefinition="family:1",
+            clusterArn="cluster-arn",
+            desiredCount=1,
+            launchType="FARGATE",
+            schedulingStrategy="REPLICA",
+        )
+        service.set_session(MagicMock())
+        return service
+
+    def test_wait_until_stable_passes_waiter_config_to_wait(self):
+        waiter = MagicMock()
+        objects, manager = _manager_proxy("get_waiter", waiter)
+
+        with patch.object(Service, "objects", objects):
+            self._service().wait_until_stable(max_attempts=5, delay=3)
+
+        manager.get_waiter.assert_called_once_with("services_stable")
+        waiter.wait.assert_called_once_with(
+            cluster="cluster-arn",
+            services=["svc"],
+            WaiterConfig={"MaxAttempts": 5, "Delay": 3},
+        )
