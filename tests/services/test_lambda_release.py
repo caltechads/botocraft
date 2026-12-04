@@ -1021,3 +1021,30 @@ def test_wait_until_version_active_requires_version(manager: Any) -> None:
     model, _, mgr = waiting_model(manager)
     with pytest.raises(ValueError, match="Version"):
         run_wait(model, mgr, "wait_until_version_active", delay=0)
+
+
+def test_layers_default_is_none() -> None:
+    assert LambdaFunction(FunctionName="d").Layers is None
+
+
+def test_create_without_layers_sends_no_layers_key() -> None:
+    mgr, client = image_manager()
+    model = LambdaFunction(FunctionName="d", Role=ROLE, PackageType="Image")
+    mgr.create(model, Code=FunctionCode(ImageUri=IMAGE_URI))
+    assert "Layers" not in client.create_function.call_args.kwargs
+
+
+def test_update_without_layers_sends_no_layers_key() -> None:
+    mgr, client = image_manager()
+    fn = LambdaFunction(FunctionName="demo", Role=ROLE, PackageType="Image")
+    mgr.update(fn)
+    assert "Layers" not in client.update_function_configuration.call_args.kwargs
+
+
+def test_layers_read_back_round_trip_through_update() -> None:
+    layer = f"arn:aws:lambda:us-east-1:{ACCOUNT}:layer:l:1"
+    mgr, client = image_manager(Layers=[{"Arn": layer}])
+    fn = mgr.get("demo")
+    mgr.update(fn)
+    sent = client.update_function_configuration.call_args.kwargs
+    assert sent["Layers"] == [layer]

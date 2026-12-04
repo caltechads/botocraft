@@ -28,8 +28,10 @@ primary:
       SnapStart:
         python_type: '"LambdaSnapStart | None"'
         default: None
+      # ``list[`` (no ``builtins.``) keeps ``default=None`` so an unset Layers
+      # is omitted instead of sending ``Layers=[]`` and clearing layers.
       Layers:
-        python_type: 'builtins.list[LayerArn] | None'
+        python_type: 'list[LayerArn] | None'
         default: None
       # ``list[`` (not ``builtins.list[``) keeps ``default=None``: the generator
       # turns a ``builtins.list`` default of None into ``default_factory=list``,

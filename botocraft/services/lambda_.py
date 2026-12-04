@@ -1039,7 +1039,7 @@ from CloudTrail logs.
     `Improving startup performance with Lambda SnapStart <https://docs.aws.amazon.com/lambda/latest/dg/snapstart.html>`_.
     """
 
-    Layers: builtins.list[LayerArn] | None = Field(default_factory=list)
+    Layers: list[LayerArn] | None = None
     """
 The function's `layers <https://docs.aws.amazon.com/lambda/latest/dg/configuration-layers.html>`_.
     """
