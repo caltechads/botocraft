@@ -9,9 +9,13 @@ from .abstract import (
     ReadonlyBoto3ModelManager,
 )
 from .abstract import PrimaryBoto3ModelQuerySet
+from botocraft.mixins.lambda_ import LambdaAliasModelMixin
 from botocraft.mixins.lambda_ import LambdaFunctionManagerMixin
 from botocraft.mixins.lambda_ import LambdaFunctionModelMixin
 from botocraft.mixins.lambda_ import LayerArn
+from botocraft.mixins.lambda_ import alias_require_function_name
+from botocraft.mixins.lambda_ import alias_set_function_name
+from botocraft.mixins.lambda_ import alias_set_function_names
 from botocraft.mixins.lambda_ import event_source_mapping_create_with_tags
 from botocraft.mixins.lambda_ import event_source_mapping_include_tags
 from botocraft.mixins.lambda_ import event_source_mappings_include_tags
@@ -20,6 +24,7 @@ from botocraft.mixins.lambda_ import function_include_tags
 from botocraft.mixins.lambda_ import functions_include_tags
 from botocraft.mixins.tags import TagsDictMixin
 from botocraft.services.common import Tag
+from collections import OrderedDict
 from datetime import datetime
 from pydantic import Field
 from typing import ClassVar, Literal, Any, Type as ModelType, cast
@@ -352,6 +357,138 @@ class LambdaFunctionManager(LambdaFunctionManagerMixin, Boto3ModelManager):
 
         self.sessionize(results)
         return cast("LambdaFunction", results)
+
+
+class LambdaAliasManager(Boto3ModelManager):
+    service_name: str = "lambda"
+
+    @alias_set_function_name
+    def get(self, FunctionName: str, Name: str) -> "LambdaAlias | None":
+        """
+        Returns details about a Lambda Event Function `alias <https://docs.aws.amazon.com/lambda/latest/dg/configuration-
+        aliases.html>`_.
+
+        Args:
+            FunctionName: The name or ARN of the Lambda function.
+            Name: The name of the alias.
+
+        """
+        args: dict[str, Any] = dict(
+            FunctionName=self.serialize(FunctionName), Name=self.serialize(Name)
+        )
+        _response = self.client.get_alias(
+            **{k: v for k, v in args.items() if v is not None}
+        )
+        response = LambdaAlias(**_response)
+
+        if response:
+            self.sessionize(response)
+            return response
+        return None
+
+    @alias_set_function_names
+    def list(
+        self, FunctionName: str, *, FunctionVersion: "str | None" = None
+    ) -> PrimaryBoto3ModelQuerySet["LambdaAlias"]:
+        """
+        Returns a list of `aliases <https://docs.aws.amazon.com/lambda/latest/dg/configuration-aliases.html>`_ for a Lambda Event
+        Function.
+
+        Args:
+            FunctionName: The name or ARN of the Lambda function.
+
+        Keyword Args:
+            FunctionVersion: Specify a function version to only list aliases that invoke
+                that version.
+
+        """
+        paginator = self.client.get_paginator("list_aliases")
+        args: dict[str, Any] = dict(
+            FunctionName=self.serialize(FunctionName),
+            FunctionVersion=self.serialize(FunctionVersion),
+        )
+        response_iterator = paginator.paginate(
+            **{k: v for k, v in args.items() if v is not None}
+        )
+        results: "builtins.list[LambdaAlias]" = []
+        for _response in response_iterator:
+            if list(_response.keys()) == ["ResponseMetadata"]:
+                break
+            if "ResponseMetadata" in _response:
+                del _response["ResponseMetadata"]
+            response = ListAliasesResponse(**_response)
+            if response.Aliases:
+                results.extend(response.Aliases)
+        self.sessionize(results)
+        return PrimaryBoto3ModelQuerySet(results)
+
+    @alias_require_function_name
+    def create(self, model: "LambdaAlias") -> "LambdaAlias":
+        """
+        Creates an `alias <https://docs.aws.amazon.com/lambda/latest/dg/configuration-aliases.html>`_ for a Lambda Event Function
+        version. Use aliases to provide clients with a function identifier that you can
+        update to invoke a different version.
+
+        Args:
+            model: The :py:class:`AliasConfiguration` to create.
+
+        """
+        data = model.model_dump(exclude_none=True, by_alias=True)
+        args = dict(
+            FunctionName=data.get("FunctionName"),
+            Name=data.get("Name"),
+            FunctionVersion=data.get("FunctionVersion"),
+            Description=data.get("Description"),
+            RoutingConfig=data.get("RoutingConfig"),
+        )
+        _response = self.client.create_alias(
+            **{k: v for k, v in args.items() if v is not None}
+        )
+        response = LambdaAlias(**_response)
+
+        self.sessionize(response)
+        return cast("LambdaAlias", response)
+
+    @alias_require_function_name
+    def update(self, model: "LambdaAlias") -> "LambdaAlias":
+        """
+        Updates the configuration of a Lambda Event Function `alias <https://docs.aws.amazon.com/lambda/latest/dg/configuration-
+        aliases.html>`_.
+
+        Args:
+            model: The :py:class:`AliasConfiguration` to update.
+
+        """
+        data = model.model_dump(exclude_none=True, by_alias=True)
+        args = dict(
+            FunctionName=data.get("FunctionName"),
+            Name=data.get("Name"),
+            FunctionVersion=data.get("FunctionVersion"),
+            Description=data.get("Description"),
+            RoutingConfig=data.get("RoutingConfig"),
+            RevisionId=data.get("RevisionId"),
+        )
+        _response = self.client.update_alias(
+            **{k: v for k, v in args.items() if v is not None}
+        )
+        response = LambdaAlias(**_response)
+
+        self.sessionize(response)
+        return cast("LambdaAlias", response)
+
+    def delete(self, FunctionName: str, Name: str) -> None:
+        """
+        Deletes a Lambda Event Function `alias <https://docs.aws.amazon.com/lambda/latest/dg/configuration-aliases.html>`_.
+
+        Args:
+            FunctionName: The name or ARN of the Lambda function.
+            Name: The name of the alias.
+
+        """
+        args: dict[str, Any] = dict(
+            FunctionName=self.serialize(FunctionName), Name=self.serialize(Name)
+        )
+        self.client.delete_alias(**{k: v for k, v in args.items() if v is not None})
 
 
 class LambdaEventSourceMappingManager(Boto3ModelManager):
@@ -1838,6 +1975,106 @@ criteria <https://docs.aws.amazon.com/lambda/latest/dg/invocation-eventfiltering
         :py:attr:`UUID` attribute.
         """
         return hash(self.UUID)
+class LambdaAliasRoutingConfig(Boto3Model):
+    """The `traffic-shifting <https://docs.aws.amazon.com/lambda/latest/dg/lambda-traffic-shifting-using-aliases.html>`_
+    configuration of a Lambda function alias.
+    """
+
+    AdditionalVersionWeights: "dict[str, float] | None" = Field(default_factory=dict)
+    """
+    The second version, and the percentage of traffic that's routed to it.
+    """
+
+class LambdaAlias(LambdaAliasModelMixin, PrimaryBoto3Model):
+    """Provides configuration information about a Lambda function
+    `alias <https://docs.aws.amazon.com/lambda/latest/dg/configuration-aliases.html>`_.
+    """
+
+    manager_class: ClassVar[ModelType[Boto3ModelManager]] = LambdaAliasManager
+
+    AliasArn: str = Field(default=None, frozen=True)
+    """
+    The Amazon Resource Name (ARN) of the alias.
+    """
+
+    Name: "str | None" = None
+    """
+    The name of the alias.
+    """
+
+    FunctionVersion: "str | None" = None
+    """
+    The function version that the alias invokes.
+    """
+
+    Description: "str | None" = None
+    """
+    A description of the alias.
+    """
+
+    RoutingConfig: "LambdaAliasRoutingConfig | None" = None
+    """
+The `routing configuration <https://docs.aws.amazon.com/lambda/latest/dg/lambda-traffic-shifting-using-aliases.html>`_ of
+the alias.
+    """
+
+    RevisionId: "str | None" = None
+    """
+    A unique identifier that changes when you update the alias.
+    """
+
+    FunctionName: str | None = None
+    """
+    The function the alias belongs to.
+
+    The alias shape does not carry it; the manager sets it from the call.
+    """
+
+    @property
+    def arn(self) -> str | None:
+        """
+        Return the ARN of the model.
+
+        This is the value of the :py:attr:`AliasArn` attribute.
+
+        Returns:
+            The ARN of the model instance.
+        """
+        return self.AliasArn
+
+    @property
+    def name(self) -> str | None:
+        """
+        Return the name of the model.
+
+        This is the value of the :py:attr:`Name` attribute.
+
+        Returns:
+            The name of the model instance.
+        """
+        return self.Name
+
+    def __hash__(self) -> int:
+        """
+        Return the hash of the model.
+
+        This is the value of the
+        :py:attr:`AliasArn` attribute.
+        """
+        return hash(self.AliasArn)
+    @property
+    def pk(self) -> OrderedDict[str, Any]:
+        """
+        Function name plus alias name.
+
+        Delete needs both.
+        """
+        return OrderedDict(
+            {
+                "FunctionName": self.FunctionName,
+                "Name": self.Name,
+            }
+        )
 
 
 class LambdaEnvironment(Boto3Model):
@@ -1848,7 +2085,6 @@ class LambdaEnvironment(Boto3Model):
     updating code. An environment variable is a pair of strings that are stored in a
     function's version-specific configuration.
     """
-
     Variables: "dict[str, str] | None" = Field(default_factory=dict)
     """
     Environment variable key-value pairs.
@@ -1863,11 +2099,13 @@ class LambdaSnapStart(Boto3Model):
     environment when you publish a function
     version.
     """
+
     ApplyOn: "Literal['PublishedVersions', 'None'] | None" = None
     """
     Set to ``PublishedVersions`` to create a snapshot of the initialized execution
     environment when you publish a function version.
     """
+
 class LambdaFunctionVpcConfig(Boto3Model):
     """
     The VPC security groups and subnets that are attached to a Lambda function.
@@ -1875,10 +2113,12 @@ class LambdaFunctionVpcConfig(Boto3Model):
     For more information, see
     `Configuring a Lambda function to access resources in a VPC <https://docs.aws.amazon.com/lambda/latest/dg/configuration-vpc.html>`_.
     """
+
     SubnetIds: "builtins.list[str] | None" = Field(default_factory=list)
     """
     A list of VPC subnet IDs.
     """
+
     SecurityGroupIds: "builtins.list[str] | None" = Field(default_factory=list)
     """
     A list of VPC security group IDs.
@@ -1903,12 +2143,10 @@ class ListFunctionsResponse(Boto3Model):
     """
     The pagination token that's included if more results are available.
     """
-
     Functions: "builtins.list[LambdaFunction] | None" = Field(default_factory=list)
     """
     A list of Lambda functions.
     """
-
 class FunctionCode(Boto3Model):
     """
     The code for the Lambda function.
@@ -1916,6 +2154,7 @@ class FunctionCode(Boto3Model):
     You can either specify an object in Amazon S3, upload a .zip file archive deployment
     package directly, or specify the URI of a container image.
     """
+
     ZipFile: "bytes | None" = None
     """
     The base64-encoded contents of the deployment package.
@@ -1951,6 +2190,7 @@ class FunctionCode(Boto3Model):
     """
 URI of a `container image <https://docs.aws.amazon.com/lambda/latest/dg/lambda-images.html>`_ in the Amazon ECR registry.
     """
+
     SourceKMSKeyArn: "str | None" = None
     """
     The ARN of the Key Management Service (KMS) customer managed key that's used to
@@ -1974,6 +2214,17 @@ class DeleteFunctionResponse(Boto3Model):
     StatusCode: "int | None" = None
     """
     The HTTP status code returned by the operation.
+    """
+
+class ListAliasesResponse(Boto3Model):
+    NextMarker: "str | None" = None
+    """
+    The pagination token that's included if more results are available.
+    """
+
+    Aliases: "builtins.list[LambdaAlias] | None" = Field(default_factory=list)
+    """
+    A list of aliases.
     """
 
 class ListEventSourceMappingsResponse(Boto3Model):

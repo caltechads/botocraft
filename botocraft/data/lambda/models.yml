@@ -67,9 +67,37 @@ primary:
         default: None
         docstring: >-
           The tags associated with the event source mapping.
+  AliasConfiguration:
+    alternate_name: LambdaAlias
+    mixins:
+      - name: LambdaAliasModelMixin
+        import_path: botocraft.mixins.lambda_
+    primary_key: AliasArn
+    arn_key: AliasArn
+    name_key: Name
+    input_shapes:
+      - CreateAliasRequest
+      - UpdateAliasRequest
+    extra_fields:
+      FunctionName:
+        python_type: str | None
+        default: None
+        docstring: >-
+          The function the alias belongs to. The alias shape does not carry
+          it; the manager sets it from the call.
+    properties:
+      pk:
+        docstring: >-
+          Function name plus alias name. Delete needs both.
+        transformer:
+          mapping:
+            FunctionName: FunctionName
+            Name: Name
 secondary:
   AcceleratorConfig:
     alternate_name: LambdaAcceleratorConfig
+  AliasRoutingConfiguration:
+    alternate_name: LambdaAliasRoutingConfig
   AmazonManagedKafkaEventSourceConfig:
     alternate_name: LambdaAmazonManagedKafkaEventSourceConfig
   CapacityProviderConfig:

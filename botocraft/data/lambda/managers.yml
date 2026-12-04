@@ -58,6 +58,39 @@ FunctionConfiguration:
       args:
         PublishTo:
           hidden: true
+AliasConfiguration:
+  methods:
+    get:
+      boto3_name: get_alias
+      response_attr: None
+      decorators:
+        - name: alias_set_function_name
+          import_path: botocraft.mixins.lambda_
+    list:
+      boto3_name: list_aliases
+      response_attr: Aliases
+      args:
+        MaxItems:
+          hidden: true
+      decorators:
+        - name: alias_set_function_names
+          import_path: botocraft.mixins.lambda_
+    create:
+      boto3_name: create_alias
+      response_attr: None
+      decorators:
+        - name: alias_require_function_name
+          import_path: botocraft.mixins.lambda_
+    update:
+      boto3_name: update_alias
+      response_attr: None
+      decorators:
+        - name: alias_require_function_name
+          import_path: botocraft.mixins.lambda_
+    delete:
+      boto3_name: delete_alias
+      return_type: None
+      response_attr: None
 EventSourceMappingConfiguration:
   methods:
     get:

@@ -277,6 +277,166 @@ class LambdaFunctionModelMixin:
         return super().delete()  # type: ignore[misc]
 
 
+class LambdaAliasFunctionName:
+    """
+    Keep ``FunctionName`` on :py:class:`~botocraft.services.lambda_.LambdaAlias`.
+
+    Every alias operation needs a ``FunctionName``, but the
+    ``AliasConfiguration`` response does not contain one. This helper checks
+    the model before a write and copies the name onto each result.
+    """
+
+    @staticmethod
+    def require(model: Any) -> str:
+        """
+        Return the model's ``FunctionName``, refusing a model without one.
+
+        Args:
+            model: The alias about to be created or updated.
+
+        Raises:
+            ValueError: ``model.FunctionName`` is not set.
+
+        Returns:
+            The function name.
+
+        """
+        if not model.FunctionName:
+            msg = "LambdaAlias.FunctionName must be set before calling AWS"
+            raise ValueError(msg)
+        return model.FunctionName
+
+    @staticmethod
+    def stamp(alias: Any, function_name: str) -> Any:
+        """
+        Set ``FunctionName`` on an alias returned by AWS.
+
+        Side Effects:
+            Sets ``FunctionName`` on ``alias``.
+
+        Args:
+            alias: The alias model, or ``None``.
+            function_name: The function the alias belongs to.
+
+        Returns:
+            The same alias (``None`` stays ``None``).
+
+        """
+        if alias is not None:
+            alias.FunctionName = function_name
+        return alias
+
+
+def _alias_set_function_name(func: Callable[..., Any]) -> Callable[..., Any]:
+    """
+    Wrap a manager method taking ``FunctionName`` and returning one alias.
+
+    Args:
+        func: Generated ``get`` method, called as ``(self, FunctionName, Name)``.
+
+    Returns:
+        The wrapped method, whose result has ``FunctionName`` set.
+
+    """
+
+    @wraps(func)
+    def wrapper(self, FunctionName: str, *args: Any, **kwargs: Any) -> Any:  # noqa: N803
+        return LambdaAliasFunctionName.stamp(
+            func(self, FunctionName, *args, **kwargs), FunctionName
+        )
+
+    return wrapper
+
+
+def _alias_set_function_names(
+    func: Callable[..., Any],
+) -> Callable[..., PrimaryBoto3ModelQuerySet]:
+    """
+    Wrap a manager method taking ``FunctionName`` and returning many aliases.
+
+    Args:
+        func: Generated ``list`` method, called as ``(self, FunctionName)``.
+
+    Returns:
+        The wrapped method, returning a queryset whose items have
+        ``FunctionName`` set.
+
+    """
+
+    @wraps(func)
+    def wrapper(
+        self,
+        FunctionName: str,  # noqa: N803
+        *args: Any,
+        **kwargs: Any,
+    ) -> PrimaryBoto3ModelQuerySet:
+        return PrimaryBoto3ModelQuerySet(
+            [
+                LambdaAliasFunctionName.stamp(alias, FunctionName)
+                for alias in func(self, FunctionName, *args, **kwargs)
+            ]
+        )
+
+    return wrapper
+
+
+def _alias_require_function_name(func: Callable[..., Any]) -> Callable[..., Any]:
+    """
+    Wrap a manager ``create`` or ``update`` that reads ``FunctionName`` from the model.
+
+    Args:
+        func: Generated ``create`` or ``update`` method.
+
+    Returns:
+        The wrapped method. It raises :py:class:`ValueError` before calling
+        boto3 when the model has no ``FunctionName``, and sets it on the result.
+
+    """
+
+    @wraps(func)
+    def wrapper(self, model: Any, *args: Any, **kwargs: Any) -> Any:
+        function_name = LambdaAliasFunctionName.require(model)
+        return LambdaAliasFunctionName.stamp(
+            func(self, model, *args, **kwargs), function_name
+        )
+
+    return wrapper
+
+
+#: Decorator: set ``FunctionName`` on the alias returned by ``get``.
+alias_set_function_name = _alias_set_function_name
+#: Decorator: set ``FunctionName`` on each alias returned by ``list``.
+alias_set_function_names = _alias_set_function_names
+#: Decorator: require ``FunctionName`` on the model, then set it on the result.
+alias_require_function_name = _alias_require_function_name
+
+
+class LambdaAliasModelMixin:
+    """
+    Model behavior for :py:class:`botocraft.services.lambda_.LambdaAlias`.
+
+    ``delete`` refuses an alias without a ``FunctionName``, because the
+    generated ``pk`` would otherwise send ``None`` to ``delete_alias``.
+    """
+
+    #: The function the alias belongs to; not part of the AWS response.
+    FunctionName: str | None
+
+    def delete(self) -> Any:
+        """
+        Delete the alias, refusing one without a ``FunctionName``.
+
+        Raises:
+            ValueError: ``FunctionName`` is not set.
+
+        Returns:
+            The manager ``delete`` result.
+
+        """
+        LambdaAliasFunctionName.require(self)
+        return super().delete()  # type: ignore[misc]
+
+
 class LambdaFunctionManagerMixin:
     """
     A mixin class that extends

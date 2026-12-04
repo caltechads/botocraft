@@ -13,6 +13,9 @@ from moto import mock_aws
 from botocraft.services.abstract import PrimaryBoto3ModelQuerySet
 from botocraft.services.lambda_ import (
     FunctionCode,
+    LambdaAlias,
+    LambdaAliasManager,
+    LambdaAliasRoutingConfig,
     LambdaFunction,
     LambdaFunctionManager,
     LambdaImageConfig,
@@ -346,3 +349,163 @@ def test_versions_in_moto(manager: Any) -> None:
     mgr.client.update_function_configuration(FunctionName="demo", Description="v2")
     mgr.publish_version("demo")
     assert [fn.Version for fn in mgr.versions("demo")] == ["$LATEST", "1", "2"]
+
+
+ALIAS_ARN = f"arn:aws:lambda:us-east-1:{ACCOUNT}:function:f:live"
+
+
+def alias_payload(**extra: Any) -> dict[str, Any]:
+    """Return a minimal ``AliasConfiguration`` response (no ``FunctionName``)."""
+    return {
+        "AliasArn": ALIAS_ARN,
+        "Name": "live",
+        "FunctionVersion": "1",
+        "RevisionId": "r1",
+        **extra,
+    }
+
+
+def test_routing_config_default_is_empty_dict() -> None:
+    assert LambdaAliasRoutingConfig().AdditionalVersionWeights == {}
+
+
+def test_alias_create_sends_routing_dict() -> None:
+    client = MagicMock()
+    client.create_alias.return_value = alias_payload()
+    model = LambdaAlias(
+        FunctionName="f",
+        Name="live",
+        FunctionVersion="1",
+        RoutingConfig=LambdaAliasRoutingConfig(AdditionalVersionWeights={"2": 0.1}),
+    )
+    result = make_manager(LambdaAliasManager, client).create(model)
+    client.create_alias.assert_called_once_with(
+        FunctionName="f",
+        Name="live",
+        FunctionVersion="1",
+        RoutingConfig={"AdditionalVersionWeights": {"2": 0.1}},
+    )
+    assert result.FunctionName == "f"
+
+
+def test_alias_create_and_update_require_function_name() -> None:
+    client = MagicMock()
+    mgr = make_manager(LambdaAliasManager, client)
+    model = LambdaAlias(Name="live", FunctionVersion="1")
+    with pytest.raises(ValueError, match="FunctionName"):
+        mgr.create(model)
+    with pytest.raises(ValueError, match="FunctionName"):
+        mgr.update(model)
+    client.create_alias.assert_not_called()
+    client.update_alias.assert_not_called()
+
+
+def test_alias_update_empty_map_vs_none() -> None:
+    client = MagicMock()
+    client.update_alias.return_value = alias_payload()
+    mgr = make_manager(LambdaAliasManager, client)
+    mgr.update(
+        LambdaAlias(
+            FunctionName="f",
+            Name="live",
+            FunctionVersion="2",
+            RoutingConfig=LambdaAliasRoutingConfig(AdditionalVersionWeights={}),
+        )
+    )
+    assert client.update_alias.call_args.kwargs["RoutingConfig"] == {
+        "AdditionalVersionWeights": {}
+    }
+    client.update_alias.reset_mock()
+    mgr.update(
+        LambdaAlias(
+            FunctionName="f", Name="live", FunctionVersion="2", RoutingConfig=None
+        )
+    )
+    assert "RoutingConfig" not in client.update_alias.call_args.kwargs
+
+
+def test_alias_update_sends_revision_id_and_sets_function_name() -> None:
+    client = MagicMock()
+    client.update_alias.return_value = alias_payload(RevisionId="r2")
+    model = LambdaAlias(
+        FunctionName="f", Name="live", FunctionVersion="2", RevisionId="r1"
+    )
+    result = make_manager(LambdaAliasManager, client).update(model)
+    kwargs = client.update_alias.call_args.kwargs
+    assert kwargs["RevisionId"] == "r1"
+    assert kwargs["FunctionName"] == "f"
+    assert result.FunctionName == "f"
+    assert result.RevisionId == "r2"
+
+
+def test_alias_get_and_list_set_function_name() -> None:
+    client = MagicMock()
+    client.get_alias.return_value = alias_payload()
+    paginator = client.get_paginator.return_value
+    paginator.paginate.return_value = [
+        {"Aliases": [alias_payload(), alias_payload(Name="beta")]}
+    ]
+    mgr = make_manager(LambdaAliasManager, client)
+    got = mgr.get("f", "live")
+    assert got is not None
+    assert got.FunctionName == "f"
+    client.get_alias.assert_called_once_with(FunctionName="f", Name="live")
+    listed = mgr.list("f", FunctionVersion="1")
+    client.get_paginator.assert_called_once_with("list_aliases")
+    paginator.paginate.assert_called_once_with(FunctionName="f", FunctionVersion="1")
+    assert isinstance(listed, PrimaryBoto3ModelQuerySet)
+    assert [a.FunctionName for a in listed] == ["f", "f"]
+
+
+def test_alias_model_delete_uses_pk() -> None:
+    client = MagicMock()
+    mgr = make_manager(LambdaAliasManager, client)
+    alias = LambdaAlias(FunctionName="f", Name="live", AliasArn=ALIAS_ARN)
+    assert dict(alias.pk) == {"FunctionName": "f", "Name": "live"}
+    with patch.object(LambdaAlias, "objects") as objects:
+        objects.using.return_value = mgr
+        alias.delete()
+    client.delete_alias.assert_called_once_with(FunctionName="f", Name="live")
+
+
+def test_alias_model_delete_without_function_name_raises() -> None:
+    client = MagicMock()
+    mgr = make_manager(LambdaAliasManager, client)
+    with patch.object(LambdaAlias, "objects") as objects:
+        objects.using.return_value = mgr
+        with pytest.raises(ValueError, match="FunctionName"):
+            LambdaAlias(Name="live").delete()
+    client.delete_alias.assert_not_called()
+
+
+@pytest.mark.usefixtures("image_function")
+def test_alias_weights_in_moto(manager: Any) -> None:
+    fn_mgr = manager(LambdaFunctionManager)
+    fn_mgr.publish_version("demo")
+    fn_mgr.client.update_function_configuration(FunctionName="demo", Description="v2")
+    fn_mgr.publish_version("demo")
+    mgr = manager(LambdaAliasManager)
+    mgr.client = MagicMock(wraps=mgr.client)
+    created = mgr.create(
+        LambdaAlias(
+            FunctionName="demo",
+            Name="live",
+            FunctionVersion="1",
+            RoutingConfig=LambdaAliasRoutingConfig(AdditionalVersionWeights={"2": 0.1}),
+        )
+    )
+    assert created.FunctionName == "demo"
+    got = mgr.get("demo", "live")
+    assert got is not None
+    assert got.RoutingConfig is not None
+    assert got.RoutingConfig.AdditionalVersionWeights == {"2": 0.1}
+    got.FunctionVersion = "2"
+    got.RoutingConfig = LambdaAliasRoutingConfig(AdditionalVersionWeights={})
+    updated = mgr.update(got)
+    assert mgr.client.update_alias.call_args.kwargs["RoutingConfig"] == {
+        "AdditionalVersionWeights": {}
+    }
+    assert updated.FunctionVersion == "2"
+    after = mgr.get("demo", "live")
+    assert after is not None
+    assert not (after.RoutingConfig and after.RoutingConfig.AdditionalVersionWeights)
