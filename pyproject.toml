@@ -76,6 +76,7 @@ test = [
   "pytest-mock >= 3.10.0",
   "pytest-xdist >= 3.4.0",
   "pytest-benchmark >= 3.4.1",
+  "moto[awslambda]>=5.2.6",
 ]
 
 [project.urls]
