@@ -25,6 +25,10 @@ Bugfixes
 
 - ``LambdaFunctionManager.create()`` no longer sends ``Architectures: []``, which botocore rejects, so a function can be created without setting ``Architectures``.
 - ``LambdaImageConfig.Command`` and ``EntryPoint`` default to ``None`` instead of ``[]``. An unset member is no longer sent as an empty list, and an explicit ``[]`` is still sent.
+- ``LambdaFunction.Layers`` defaults to ``None`` instead of ``[]``, so creating or updating a function without ``Layers`` no longer clears its layers.
+- ``get()`` or ``versions()`` followed by ``update()`` no longer sends an empty ``EntryPoint``, ``Command``, or ``WorkingDirectory`` read back from AWS. An explicit ``[]`` set by the caller is still sent.
+- ``ECSServiceModelMixin.wait_until_stable()`` no longer raises ``TypeError``. It passes ``WaiterConfig`` to ``waiter.wait()``.
+- The minimum-length default rule now covers primary models built from an output shape with input shapes merged in, so ``Architectures`` style members on such models default to ``None``. ``TagFieldSpecifications`` in ``botocraft.services.ec2`` changed from ``[]`` to ``None``.
 
 0.37.0 (2026-12-03)
 -------------------
