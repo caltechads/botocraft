@@ -1048,3 +1048,50 @@ def test_layers_read_back_round_trip_through_update() -> None:
     mgr.update(fn)
     sent = client.update_function_configuration.call_args.kwargs
     assert sent["Layers"] == [layer]
+
+
+EMPTY_IMAGE_CONFIG = {"EntryPoint": [], "Command": []}
+
+
+def test_read_with_empty_image_config_response_leaves_image_config_unset() -> None:
+    # moto reports ``{"EntryPoint": [], "Command": []}`` for every function.
+    mgr, client = image_manager(ImageConfigResponse={"ImageConfig": EMPTY_IMAGE_CONFIG})
+    fn = mgr.get("demo")
+    assert fn.ImageConfig is None
+    mgr.update(fn)
+    assert "ImageConfig" not in client.update_function_configuration.call_args.kwargs
+
+
+def test_read_drops_only_empty_image_config_members() -> None:
+    config = {"EntryPoint": [], "Command": ["a.h"], "WorkingDirectory": ""}
+    mgr, client = image_manager(ImageConfigResponse={"ImageConfig": config})
+    fn = mgr.get("demo")
+    mgr.update(fn)
+    sent = client.update_function_configuration.call_args.kwargs
+    assert sent["ImageConfig"] == {"Command": ["a.h"]}
+
+
+def test_versions_items_round_trip_without_empty_image_members() -> None:
+    mgr, _ = versions_manager(
+        [
+            function_payload(
+                Version="1", ImageConfigResponse={"ImageConfig": EMPTY_IMAGE_CONFIG}
+            )
+        ]
+    )
+    (item,) = mgr.versions("demo")
+    assert item.ImageConfig is None
+
+
+@pytest.mark.usefixtures("image_function")
+def test_moto_versions_and_get_do_not_expose_empty_image_members(manager: Any) -> None:
+    mgr = manager(LambdaFunctionManager)
+    mgr.publish_version("demo")
+    for fn in [mgr.get("demo"), *mgr.versions("demo")]:
+        assert fn.ImageConfig is None
+    latest = mgr.get("demo")
+    mgr.client = MagicMock(wraps=mgr.client)
+    mgr.update(latest)
+    assert (
+        "ImageConfig" not in mgr.client.update_function_configuration.call_args.kwargs
+    )

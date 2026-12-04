@@ -368,6 +368,8 @@ class LambdaFunctionModelMixin:
         ``ImageConfig``. An explicit ``ImageConfig`` key, even ``None``, is
         left alone so assignments are never overwritten. An
         ``ImageConfigResponse`` that carries only an ``Error`` fills nothing.
+        Empty ``EntryPoint``, ``Command`` and ``WorkingDirectory`` members are
+        dropped, because AWS rejects empty values for them on update.
 
         Args:
             data: The raw input for the model, a mapping on load.
@@ -387,6 +389,13 @@ class LambdaFunctionModelMixin:
         else:
             image_config = getattr(response, "ImageConfig", None)
         if image_config is None:
+            return data
+        if not isinstance(image_config, dict):
+            image_config = image_config.model_dump(exclude_none=True)
+        # Lambda rejects empty members on write, and some responses (moto)
+        # report ``[]`` for settings that were never set, so drop them.
+        image_config = {key: value for key, value in image_config.items() if value}
+        if not image_config:
             return data
         return {**data, "ImageConfig": image_config}
 
