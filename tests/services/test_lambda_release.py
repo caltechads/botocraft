@@ -3,6 +3,7 @@
 import json
 from collections.abc import Iterator
 from typing import Any
+from unittest.mock import MagicMock
 
 import boto3
 import pytest
@@ -84,3 +85,69 @@ def test_moto_creates_image_function(manager: Any, image_function: LambdaFunctio
     fetched = manager(LambdaFunctionManager).get("demo")
     assert fetched is not None
     assert fetched.PackageType == "Image"
+
+
+def make_manager(cls: Any, client: MagicMock) -> Any:
+    """Build a manager around a mock client, with no session."""
+    mgr = cls.__new__(cls)
+    mgr.client = client
+    mgr.session = None
+    return mgr
+
+
+def function_payload(**extra: Any) -> dict[str, Any]:
+    """Return a minimal ``FunctionConfiguration`` response."""
+    return {
+        "FunctionName": "demo",
+        "FunctionArn": f"arn:aws:lambda:us-east-1:{ACCOUNT}:function:demo",
+        "PackageType": "Image",
+        **extra,
+    }
+
+
+def test_update_code_sends_only_image_members() -> None:
+    client = MagicMock()
+    client.update_function_code.return_value = function_payload()
+    fn = make_manager(LambdaFunctionManager, client).update_code(
+        "demo", "x/y:2", Publish=True, RevisionId="r1"
+    )
+    client.update_function_code.assert_called_once_with(
+        FunctionName="demo", ImageUri="x/y:2", Publish=True, RevisionId="r1"
+    )
+    assert isinstance(fn, LambdaFunction)
+    # Tags default to an empty list and are not hydrated (no list_tags call).
+    assert fn.Tags == []
+    client.list_tags.assert_not_called()
+
+
+def test_update_code_requires_image_uri() -> None:
+    mgr = make_manager(LambdaFunctionManager, MagicMock())
+    with pytest.raises(TypeError):
+        mgr.update_code("demo")  # type: ignore[call-arg]
+
+
+@pytest.fixture
+def published() -> LambdaFunction:
+    client = MagicMock()
+    client.publish_version.return_value = function_payload(Version="3")
+    fn = make_manager(LambdaFunctionManager, client).publish_version("demo")
+    client.publish_version.assert_called_once_with(FunctionName="demo")
+    return fn
+
+
+def test_publish_version_returns_numbered_function(published: LambdaFunction) -> None:
+    assert published.Version == "3"
+
+
+@pytest.mark.xfail(strict=True, reason="version guard added in Task 3")
+def test_publish_version_result_cannot_delete(published: LambdaFunction) -> None:
+    with pytest.raises(ValueError):  # noqa: PT011
+        published.delete()
+
+
+@pytest.mark.usefixtures("image_function")
+def test_update_and_publish_in_moto(manager: Any):
+    mgr = manager(LambdaFunctionManager)
+    mgr.update_code("demo", IMAGE_URI)
+    version = mgr.publish_version("demo")
+    assert version.Version == "1"

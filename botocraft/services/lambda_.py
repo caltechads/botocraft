@@ -257,6 +257,111 @@ class LambdaFunctionManager(Boto3ModelManager):
         )
         self.client.delete_function(**{k: v for k, v in args.items() if v is not None})
 
+    def update_code(
+        self,
+        FunctionName: str,
+        ImageUri: str,
+        *,
+        Architectures: "builtins.list[Literal['x86_64', 'arm64']] | None" = None,
+        Publish: "bool | None" = None,
+        DryRun: "bool | None" = None,
+        RevisionId: "str | None" = None,
+    ) -> "LambdaFunction":
+        """
+        Updates a Lambda Event Function's code.
+
+        If code signing is enabled for the function, the code package must be signed by
+        a trusted publisher. For more information, see `Configuring code signing for
+        Lambda <https://docs.aws.amazon.com/lambda/latest/dg/configuration-codesigning.html>`_.
+
+        Args:
+            FunctionName: The name or ARN of the Lambda function.
+            ImageUri: URI of a container image in the Amazon ECR registry. Do not use
+                for a function defined with a .zip file
+                archive.
+
+        Keyword Args:
+            Architectures: The instruction set architecture that the function supports.
+                Enter a string array with one of the
+                valid values (arm64 or x86_64). The default value is ``x86_64``.
+            Publish: Set to true to publish a new version of the function after updating
+                the code. This has the same effect as
+                calling PublishVersion separately.
+            DryRun: Set to true to validate the request parameters and access
+                permissions without modifying the function code.
+            RevisionId: Update the function only if the revision ID matches the ID
+                that's specified. Use this option to avoid
+                modifying a function that has changed since you last read it.
+        """
+        args: dict[str, Any] = dict(
+            FunctionName=self.serialize(FunctionName),
+            ImageUri=self.serialize(ImageUri),
+            Architectures=self.serialize(Architectures),
+            Publish=self.serialize(Publish),
+            DryRun=self.serialize(DryRun),
+            RevisionId=self.serialize(RevisionId),
+        )
+        _response = self.client.update_function_code(
+            **{k: v for k, v in args.items() if v is not None}
+        )
+        response = LambdaFunction(**_response)
+
+        results: "LambdaFunction" = None
+        if response is not None:
+            results = response
+
+        self.sessionize(results)
+        return cast("LambdaFunction", results)
+
+    def publish_version(
+        self,
+        FunctionName: str,
+        *,
+        CodeSha256: "str | None" = None,
+        Description: "str | None" = None,
+        RevisionId: "str | None" = None,
+    ) -> "LambdaFunction":
+        """
+        Creates a `version <https://docs.aws.amazon.com/lambda/latest/dg/versioning-aliases.html>`_ from the current code and
+        configuration of a Lambda Event Function. Use versions to create a snapshot of
+        your function code and configuration that
+        doesn't change.
+
+        Args:
+            FunctionName: The name or ARN of the Lambda function.
+
+        Keyword Args:
+            CodeSha256: Only publish a version if the hash value matches the value
+                that's specified. Use this option to avoid
+                publishing a version if the function code has changed since you last
+                updated it. You can get the hash for the
+                version that you uploaded from the output of UpdateFunctionCode.
+            Description: A description for the version to override the description in
+                the function configuration.
+            RevisionId: Only update the function if the revision ID matches the ID
+                that's specified. Use this option to avoid
+                publishing a version if the function configuration has changed since you
+                last updated it.
+
+        """
+        args: dict[str, Any] = dict(
+            FunctionName=self.serialize(FunctionName),
+            CodeSha256=self.serialize(CodeSha256),
+            Description=self.serialize(Description),
+            RevisionId=self.serialize(RevisionId),
+        )
+        _response = self.client.publish_version(
+            **{k: v for k, v in args.items() if v is not None}
+        )
+        response = LambdaFunction(**_response)
+
+        results: "LambdaFunction" = None
+        if response is not None:
+            results = response
+
+        self.sessionize(results)
+        return cast("LambdaFunction", results)
+
 
 class LambdaEventSourceMappingManager(Boto3ModelManager):
     service_name: str = "lambda"

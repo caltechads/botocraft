@@ -29,6 +29,32 @@ FunctionConfiguration:
       boto3_name: delete_function
       return_type: None
       response_attr: None
+    update_code:
+      boto3_name: update_function_code
+      response_attr: None
+      args:
+        ZipFile:
+          hidden: true
+        S3Bucket:
+          hidden: true
+        S3Key:
+          hidden: true
+        S3ObjectVersion:
+          hidden: true
+        S3ObjectStorageMode:
+          hidden: true
+        SourceKMSKeyArn:
+          hidden: true
+        PublishTo:
+          hidden: true
+        ImageUri:
+          required: true
+    publish_version:
+      boto3_name: publish_version
+      response_attr: None
+      args:
+        PublishTo:
+          hidden: true
 EventSourceMappingConfiguration:
   methods:
     get:
