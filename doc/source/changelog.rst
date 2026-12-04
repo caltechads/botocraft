@@ -1,6 +1,30 @@
 CHANGELOG
 =========
 
+0.37.1 (2026-12-04)
+-------------------
+
+Breaking changes
+^^^^^^^^^^^^^^^^
+
+- ``LambdaFunctionManager.create()`` and ``update()`` no longer take an ``ImageConfig`` argument. ``ImageConfig`` is a field on ``LambdaFunction`` with ``Command``, ``EntryPoint``, and ``WorkingDirectory``. It is filled from ``ImageConfigResponse`` when a function is read, so ``get()`` followed by ``update()`` keeps the image command. Set it with ``fn.ImageConfig = LambdaImageConfig(Command=[...])``. This is a breaking change in a patch release, because Lambda support shipped in 0.37.0 the day before.
+- ``save()`` and ``delete()`` on a ``LambdaFunction`` that holds a published version, such as one returned by ``versions()`` or ``publish_version()``, raise ``ValueError``. They would otherwise delete the whole function or write that version's settings onto ``$LATEST``. Delete one version with ``LambdaFunctionManager.delete(FunctionName, Qualifier=...)``.
+
+Enhancements
+^^^^^^^^^^^^
+
+- Added ``LambdaFunctionManager.update_code(FunctionName, ImageUri, ...)`` to set a container-image function's code, and ``publish_version(FunctionName, ...)`` to publish a version. Both return the ``LambdaFunction``.
+- Added ``LambdaFunctionManager.versions(FunctionName)``, which returns a queryset of every version of one function.
+- Added ``LambdaAlias`` and ``LambdaAliasManager`` with ``create()``, ``get()``, ``update()``, ``delete()``, and ``list()``. ``RoutingConfig.AdditionalVersionWeights`` is a ``dict[str, float]`` for weighted traffic shifting. To move an alias fully to one version, send ``AdditionalVersionWeights={}``: leaving ``RoutingConfig`` as ``None`` keeps the old weights.
+- Added ``wait_until_updated()``, ``wait_until_active()``, and ``wait_until_version_active()`` on ``LambdaFunction``, backed by the ``function_updated_v2``, ``function_active_v2``, and ``published_version_active`` waiters. They raise ``LambdaFunctionWaiterError``, a ``WaiterError`` that carries ``status_reason`` and ``status_reason_code``.
+- Added ``LambdaFunctionManager.invoke()`` and ``LambdaFunction.invoke()``. The response holds an unread ``Payload`` stream, like ``S3Object.contents()``. A function error comes back as a response with ``FunctionError`` set, not as an exception.
+
+Bugfixes
+^^^^^^^^
+
+- ``LambdaFunctionManager.create()`` no longer sends ``Architectures: []``, which botocore rejects, so a function can be created without setting ``Architectures``.
+- ``LambdaImageConfig.Command`` and ``EntryPoint`` default to ``None`` instead of ``[]``. An unset member is no longer sent as an empty list, and an explicit ``[]`` is still sent.
+
 0.37.0 (2026-12-03)
 -------------------
 

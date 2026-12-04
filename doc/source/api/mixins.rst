@@ -79,6 +79,12 @@ ECS
 Manager Mixins
 --------------
 
+Lambda
+~~~~~~
+
+.. autoclass:: botocraft.mixins.lambda_.LambdaFunctionManagerMixin
+   :members:
+
 EC2
 ~~~
 
@@ -91,6 +97,24 @@ EC2
 
 Model Mixins
 ------------
+
+Lambda
+~~~~~~
+
+.. autoclass:: botocraft.mixins.lambda_.LambdaFunctionModelMixin
+   :members:
+
+.. autoclass:: botocraft.mixins.lambda_.LambdaAliasModelMixin
+   :members:
+
+.. autoclass:: botocraft.mixins.lambda_.LambdaFunctionWaiter
+   :members:
+
+.. autoclass:: botocraft.mixins.lambda_.LambdaFunctionWaiterError
+   :members:
+
+.. autoclass:: botocraft.mixins.lambda_.LambdaAliasFunctionName
+   :members:
 
 Any
 ~~~
@@ -166,3 +190,34 @@ ECS
 
 .. autoclass:: botocraft.mixins.ecs.ECSContainerInstanceModelMixin
    :members:
+
+Lambda release recipe
+~~~~~~~~~~~~~~~~~~~~~
+
+To release a new container image of a Lambda function, shift an alias to it, and
+keep every step consistent, wait after each change.  The ``wait_until_*`` methods
+return nothing, so re-read the function with ``get()`` after each wait to get a
+fresh ``RevisionId`` before the next write.
+
+.. code-block:: python
+
+   from botocraft.services import LambdaAlias, LambdaFunction, LambdaImageConfig
+
+   name = "my-function"
+   LambdaFunction.objects.update_code(name, ImageUri=image_uri)
+   fn = LambdaFunction.objects.get(name)
+   fn.wait_until_updated()
+   fn = LambdaFunction.objects.get(name)
+   fn.ImageConfig = LambdaImageConfig(Command=["app.handler"])
+   LambdaFunction.objects.update(fn)
+   fn.wait_until_updated()
+   fn = LambdaFunction.objects.get(name)
+   version = LambdaFunction.objects.publish_version(name)
+   version.wait_until_version_active()
+   alias = LambdaAlias.objects.get(name, "live")
+   alias.FunctionVersion = version.Version
+   LambdaAlias.objects.update(alias)
+
+To move an alias fully to one version, send ``AdditionalVersionWeights={}`` in
+its ``RoutingConfig``; leaving ``RoutingConfig`` as ``None`` keeps the old weights.
+A failed wait raises :py:class:`~botocraft.mixins.lambda_.LambdaFunctionWaiterError`.
