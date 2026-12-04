@@ -1,6 +1,7 @@
 """Offline tests for the Lambda release surface (code, versions, aliases, waiters)."""
 
 import inspect
+import io
 import json
 from collections.abc import Iterator
 from typing import Any
@@ -8,7 +9,8 @@ from unittest.mock import MagicMock, patch
 
 import boto3
 import pytest
-from botocore.exceptions import WaiterError
+from botocore.exceptions import ClientError, WaiterError
+from botocore.response import StreamingBody
 from botocore.stub import Stubber
 from moto import mock_aws
 
@@ -667,3 +669,106 @@ def test_waiters_pass_in_moto(manager: Any) -> None:
         run_wait(model, mgr, "wait_until_version_active", Qualifier="$LATEST", delay=0)
         is None
     )
+
+
+def invoke_client(status: int = 200, **extra: Any) -> MagicMock:
+    """Return a mock client whose ``invoke`` returns an unread stream."""
+    client = MagicMock()
+    client.invoke.return_value = {
+        "StatusCode": status,
+        "Payload": StreamingBody(io.BytesIO(b'{"ok": true}'), 12),
+        "ResponseMetadata": {"HTTPStatusCode": status},
+        **extra,
+    }
+    return client
+
+
+@pytest.mark.parametrize(
+    ("payload", "sent"),
+    [({"a": 1}, b'{"a": 1}'), ("raw", "raw"), (b"raw", b"raw")],
+)
+def test_invoke_serializes_payload(payload: Any, sent: Any) -> None:
+    client = invoke_client()
+    make_manager(LambdaFunctionManager, client).invoke("demo", Payload=payload)
+    assert client.invoke.call_args.kwargs["Payload"] == sent
+
+
+def test_invoke_without_payload_sends_no_payload_key() -> None:
+    client = invoke_client()
+    make_manager(LambdaFunctionManager, client).invoke("demo")
+    assert "Payload" not in client.invoke.call_args.kwargs
+
+
+def test_invoke_returns_unread_stream() -> None:
+    client = invoke_client()
+    response = make_manager(LambdaFunctionManager, client).invoke("demo")
+    assert response.StatusCode == 200
+    assert response.Payload.read() == b'{"ok": true}'
+
+
+def test_invoke_function_error_is_a_response() -> None:
+    client = invoke_client(FunctionError="Unhandled")
+    response = make_manager(LambdaFunctionManager, client).invoke("demo")
+    assert response.FunctionError == "Unhandled"
+    assert response.StatusCode == 200
+
+
+def test_invoke_log_result_is_not_decoded() -> None:
+    client = invoke_client(LogResult="aGVsbG8=")
+    response = make_manager(LambdaFunctionManager, client).invoke(
+        "demo", LogType="Tail"
+    )
+    assert response.LogResult == "aGVsbG8="
+
+
+def test_invoke_kwargs_only_set_members() -> None:
+    client = invoke_client()
+    mgr = make_manager(LambdaFunctionManager, client)
+    mgr.invoke("demo", Qualifier="2", ClientContext="ctx", LogType="Tail")
+    assert client.invoke.call_args.kwargs == {
+        "FunctionName": "demo",
+        "Qualifier": "2",
+        "ClientContext": "ctx",
+        "InvocationType": "RequestResponse",
+        "LogType": "Tail",
+    }
+    client.invoke.reset_mock()
+    mgr.invoke("demo")
+    assert client.invoke.call_args.kwargs == {
+        "FunctionName": "demo",
+        "InvocationType": "RequestResponse",
+        "LogType": "None",
+    }
+
+
+def test_invoke_event_type() -> None:
+    client = invoke_client(status=202)
+    response = make_manager(LambdaFunctionManager, client).invoke(
+        "demo", InvocationType="Event"
+    )
+    assert response.StatusCode == 202
+    assert client.invoke.call_args.kwargs["InvocationType"] == "Event"
+
+
+@pytest.mark.parametrize(
+    ("version", "explicit", "expected"),
+    [("3", None, "3"), ("$LATEST", None, None), ("3", "7", "7")],
+)
+def test_model_invoke_uses_numeric_version_as_qualifier(
+    version: str, explicit: str | None, expected: str | None
+) -> None:
+    client = invoke_client()
+    function = LambdaFunction(**function_payload(Version=version))
+    with patch.object(LambdaFunction, "objects") as objects:
+        objects.using.return_value = make_manager(LambdaFunctionManager, client)
+        function.invoke({"a": 1}, Qualifier=explicit)
+    assert client.invoke.call_args.kwargs.get("Qualifier") == expected
+
+
+def test_client_error_propagates() -> None:
+    client = MagicMock()
+    error = ClientError({"Error": {"Code": "ResourceNotFoundException"}}, "Invoke")
+    client.invoke.side_effect = error
+    with pytest.raises(ClientError) as raised:
+        make_manager(LambdaFunctionManager, client).invoke("demo")
+    assert raised.value is error

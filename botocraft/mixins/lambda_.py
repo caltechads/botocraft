@@ -3,8 +3,9 @@
 
 from __future__ import annotations
 
+import json
 from functools import wraps
-from typing import TYPE_CHECKING, Annotated, Any, Callable
+from typing import TYPE_CHECKING, Annotated, Any, Callable, Literal
 
 from botocore.exceptions import WaiterError
 from pydantic import BeforeValidator, model_validator
@@ -12,7 +13,7 @@ from pydantic import BeforeValidator, model_validator
 from botocraft.services.abstract import PrimaryBoto3ModelQuerySet
 
 if TYPE_CHECKING:
-    from botocraft.services.lambda_ import LambdaFunction
+    from botocraft.services.lambda_ import LambdaFunction, LambdaInvocationResponse
 
 
 def _layer_arn(value: Any) -> Any:
@@ -432,6 +433,52 @@ class LambdaFunctionModelMixin:
         self._refuse_published_version("delete")
         return super().delete()  # type: ignore[misc]
 
+    def invoke(
+        self,
+        Payload: bytes | str | Any = None,  # noqa: N803
+        *,
+        Qualifier: str | None = None,  # noqa: N803
+        InvocationType: Literal[  # noqa: N803
+            "RequestResponse", "Event", "DryRun"
+        ] = "RequestResponse",
+        LogType: Literal["None", "Tail"] = "None",  # noqa: N803
+        ClientContext: str | None = None,  # noqa: N803
+    ) -> LambdaInvocationResponse:
+        """
+        Invoke this function; see the manager's ``invoke`` for the contract.
+
+        This runs the function's code and may have side effects. The caller
+        reads and closes ``Payload`` on the response.
+
+        Side Effects:
+            Executes the function in AWS.
+
+        Args:
+            Payload: The event; ``bytes`` and ``str`` pass through, anything
+                else is JSON-serialized, ``None`` sends none.
+
+        Keyword Args:
+            Qualifier: The version or alias; defaults to ``self.Version`` when
+                that is a published version number, else ``$LATEST``.
+            InvocationType: ``RequestResponse``, ``Event`` or ``DryRun``.
+            LogType: ``Tail`` returns the log tail in ``LogResult``.
+            ClientContext: Base64-encoded client context.
+
+        Returns:
+            The invocation response; ``Payload`` is an unread stream.
+
+        """
+        if Qualifier is None and self.Version not in UNPUBLISHED_VERSIONS:
+            Qualifier = self.Version  # noqa: N806
+        return self.objects.using(self.session).invoke(  # type: ignore[attr-defined]
+            self.FunctionName,
+            Qualifier=Qualifier,
+            Payload=Payload,
+            InvocationType=InvocationType,
+            LogType=LogType,
+            ClientContext=ClientContext,
+        )
+
     def wait_until_updated(
         self,
         *,
@@ -728,3 +775,64 @@ class LambdaFunctionManagerMixin:
             results.extend(LambdaFunction(**item) for item in page.get("Versions", []))
         self.sessionize(results)
         return PrimaryBoto3ModelQuerySet(results)
+
+    def invoke(  # noqa: PLR0913
+        self,
+        FunctionName: str,  # noqa: N803
+        *,
+        Qualifier: str | None = None,  # noqa: N803
+        Payload: bytes | str | Any = None,  # noqa: N803
+        InvocationType: Literal[  # noqa: N803
+            "RequestResponse", "Event", "DryRun"
+        ] = "RequestResponse",
+        LogType: Literal["None", "Tail"] = "None",  # noqa: N803
+        ClientContext: str | None = None,  # noqa: N803
+    ) -> LambdaInvocationResponse:
+        """
+        Invoke a function and return the response with an unread payload.
+
+        This runs the function's code and may have side effects. botocraft
+        does not read, decode or close ``Payload``: the caller reads and closes
+        the stream. ``LogResult`` is returned as AWS sends it (base64). A
+        function error is HTTP 200 with ``FunctionError`` set, so it is
+        reported on the response, not raised.
+
+        Side Effects:
+            Executes the function in AWS.
+
+        Args:
+            FunctionName: The name, ARN or partial ARN of the function.
+
+        Keyword Args:
+            Qualifier: The version or alias to invoke; ``$LATEST`` if ``None``.
+            Payload: The event. ``bytes`` and ``str`` are sent unchanged; any
+                other value is serialized with ``json.dumps``; ``None`` sends
+                no payload.
+            InvocationType: ``RequestResponse``, ``Event`` or ``DryRun``.
+            LogType: ``Tail`` returns the last 4 KB of the log in ``LogResult``.
+            ClientContext: Base64-encoded client context to pass to the function.
+
+        Raises:
+            botocore.exceptions.ClientError: The call itself failed.
+
+        Returns:
+            The invocation response; ``Payload`` is an unread stream.
+
+        """
+        from botocraft.services.lambda_ import LambdaInvocationResponse
+
+        if Payload is not None and not isinstance(Payload, (bytes, str)):
+            Payload = json.dumps(Payload).encode()  # noqa: N806
+        members = {
+            "Qualifier": Qualifier,
+            "Payload": Payload,
+            "InvocationType": InvocationType,
+            "LogType": LogType,
+            "ClientContext": ClientContext,
+        }
+        response = self.client.invoke(
+            FunctionName=self.serialize(FunctionName),
+            **{key: value for key, value in members.items() if value is not None},
+        )
+        response.pop("ResponseMetadata", None)
+        return LambdaInvocationResponse(**response)

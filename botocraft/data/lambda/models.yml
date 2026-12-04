@@ -134,6 +134,16 @@ secondary:
         default: None
   ImageConfigResponse:
     alternate_name: LambdaImageConfigResponse
+  InvocationResponse:
+    alternate_name: LambdaInvocationResponse
+    force_create: true
+    fields:
+      # Left unread, as S3 GetObjectOutput.Body is (ADR 0004).
+      Payload:
+        python_type: StreamingBody | None
+        default: None
+        imports:
+          - from botocore.response import StreamingBody
   LambdaManagedInstancesCapacityProviderConfig:
     alternate_name: LambdaManagedInstancesConfig
   LoggingConfig:

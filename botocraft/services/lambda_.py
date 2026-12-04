@@ -9,6 +9,7 @@ from .abstract import (
     ReadonlyBoto3ModelManager,
 )
 from .abstract import PrimaryBoto3ModelQuerySet
+from botocore.response import StreamingBody
 from botocraft.mixins.lambda_ import LambdaAliasModelMixin
 from botocraft.mixins.lambda_ import LambdaFunctionManagerMixin
 from botocraft.mixins.lambda_ import LambdaFunctionModelMixin
@@ -2062,6 +2063,7 @@ the alias.
         :py:attr:`AliasArn` attribute.
         """
         return hash(self.AliasArn)
+
     @property
     def pk(self) -> OrderedDict[str, Any]:
         """
@@ -2085,12 +2087,54 @@ class LambdaEnvironment(Boto3Model):
     updating code. An environment variable is a pair of strings that are stored in a
     function's version-specific configuration.
     """
+
     Variables: "dict[str, str] | None" = Field(default_factory=dict)
     """
     Environment variable key-value pairs.
 
     For more information, see
     `Using Lambda environment variables <https://docs.aws.amazon.com/lambda/latest/dg/configuration-envvars.html>`_.
+    """
+class LambdaInvocationResponse(Boto3Model):
+    Payload: StreamingBody | None = None
+    """
+    The response from the function, or an error object.
+    """
+
+    StatusCode: "int | None" = None
+    """
+    The HTTP status code is in the 200 range for a successful request.
+
+    For the ``RequestResponse`` invocation type, this status code is 200. For the
+    ``Event`` invocation type, this status code is 202. For the ``DryRun`` invocation
+    type, the status code is 204.
+    """
+
+    FunctionError: "str | None" = None
+    """
+    If present, indicates that an error occurred during function execution.
+
+    Details about the error are included in the response payload.
+    """
+
+    LogResult: "str | None" = None
+    """
+    The last 4 KB of the execution log, which is base64-encoded.
+    """
+    ExecutedVersion: "str | None" = None
+    """
+    The version of the function that executed.
+
+    When you invoke a function with an alias, this indicates which version the alias
+    resolved to.
+    """
+
+    DurableExecutionArn: "str | None" = None
+    """
+    The ARN of the durable execution that was started.
+
+    This is returned when invoking a durable function and provides a unique identifier
+    for tracking the execution.
     """
 
 class LambdaSnapStart(Boto3Model):
@@ -2099,7 +2143,6 @@ class LambdaSnapStart(Boto3Model):
     environment when you publish a function
     version.
     """
-
     ApplyOn: "Literal['PublishedVersions', 'None'] | None" = None
     """
     Set to ``PublishedVersions`` to create a snapshot of the initialized execution
@@ -2118,7 +2161,6 @@ class LambdaFunctionVpcConfig(Boto3Model):
     """
     A list of VPC subnet IDs.
     """
-
     SecurityGroupIds: "builtins.list[str] | None" = Field(default_factory=list)
     """
     A list of VPC security group IDs.
@@ -2143,10 +2185,12 @@ class ListFunctionsResponse(Boto3Model):
     """
     The pagination token that's included if more results are available.
     """
+
     Functions: "builtins.list[LambdaFunction] | None" = Field(default_factory=list)
     """
     A list of Lambda functions.
     """
+
 class FunctionCode(Boto3Model):
     """
     The code for the Lambda function.
@@ -2199,7 +2243,6 @@ URI of a `container image <https://docs.aws.amazon.com/lambda/latest/dg/lambda-i
     If you don't provide a customer managed key, Lambda uses an
     `Amazon Web Services owned key <https://docs.aws.amazon.com/kms/latest/developerguide/concepts.html#aws-owned-cmk>`_.
     """
-
 class LambdaTracingConfig(Boto3Model):
     """The function's `X-Ray <https://docs.aws.amazon.com/lambda/latest/dg/services-xray.html>`_ tracing configuration. To sample
     and record incoming requests, set ``Mode`` to ``Active``.
