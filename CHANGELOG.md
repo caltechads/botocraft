@@ -5,6 +5,7 @@
 ### Changed
 
 - **Breaking change in a patch release:** `LambdaFunctionManager.create()` and `update()` no longer take an `ImageConfig` argument. `ImageConfig` is now a field on `LambdaFunction` (`Command`, `EntryPoint`, `WorkingDirectory`), filled from `ImageConfigResponse` when a function is read, so `get()` followed by `update()` keeps the image command. Set it with `fn.ImageConfig = LambdaImageConfig(Command=[...])`. Lambda support shipped in 0.37.0 the day before.
+- `LambdaFunctionManager.update()` now sends back the `ImageConfig` read from AWS for an image function automatically. In 0.37.0 a caller had to pass it, so code that relied on omitting it to clear the image command now needs to set `fn.ImageConfig` explicitly.
 - `save()` and `delete()` on a `LambdaFunction` that holds a published version (from `versions()` or `publish_version()`) now raise `ValueError`. They would otherwise delete the whole function or write that version's settings onto `$LATEST`. Delete one version with `LambdaFunctionManager.delete(FunctionName, Qualifier=...)`.
 
 ### Added

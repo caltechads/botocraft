@@ -951,3 +951,73 @@ def test_full_release_cycle_in_moto(  # noqa: PLR0915
     with pytest.raises(ClientError) as fn_gone:
         fn_mgr.get("demo")
     assert fn_gone.value.response["Error"]["Code"] == "ResourceNotFoundException"
+
+
+def test_alias_save_creates_when_no_arn() -> None:
+    client = MagicMock()
+    client.create_alias.return_value = alias_payload()
+    mgr = make_manager(LambdaAliasManager, client)
+    alias = LambdaAlias(FunctionName="f", Name="live", FunctionVersion="1")
+    with patch.object(LambdaAlias, "objects") as objects:
+        objects.using.return_value = mgr
+        alias.save()
+    client.create_alias.assert_called_once()
+    client.update_alias.assert_not_called()
+
+
+def test_alias_save_updates_when_arn_set() -> None:
+    client = MagicMock()
+    client.update_alias.return_value = alias_payload()
+    mgr = make_manager(LambdaAliasManager, client)
+    alias = LambdaAlias(
+        FunctionName="f", Name="live", FunctionVersion="1", AliasArn=ALIAS_ARN
+    )
+    with patch.object(LambdaAlias, "objects") as objects:
+        objects.using.return_value = mgr
+        alias.save()
+    client.update_alias.assert_called_once()
+    client.create_alias.assert_not_called()
+
+
+@pytest.mark.usefixtures("image_function")
+def test_alias_save_in_moto(manager: Any) -> None:
+    fn_mgr = manager(LambdaFunctionManager)
+    fn_mgr.publish_version("demo")
+    fn_mgr.client.update_function_configuration(FunctionName="demo", Description="v2")
+    fn_mgr.publish_version("demo")
+    mgr = manager(LambdaAliasManager)
+    with patch.object(LambdaAlias, "objects") as objects:
+        objects.using.return_value = mgr
+        LambdaAlias(
+            FunctionName="demo",
+            Name="live",
+            FunctionVersion="1",
+            RoutingConfig=LambdaAliasRoutingConfig(AdditionalVersionWeights={"2": 0.1}),
+        ).save()
+        got = mgr.get("demo", "live")
+        assert got is not None
+        assert got.RoutingConfig is not None
+        assert got.RoutingConfig.AdditionalVersionWeights == {"2": 0.1}
+        got.FunctionVersion = "2"
+        got.RoutingConfig = LambdaAliasRoutingConfig(AdditionalVersionWeights={})
+        got.save()
+    after = mgr.get("demo", "live")
+    assert after is not None
+    assert after.FunctionVersion == "2"
+    assert not (after.RoutingConfig and after.RoutingConfig.AdditionalVersionWeights)
+
+
+def test_alias_delete_without_name_raises() -> None:
+    client = MagicMock()
+    mgr = make_manager(LambdaAliasManager, client)
+    with patch.object(LambdaAlias, "objects") as objects:
+        objects.using.return_value = mgr
+        with pytest.raises(ValueError, match="Name"):
+            LambdaAlias(FunctionName="f").delete()
+    client.delete_alias.assert_not_called()
+
+
+def test_wait_until_version_active_requires_version(manager: Any) -> None:
+    model, _, mgr = waiting_model(manager)
+    with pytest.raises(ValueError, match="Version"):
+        run_wait(model, mgr, "wait_until_version_active", delay=0)

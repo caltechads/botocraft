@@ -201,14 +201,24 @@ fresh ``RevisionId`` before the next write.
 
 .. code-block:: python
 
-   from botocraft.services import LambdaAlias, LambdaFunction, LambdaImageConfig
+   from botocraft.services import (
+       LambdaAlias,
+       LambdaAliasRoutingConfig,
+       LambdaFunction,
+       LambdaImageConfig,
+   )
 
    name = "my-function"
    LambdaFunction.objects.update_code(name, ImageUri=image_uri)
    fn = LambdaFunction.objects.get(name)
    fn.wait_until_updated()
    fn = LambdaFunction.objects.get(name)
-   fn.ImageConfig = LambdaImageConfig(Command=["app.handler"])
+   current = fn.ImageConfig
+   fn.ImageConfig = LambdaImageConfig(
+       Command=["app.handler"],
+       EntryPoint=current.EntryPoint if current else None,
+       WorkingDirectory=current.WorkingDirectory if current else None,
+   )
    LambdaFunction.objects.update(fn)
    fn.wait_until_updated()
    fn = LambdaFunction.objects.get(name)
@@ -216,8 +226,12 @@ fresh ``RevisionId`` before the next write.
    version.wait_until_version_active()
    alias = LambdaAlias.objects.get(name, "live")
    alias.FunctionVersion = version.Version
+   alias.RoutingConfig = LambdaAliasRoutingConfig(AdditionalVersionWeights={})
    LambdaAlias.objects.update(alias)
 
-To move an alias fully to one version, send ``AdditionalVersionWeights={}`` in
-its ``RoutingConfig``; leaving ``RoutingConfig`` as ``None`` keeps the old weights.
+``ImageConfig`` is replaced as a whole, so the recipe copies ``EntryPoint`` and
+``WorkingDirectory`` from the value read back from AWS.  The final alias step
+sends ``AdditionalVersionWeights={}`` in ``RoutingConfig`` to clear any canary
+weights and move the alias fully to the new version; leaving ``RoutingConfig``
+as ``None`` keeps the old weights.
 A failed wait raises :py:class:`~botocraft.mixins.lambda_.LambdaFunctionWaiterError`.

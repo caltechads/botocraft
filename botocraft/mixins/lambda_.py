@@ -201,9 +201,10 @@ class LambdaFunctionWaiterError(WaiterError):
     A Lambda waiter stopped before the function reached the wanted state.
 
     It is a :py:class:`botocore.exceptions.WaiterError`, so code that catches
-    that class keeps working. ``status_reason`` and ``status_reason_code`` are
-    set only when Lambda reported a terminal failure state; a timeout or a
-    ``ResourceNotFoundException`` leaves them ``None``.
+    that class keeps working. ``status_reason`` and ``status_reason_code`` come
+    from the last response's reason path, and are ``None`` when that path is
+    absent. A timeout while the function is still ``Pending`` can carry a
+    reason; a ``ResourceNotFoundException`` has none.
 
     Args:
         name: The waiter name.
@@ -565,16 +566,24 @@ class LambdaFunctionModelMixin:
             delay: Seconds between polls; botocore's default if ``None``.
 
         Raises:
+            ValueError: No version is given and ``Version`` is not set.
             LambdaFunctionWaiterError: The version failed, timed out, or was
                 not found.
 
         """
+        qualifier = Qualifier if Qualifier is not None else self.Version
+        if qualifier is None:
+            msg = (
+                "wait_until_version_active needs a Qualifier or a model with "
+                "Version set"
+            )
+            raise ValueError(msg)
         self._waiter().wait(
             "published_version_active",
             max_attempts=max_attempts,
             delay=delay,
             FunctionName=self.FunctionName,
-            Qualifier=Qualifier if Qualifier is not None else self.Version,
+            Qualifier=qualifier,
         )
 
     def _waiter(self) -> LambdaFunctionWaiter:
@@ -726,25 +735,53 @@ class LambdaAliasModelMixin:
     """
     Model behavior for :py:class:`botocraft.services.lambda_.LambdaAlias`.
 
-    ``delete`` refuses an alias without a ``FunctionName``, because the
-    generated ``pk`` would otherwise send ``None`` to ``delete_alias``.
+    ``save`` creates an alias that has no ``AliasArn`` yet and updates one that
+    does, because the generated ``pk`` is never empty. ``delete`` refuses an
+    alias without a ``FunctionName`` or ``Name``, because the generated ``pk``
+    would otherwise send ``None`` to ``delete_alias``.
     """
 
     #: The function the alias belongs to; not part of the AWS response.
     FunctionName: str | None
+    #: The alias name.
+    Name: str | None
+    #: The alias ARN; ``None`` until AWS has created the alias.
+    AliasArn: str | None
+
+    def save(self, **kwargs: Any) -> Any:
+        """
+        Create the alias if it has no ``AliasArn``, otherwise update it.
+
+        Side Effects:
+            Creates or updates the alias in AWS.
+
+        Keyword Args:
+            kwargs: Arguments forwarded to the manager ``create`` or ``update``.
+
+        Returns:
+            The manager ``create`` or ``update`` result.
+
+        """
+        manager = self.objects.using(self.session)  # type: ignore[attr-defined]
+        if self.AliasArn is None:
+            return manager.create(self, **kwargs)
+        return manager.update(self, **kwargs)
 
     def delete(self) -> Any:
         """
-        Delete the alias, refusing one without a ``FunctionName``.
+        Delete the alias, refusing one without a ``FunctionName`` or ``Name``.
 
         Raises:
-            ValueError: ``FunctionName`` is not set.
+            ValueError: ``FunctionName`` or ``Name`` is not set.
 
         Returns:
             The manager ``delete`` result.
 
         """
         LambdaAliasFunctionName.require(self)
+        if not self.Name:
+            msg = "LambdaAlias.Name must be set before calling AWS"
+            raise ValueError(msg)
         return super().delete()  # type: ignore[misc]
 
 
