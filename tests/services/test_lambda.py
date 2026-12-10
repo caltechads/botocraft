@@ -123,3 +123,26 @@ def test_event_source_mapping_get_and_delete() -> None:
     client.list_tags.assert_called_once_with(Resource=ESM_ARN)
     manager.delete("abc")
     client.delete_event_source_mapping.assert_called_once_with(UUID="abc")
+
+
+def test_function_parses_reason_codes_missing_from_botocore() -> None:
+    """
+    AWS returns enum values botocore's model does not list.
+
+    ``update_function_configuration`` during a VPC update returns
+    ``LastUpdateStatusReasonCode='Creating'``, which botocore only lists under
+    ``StateReasonCode``.
+    """
+    payload = {
+        **function_payload(),
+        "State": "Pending",
+        "StateReasonCode": "SomeFutureReasonCode",
+        "LastUpdateStatus": "InProgress",
+        "LastUpdateStatusReasonCode": "Creating",
+        "Runtime": "python9.99",
+    }
+    function = LambdaFunction(**payload)
+    assert function.LastUpdateStatusReasonCode == "Creating"
+    assert function.State == "Pending"
+    assert function.StateReasonCode == "SomeFutureReasonCode"
+    assert function.Runtime == "python9.99"

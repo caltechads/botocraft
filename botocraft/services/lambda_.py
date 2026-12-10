@@ -1052,22 +1052,40 @@ The function's `layers <https://docs.aws.amazon.com/lambda/latest/dg/configurati
     architecture value is ``x86_64``.
     """
 
-    FunctionName: "str | None" = None
+    LastUpdateStatusReasonCode: "str | None" = Field(default=None, frozen=True)
     """
-    The name of the function.
-    """
-
-    FunctionArn: str = Field(default=None, frozen=True)
-    """
-    The function's Amazon Resource Name (ARN).
+    The reason code for the last update that was performed on the function.
     """
 
-    Runtime: "Literal['nodejs', 'nodejs4.3', 'nodejs6.10', 'nodejs8.10', 'nodejs10.x', 'nodejs12.x', 'nodejs14.x', 'nodejs16.x', 'nodejs18.x', 'nodejs20.x', 'nodejs22.x', 'nodejs24.x', 'java8', 'java8.al2', 'java11', 'java17', 'java21', 'java25', 'python2.7', 'python3.6', 'python3.7', 'python3.8', 'python3.9', 'python3.10', 'python3.11', 'python3.12', 'python3.13', 'python3.14', 'dotnetcore1.0', 'dotnetcore2.0', 'dotnetcore2.1', 'dotnetcore3.1', 'dotnet6', 'dotnet8', 'dotnet10', 'nodejs4.3-edge', 'go1.x', 'ruby2.5', 'ruby2.7', 'ruby3.2', 'ruby3.3', 'ruby3.4', 'ruby4.0', 'provided', 'provided.al2', 'provided.al2023', 'nodejs26.x', 'python3.15', 'java8.al2023', 'java11.al2023', 'java17.al2023', 'custom'] | None" = None
+    StateReasonCode: "str | None" = Field(default=None, frozen=True)
+    """
+    The reason code for the function's current state.
+
+    When the code is ``Creating``, you can't invoke or modify the function.
+    """
+
+    State: "str | None" = Field(default=None, frozen=True)
+    """
+    The current state of the function.
+
+    When the state is ``Inactive``, you can reactivate the function by invoking it.
+    """
+
+    Runtime: "str | None" = None
     """
 The identifier of the function's  `runtime <https://docs.aws.amazon.com/lambda/latest/dg/lambda-runtimes.html>`_. Runtime
 is required if the deployment package is a .zip file archive. Specifying a runtime
 results in an error if you're
 deploying a function using a container image.
+    """
+
+    FunctionName: "str | None" = None
+    """
+    The name of the function.
+    """
+    FunctionArn: str = Field(default=None, frozen=True)
+    """
+    The function's Amazon Resource Name (ARN).
     """
 
     Role: "str | None" = None
@@ -1079,6 +1097,7 @@ deploying a function using a container image.
     """
     The function that Lambda calls to begin running your function.
     """
+
     CodeSize: int = Field(default=None, frozen=True)
     """
     The size of the function's deployment package, in bytes.
@@ -1110,11 +1129,11 @@ MM-DDThh:mm:ss.sTZD).
     """
     The SHA256 hash of the function's deployment package.
     """
-
     Version: str = Field(default=None, frozen=True)
     """
     The version of the Lambda function.
     """
+
     DeadLetterConfig: "LambdaDeadLetterConfig | None" = None
     """
     The function's dead letter queue.
@@ -1125,6 +1144,7 @@ MM-DDThh:mm:ss.sTZD).
     The ARN of the Key Management Service (KMS) customer managed key that's used to
     encrypt the following resources:
     """
+
     TracingConfig: "TracingConfigResponse | None" = None
     """
     The function's X-Ray tracing configuration.
@@ -1134,32 +1154,15 @@ MM-DDThh:mm:ss.sTZD).
     """
     For Lambda@Edge functions, the ARN of the main function.
     """
+
     RevisionId: "str | None" = None
     """
     The latest updated revision of the function or alias.
     """
 
-    State: "Literal['Pending', 'Active', 'Inactive', 'Failed', 'Deactivating', 'Deactivated', 'ActiveNonInvocable', 'Deleting'] | None" = Field(
-        default=None, frozen=True
-    )
-    """
-    The current state of the function.
-
-    When the state is ``Inactive``, you can reactivate the function by invoking it.
-    """
-
     StateReason: str = Field(default=None, frozen=True)
     """
     The reason for the function's current state.
-    """
-
-    StateReasonCode: "Literal['Idle', 'Creating', 'Restoring', 'EniLimitExceeded', 'InsufficientRolePermissions', 'InvalidConfiguration', 'InternalError', 'SubnetOutOfIPAddresses', 'InvalidSubnet', 'InvalidSecurityGroup', 'ImageDeleted', 'ImageAccessDenied', 'InvalidImage', 'KMSKeyAccessDenied', 'KMSKeyNotFound', 'InvalidStateKMSKey', 'DisabledKMSKey', 'EFSIOError', 'EFSMountConnectivityError', 'EFSMountFailure', 'EFSMountTimeout', 'InvalidRuntime', 'InvalidZipFileException', 'FunctionError', 'ServiceQuotaExceededException', 'VcpuLimitExceeded', 'CapacityProviderScalingLimitExceeded', 'InsufficientCapacity', 'EC2RequestLimitExceeded', 'FunctionError.InitTimeout', 'FunctionError.RuntimeInitError', 'FunctionError.ExtensionInitError', 'FunctionError.InvalidEntryPoint', 'FunctionError.InvalidWorkingDirectory', 'FunctionError.PermissionDenied', 'FunctionError.TooManyExtensions', 'FunctionError.InitResourceExhausted', 'DisallowedByVpcEncryptionControl', 'DrainingDurableExecutions', 'IncompatibleAcceleratorInstanceTypes', 'DependencyError'] | None" = Field(
-        default=None, frozen=True
-    )
-    """
-    The reason code for the function's current state.
-
-    When the code is ``Creating``, you can't invoke or modify the function.
     """
 
     LastUpdateStatus: "Literal['Successful', 'Failed', 'InProgress'] | None" = Field(
@@ -1174,12 +1177,6 @@ MM-DDThh:mm:ss.sTZD).
     LastUpdateStatusReason: str = Field(default=None, frozen=True)
     """
     The reason for the last update that was performed on the function.
-    """
-    LastUpdateStatusReasonCode: "Literal['EniLimitExceeded', 'InsufficientRolePermissions', 'InvalidConfiguration', 'InternalError', 'SubnetOutOfIPAddresses', 'InvalidSubnet', 'InvalidSecurityGroup', 'ImageDeleted', 'ImageAccessDenied', 'InvalidImage', 'KMSKeyAccessDenied', 'KMSKeyNotFound', 'InvalidStateKMSKey', 'DisabledKMSKey', 'EFSIOError', 'EFSMountConnectivityError', 'EFSMountFailure', 'EFSMountTimeout', 'InvalidRuntime', 'InvalidZipFileException', 'FunctionError', 'ServiceQuotaExceededException', 'VcpuLimitExceeded', 'CapacityProviderScalingLimitExceeded', 'InsufficientCapacity', 'EC2RequestLimitExceeded', 'FunctionError.InitTimeout', 'FunctionError.RuntimeInitError', 'FunctionError.ExtensionInitError', 'FunctionError.InvalidEntryPoint', 'FunctionError.InvalidWorkingDirectory', 'FunctionError.PermissionDenied', 'FunctionError.TooManyExtensions', 'FunctionError.InitResourceExhausted', 'DisallowedByVpcEncryptionControl', 'IncompatibleAcceleratorInstanceTypes', 'DependencyError'] | None" = Field(
-        default=None, frozen=True
-    )
-    """
-    The reason code for the last update that was performed on the function.
     """
 
     FileSystemConfigs: "builtins.list[FileSystemConfig] | None" = Field(

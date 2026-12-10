@@ -39,6 +39,28 @@ primary:
       Architectures:
         python_type: "\"list[Literal['x86_64', 'arm64']] | None\""
         default: None
+      # Have to override the default type because the botocore model has a
+      # Literal[...] of enum values that lags what AWS actually returns.  E.g.
+      # a VPC update in progress returns LastUpdateStatusReasonCode='Creating',
+      # which is only listed under StateReasonCode.  Parsing the response of
+      # update_function_configuration then fails after the update was accepted.
+      # State and Runtime are widened because AWS adds new values to both
+      # (Deactivating/ActiveNonInvocable, new runtimes) ahead of botocore.
+      LastUpdateStatusReasonCode:
+        python_type: '"str | None"'
+        default: None
+        readonly: true
+      StateReasonCode:
+        python_type: '"str | None"'
+        default: None
+        readonly: true
+      State:
+        python_type: '"str | None"'
+        default: None
+        readonly: true
+      Runtime:
+        python_type: '"str | None"'
+        default: None
     extra_fields:
       # Written by create/update and filled from the read-only
       # ImageConfigResponse by LambdaFunctionModelMixin.
