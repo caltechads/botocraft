@@ -1,6 +1,14 @@
 CHANGELOG
 =========
 
+0.37.3 (2026-12-10)
+-------------------
+
+Bugfixes
+^^^^^^^^
+
+- ``LambdaFunction(**response)`` no longer raises ``ValidationError`` when AWS returns an enum value botocore does not list, such as ``LastUpdateStatusReasonCode='Creating'`` from ``update_function_configuration`` during a VPC update. ``LastUpdateStatusReasonCode``, ``StateReasonCode``, ``State``, and ``Runtime`` are ``str | None`` instead of ``Literal[...]``, so a value AWS adds before botocore lists it still loads. The three response-only fields stay read-only. Type checkers that relied on the ``Literal`` types for these four fields now see ``str``.
+
 0.37.1 (2026-12-04)
 -------------------
 
