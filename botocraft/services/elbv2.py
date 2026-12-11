@@ -413,7 +413,11 @@ class TargetGroupManager(Boto3ModelManager):
     service_name: str = "elbv2"
 
     def create(
-        self, model: "TargetGroup", Name: str, Tags: "builtins.list[Tag] | None" = None
+        self,
+        model: "TargetGroup",
+        Name: str,
+        Tags: "builtins.list[Tag] | None" = None,
+        QuicCidEncryptionEnabled: "bool | None" = None,
     ) -> "builtins.list[TargetGroup]":
         """
         Creates a target group.
@@ -424,6 +428,11 @@ class TargetGroupManager(Boto3ModelManager):
 
         Keyword Args:
             Tags: The tags to assign to the target group.
+            QuicCidEncryptionEnabled: Specifies whether to enable QUIC connection ID
+                encryption for the target group. You can
+                enable it only if the protocol is ``QUIC`` or ``TCP_QUIC`` and the IP
+                address type is ``ipv4``. The default is
+                ``false``.
         """
         data = model.model_dump(exclude_none=True, by_alias=True)
         args = dict(
@@ -445,6 +454,7 @@ class TargetGroupManager(Boto3ModelManager):
             Tags=self.serialize(Tags),
             IpAddressType=data.get("IpAddressType"),
             TargetControlPort=data.get("TargetControlPort"),
+            QuicCidEncryptionEnabled=self.serialize(QuicCidEncryptionEnabled),
         )
         _response = self.client.create_target_group(
             **{k: v for k, v in args.items() if v is not None}
@@ -1967,6 +1977,7 @@ class Rule(PrimaryBoto3Model):
             The ARN of the model instance.
         """
         return self.RuleArn
+
     def __hash__(self) -> int:
         """
         Return the hash of the model.
@@ -1975,6 +1986,8 @@ class Rule(PrimaryBoto3Model):
         :py:attr:`RuleArn` attribute.
         """
         return hash(self.RuleArn)
+
+
 class ResponseCodeMatcher(Boto3Model):
     """
     The codes to use when checking for a successful response from a target.
@@ -1999,11 +2012,38 @@ class ResponseCodeMatcher(Boto3Model):
     You can specify multiple values (for example, "0,1") or a range of values (for
     example, "0-5"). The default value is 12.
     """
+class ElbV2QuicCidEncryption(Boto3Model):
+    """
+    Describes the QUIC connection ID encryption settings for a target group, including
+    the secret that holds the encryption keys and the status of that secret.
+    """
+
+    SecretArn: "str | None" = None
+    """
+    The Amazon Resource Name (ARN) of the secret that Elastic Load Balancing manages for
+    you in Secrets Manager.
+
+    Your targets read their encryption keys from this secret.
+    """
+    SecretStatus: "Literal['active', 'impaired'] | None" = None
+    """
+    The status of the secret.
+
+    The possible values are:
+    """
+
+    Reason: "Literal['Secret.AccessDenied', 'Secret.Deleted'] | None" = None
+    """
+    The reason that the secret status is ``impaired``.
+
+    The possible values are:
+    """
 
 class TargetDescription(Boto3Model):
     """
     Information about a target.
     """
+
     Id: str
     """
     The ID of the target.
@@ -2040,7 +2080,6 @@ class TargetDescription(Boto3Model):
     This value is required if the protocol is ``QUIC`` or ``TCP_QUIC`` and can't be used
     with other protocols.
     """
-
 class TargetGroup(PrimaryBoto3Model):
     """
     Information about a target group.
@@ -2051,7 +2090,6 @@ class TargetGroup(PrimaryBoto3Model):
     """
     The name of the target group.
     """
-
     Protocol: "Literal['HTTP', 'HTTPS', 'TCP', 'TLS', 'UDP', 'TCP_UDP', 'GENEVE', 'QUIC', 'TCP_QUIC'] | None" = "HTTPS"
     """
     The protocol to use for routing traffic to the targets.
@@ -2062,7 +2100,6 @@ class TargetGroup(PrimaryBoto3Model):
 
     This parameter is not used if the target is a Lambda function.
     """
-
     VpcId: str
     """
     The ID of the VPC for the targets.
@@ -2077,7 +2114,6 @@ class TargetGroup(PrimaryBoto3Model):
     (register targets by IP address), ``lambda`` (register a single Lambda function as a
     target), or ``alb`` (register a single Application Load Balancer as a target).
     """
-
     IpAddressType: "Literal['ipv4', 'ipv6'] | None" = "ipv4"
     """
     The IP address type.
@@ -2105,7 +2141,6 @@ class TargetGroup(PrimaryBoto3Model):
     """
     Indicates whether health checks are enabled.
     """
-
     HealthCheckIntervalSeconds: "int | None" = None
     """
     The approximate amount of time, in seconds, between health checks of an individual
@@ -2117,7 +2152,6 @@ class TargetGroup(PrimaryBoto3Model):
     The amount of time, in seconds, during which no response means a failed health
     check.
     """
-
     HealthyThresholdCount: "int | None" = None
     """
     The number of consecutive health checks successes required before considering an
@@ -2129,6 +2163,7 @@ class TargetGroup(PrimaryBoto3Model):
     The number of consecutive health check failures required before considering the
     target unhealthy.
     """
+
     HealthCheckPath: "str | None" = None
     """
     The destination for health checks on the targets.
@@ -2158,6 +2193,12 @@ class TargetGroup(PrimaryBoto3Model):
     """
     The port on which the target control agent and application load balancer exchange
     management traffic for the target optimizer feature.
+    """
+    QuicCidEncryption: "ElbV2QuicCidEncryption | None" = None
+    """
+    The QUIC connection ID encryption settings for the target group.
+
+    This appears only if QUIC connection ID encryption is enabled for the target group.
     """
 
     @property
@@ -2249,6 +2290,7 @@ class TargetGroup(PrimaryBoto3Model):
         except AttributeError:
             return None
         return Vpc.objects.using(self.session).get(**pk)  # type: ignore[arg-type]
+
     def targets(self) -> "builtins.list[TargetHealthDescription] | None":
         """
         Return the targets for the target group.
@@ -2282,7 +2324,6 @@ class SubnetMapping(Boto3Model):
     [Network Load Balancers] The allocation ID of the Elastic IP address for an
     internet-facing load balancer.
     """
-
     PrivateIPv4Address: "str | None" = None
     """
     [Network Load Balancers] The private IPv4 address for an internal load balancer.
@@ -2328,6 +2369,7 @@ class LoadBalancerAttribute(Boto3Model):
     """
     Information about a load balancer attribute.
     """
+
     Key: "str | None" = None
     """
     The name of the attribute.
@@ -2345,13 +2387,11 @@ class DescribeLoadBalancerAttributesOutput(Boto3Model):
     """
     Information about the load balancer attributes.
     """
-
 class CreateListenerOutput(Boto3Model):
     Listeners: "builtins.list[Listener] | None" = Field(default_factory=list)
     """
     Information about the listener.
     """
-
 class ModifyListenerOutput(Boto3Model):
     Listeners: "builtins.list[Listener] | None" = Field(default_factory=list)
     """
@@ -2437,10 +2477,12 @@ class TargetHealthInfo(Boto3Model):
     """
     Information about the current health of a target.
     """
+
     State: "Literal['initial', 'healthy', 'unhealthy', 'unhealthy.draining', 'unused', 'draining', 'unavailable'] | None" = None
     """
     The state of the target.
     """
+
     Reason: "Literal['Elb.RegistrationInProgress', 'Elb.InitialHealthChecking', 'Target.ResponseCodeMismatch', 'Target.Timeout', 'Target.FailedHealthChecks', 'Target.NotRegistered', 'Target.NotInUse', 'Target.DeregistrationInProgress', 'Target.InvalidState', 'Target.IpUnusable', 'Target.HealthCheckDisabled', 'Elb.InternalError'] | None" = None
     """
     The reason code.
@@ -2457,6 +2499,7 @@ class AnomalyDetectionInfo(Boto3Model):
     """
     Information about anomaly detection and mitigation.
     """
+
     Result: "Literal['anomalous', 'normal'] | None" = None
     """
     The latest anomaly detection result.
@@ -2481,7 +2524,6 @@ class ElbV2AdministrativeOverride(Boto3Model):
     """
     The reason code for the state.
     """
-
     Description: "str | None" = None
     """
     A description of the override state that provides additional details.

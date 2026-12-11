@@ -886,3 +886,5 @@ secondary:
         python_type: "Literal['attaching', 'attached', 'detaching', 'detached', 'in-use']"
   InstanceTypeSpecification:
     alternate_name: EC2InstanceTypeSpecification
+  VolumePlacement:
+    alternate_name: EC2VolumePlacement

@@ -1221,7 +1221,7 @@ class FileSystem(TagsDictMixin, PrimaryBoto3Model):
     """
     Specifies whether the file system is encrypted.
 
-    As of September 4, 2026, Amazon EFS encrypts all new file systems.
+    Starting in December 2026, Amazon EFS encrypts all new file systems.
     """
 
     KmsKeyId: "str | None" = None

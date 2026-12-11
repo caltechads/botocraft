@@ -246,6 +246,8 @@ secondary:
     alternate_name: SESV2Topic
   TrackingOptions:
     alternate_name: SESV2TrackingOptions
+  MessageThreading:
+    alternate_name: SESV2MessageThreading
   DeliveryOptions:
     alternate_name: SESV2DeliveryOptions
   ReputationOptions:

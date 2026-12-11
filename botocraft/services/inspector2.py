@@ -1771,17 +1771,15 @@ class LambdaVpcConfig(Boto3Model):
     For more information, see
     `VPC Settings <https://docs.aws.amazon.com/lambda/latest/dg/configuration-vpc.html>`_.
     """
+
     vpcId: "str | None" = None
     """
     The ID of the VPC.
     """
-
-
 class AwsLambdaFunctionDetails(Boto3Model):
     """
     A summary of information about the Amazon Web Services Lambda function.
     """
-
     functionName: str
     """
     The name of the Amazon Web Services Lambda function.
@@ -1820,6 +1818,7 @@ class AwsLambdaFunctionDetails(Boto3Model):
         "RUBY_3_3",
         "DOTNET_8",
         "NODEJS_20_X",
+        "NODEJS_26_X",
     ]
     """
     The runtime environment for the Amazon Web Services Lambda function.
@@ -3001,7 +3000,7 @@ class LambdaFunctionMetadata(Boto3Model):
     The name of a function.
     """
 
-    runtime: "Literal['NODEJS', 'NODEJS_12_X', 'NODEJS_14_X', 'NODEJS_16_X', 'JAVA_8', 'JAVA_8_AL2', 'JAVA_11', 'PYTHON_3_7', 'PYTHON_3_8', 'PYTHON_3_9', 'UNSUPPORTED', 'NODEJS_18_X', 'GO_1_X', 'JAVA_17', 'PYTHON_3_10', 'PYTHON_3_11', 'DOTNETCORE_3_1', 'DOTNET_6', 'DOTNET_7', 'RUBY_2_7', 'RUBY_3_2', 'DOTNET_10', 'NODEJS_24_X', 'NODEJS_22_X', 'JAVA_21', 'JAVA_25', 'PYTHON_3_12', 'PYTHON_3_13', 'PYTHON_3_14', 'RUBY_3_3', 'DOTNET_8', 'NODEJS_20_X'] | None" = None
+    runtime: "Literal['NODEJS', 'NODEJS_12_X', 'NODEJS_14_X', 'NODEJS_16_X', 'JAVA_8', 'JAVA_8_AL2', 'JAVA_11', 'PYTHON_3_7', 'PYTHON_3_8', 'PYTHON_3_9', 'UNSUPPORTED', 'NODEJS_18_X', 'GO_1_X', 'JAVA_17', 'PYTHON_3_10', 'PYTHON_3_11', 'DOTNETCORE_3_1', 'DOTNET_6', 'DOTNET_7', 'RUBY_2_7', 'RUBY_3_2', 'DOTNET_10', 'NODEJS_24_X', 'NODEJS_22_X', 'JAVA_21', 'JAVA_25', 'PYTHON_3_12', 'PYTHON_3_13', 'PYTHON_3_14', 'RUBY_3_3', 'DOTNET_8', 'NODEJS_20_X', 'NODEJS_26_X'] | None" = None
     """
     An Amazon Web Services Lambda function's runtime.
     """

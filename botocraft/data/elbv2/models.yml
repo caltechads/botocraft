@@ -207,3 +207,5 @@ secondary:
     alternate_name: ElbV2HostHeaderRewriteConfig
   UrlRewriteConfig:
     alternate_name: ElbV2UrlRewriteConfig
+  QuicCidEncryption:
+    alternate_name: ElbV2QuicCidEncryption

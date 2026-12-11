@@ -4816,6 +4816,7 @@ class VolumeManager(EC2TagsManagerMixin, Boto3ModelManager):
             MultiAttachEnabled=data.get("MultiAttachEnabled"),
             Throughput=data.get("Throughput"),
             ClientToken=self.serialize(ClientToken),
+            VolumePlacement=data.get("VolumePlacement"),
             VolumeInitializationRate=data.get("VolumeInitializationRate"),
             Operator=data.get("Operator"),
             MultiAvailabilityZoneConfiguration=data.get(
@@ -8018,7 +8019,6 @@ class StandbyVolumeAvailabilityZone(Boto3Model):
     """
     The ID of the standby Availability Zone.
     """
-
 class MultiAvailabilityZoneVolumeConfiguration(Boto3Model):
     """
     The Multi-Availability Zone configuration of a volume.
@@ -8034,6 +8034,21 @@ class MultiAvailabilityZoneVolumeConfiguration(Boto3Model):
     )
     """
     The standby Availability Zone of the Multi-Availability Zone volume.
+    """
+
+class EC2VolumePlacement(Boto3Model):
+    """
+    Reserved for future use.
+    """
+
+    GroupId: "str | None" = None
+    """
+    Reserved for future use.
+    """
+
+    PartitionNumber: "int | None" = None
+    """
+    Reserved for future use.
     """
 
 class EbsBlockDevice(Boto3Model):
@@ -8071,7 +8086,6 @@ class EbsBlockDevice(Boto3Model):
     the default is the snapshot size. You can specify a volume size that is equal to or
     larger than the snapshot size.
     """
-
     VolumeType: "Literal['standard', 'io1', 'io2', 'gp2', 'sc1', 'st1', 'gp3', 'gp3a', 'io2a'] | None" = None
     """
     The volume type.
@@ -8146,11 +8160,17 @@ class EbsBlockDevice(Boto3Model):
     Some instance types support multiple EBS cards. The default EBS card index is 0.
     """
 
+    VolumePlacement: "EC2VolumePlacement | None" = None
+    """
+    Reserved for future use.
+    """
+
 class EC2BlockDeviceMapping(Boto3Model):
     """
     Describes a block device mapping, which defines the EBS volumes and instance store
     volumes to attach to an instance at launch.
     """
+
     Ebs: "EbsBlockDevice | None" = None
     """
     Parameters used to automatically set up EBS volumes when the instance is launched.
@@ -8171,7 +8191,6 @@ class EC2BlockDeviceMapping(Boto3Model):
     For available device names, see
     `Device names for volumes <https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/device_naming.html>`_.
     """
-
     VirtualName: "str | None" = None
     """
     The virtual device name (``ephemeral``N).
@@ -8223,6 +8242,7 @@ class InstanceTypeItem(Boto3Model):
     """
     An instance type name or wildcard pattern in an instance type specification.
     """
+
     InstanceType: "str | None" = None
     """
     The instance type or wildcard pattern (for example, ``t3.*`` or ``m5.large``).
@@ -8233,7 +8253,6 @@ class EC2InstanceTypeSpecification(Boto3Model):
     Describes the instance type compatibility rules for an AMI, including lists of
     supported and unsupported instance type patterns.
     """
-
     SupportedInstanceTypes: "builtins.list[InstanceTypeItem] | None" = Field(
         default_factory=list
     )
@@ -8246,6 +8265,21 @@ class EC2InstanceTypeSpecification(Boto3Model):
     )
     """
     The instance types that the AMI does not support.
+    """
+
+class OwnerOrganizationPath(Boto3Model):
+    """
+    The organization path of the account that owns an AMI, as it was when the AMI was
+    created.
+    """
+
+    Path: "str | None" = None
+    """
+    The organization path, in the format of the ``aws:PrincipalOrgPaths`` condition key.
+
+    The path starts with the organization ID and the root ID, followed by the
+    organizational units (OUs) from the root down to the account's parent, for example
+    ``o-123/r-xxx/ou-def/ou-abc/``.
     """
 
 class AMI(TagsDictMixin, AMIModelMixin, PrimaryBoto3Model):
@@ -8502,6 +8536,7 @@ before that usage is reported.
     """
     Indicates whether the image is eligible for Amazon Web Services Free Tier.
     """
+
     PublicSsmParameterName: str = Field(default=None, frozen=True)
     """
     The name of the public Systems Manager parameter that resolves to this AMI, under
@@ -8514,13 +8549,26 @@ before that usage is reported.
     """
     The watermarks attached to the AMI.
     """
-
     InstanceTypeSpecification: EC2InstanceTypeSpecification = Field(
         default=None, frozen=True
     )
     """
     The instance type specification for the AMI, which defines which instance types are
     compatible with this image.
+    """
+
+    OwnerOrganizationPaths: "builtins.list[OwnerOrganizationPath]" = Field(
+        default_factory=list, frozen=True
+    )
+    """
+    The organization path of the account that owns the AMI, as it was when the AMI was
+    created, in the format of the ``aws:PrincipalOrgPaths`` condition key.
+
+    When present, the list contains one path. Amazon EC2 records the path when the
+    owning account creates the AMI, if the account's organization has image organization
+    path stamping enabled in that Amazon Web Services Region. The path doesn't change if
+    the account later moves to another organizational unit or organization, and Amazon
+    EC2 doesn't add it to AMIs that already exist.
     """
 
     ImageLocation: str = Field(default=None, frozen=True)
@@ -8643,6 +8691,7 @@ class OperatorResponse(Boto3Model):
     Describes whether the resource is managed by a service provider and, if so,
     describes the service provider that manages it.
     """
+
     Managed: "bool | None" = None
     """
     If ``true``, the resource is managed by a service provider.
@@ -8680,7 +8729,6 @@ class EbsInstanceBlockDevice(Boto3Model):
     """
     Indicates whether the volume is deleted on instance termination.
     """
-
     VolumeId: "str | None" = None
     """
     The ID of the EBS volume.
@@ -8709,11 +8757,8 @@ class EbsInstanceBlockDevice(Boto3Model):
 
     MultiAvailabilityZoneConfiguration: "MultiAvailabilityZoneVolumeConfiguration | None" = None
     """
-    The Multi-Availability Zone configuration of the volume.
-
-    Returned only for Multi-Availability Zone volumes.
+    Reserved for future use.
     """
-
     TrimState: "Literal['enabled', 'disabled'] | None" = None
     """
     A read-only value that indicates whether the volume is reporting TRIM support to the
@@ -8735,7 +8780,6 @@ class InstanceBlockDeviceMapping(Boto3Model):
     """
     The device name.
     """
-
     Ebs: "EbsInstanceBlockDevice | None" = None
     """
     Parameters used to automatically set up EBS volumes when the instance is launched.
@@ -8754,6 +8798,7 @@ class EC2IamInstanceProfile(Boto3Model):
     """
     The ID of the instance profile.
     """
+
 class ElasticGpuAssociation(Boto3Model):
     """
     Amazon Elastic Graphics reached end of life on January 8, 2024.
@@ -8774,6 +8819,7 @@ class ElasticGpuAssociation(Boto3Model):
     The state of the association between the instance and the Elastic Graphics
     accelerator.
     """
+
     ElasticGpuAssociationTime: "str | None" = None
     """
     The time the Elastic Graphics accelerator was associated with the instance.
@@ -8789,6 +8835,7 @@ class ElasticInferenceAcceleratorAssociation(Boto3Model):
     """
     The Amazon Resource Name (ARN) of the elastic inference accelerator.
     """
+
     ElasticInferenceAcceleratorAssociationId: "str | None" = None
     """
     The ID of the association.
@@ -8812,6 +8859,7 @@ class InstanceNetworkInterfaceAssociation(Boto3Model):
     """
     The carrier IP address associated with the network interface.
     """
+
     CustomerOwnedIp: "str | None" = None
     """
     The customer-owned IP address associated with the network interface.
@@ -8889,12 +8937,10 @@ class InstanceNetworkInterfaceAttachment(Boto3Model):
     """
     The ID of the network interface attachment.
     """
-
     DeleteOnTermination: "bool | None" = None
     """
     Indicates whether the network interface is deleted when the instance is terminated.
     """
-
     DeviceIndex: "int | None" = None
     """
     The index of the device on the instance for the network interface attachment.
@@ -8933,6 +8979,7 @@ class GroupIdentifier(Boto3Model):
     """
     The name of the security group.
     """
+
 class InstanceIpv6Address(Boto3Model):
     """
     Describes an IPv6 address.
@@ -8963,7 +9010,6 @@ class InstancePrivateIpAddress(Boto3Model):
     """
     The association information for an Elastic IP address for the network interface.
     """
-
     Primary: "bool | None" = None
     """
     Indicates whether this IPv4 address is the primary private IP address of the network
@@ -8973,6 +9019,7 @@ class InstancePrivateIpAddress(Boto3Model):
     """
     The private IPv4 DNS name.
     """
+
     PrivateIpAddress: "str | None" = None
     """
     The private IPv4 address of the network interface.
@@ -9007,6 +9054,7 @@ class ConnectionTrackingSpecificationResponse(Boto3Model):
     `Connection tracking timeouts <https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/security-group-connection-tracking.html#connection-
     tracking-timeouts>`_ in the *Amazon EC2 User Guide*.
     """
+
     TcpEstablishedTimeout: "int | None" = None
     """
     Timeout (in seconds) for idle TCP connections in an established state.
@@ -9102,7 +9150,6 @@ class InstanceNetworkInterface(Boto3Model):
     """
     Indicates whether source/destination checking is enabled.
     """
-
     Status: "Literal['available', 'associated', 'attaching', 'in-use', 'detaching'] | None" = None
     """
     The status of the network interface.
@@ -9135,6 +9182,7 @@ class InstanceNetworkInterface(Boto3Model):
     """
     The IPv6 delegated prefixes that are assigned to the network interface.
     """
+
     ConnectionTrackingConfiguration: "ConnectionTrackingSpecificationResponse | None" = None
     """
     A security group connection tracking configuration that enables you to set the
@@ -9154,7 +9202,6 @@ class EC2CpuOptions(Boto3Model):
     """
     The CPU options for the instance.
     """
-
     CoreCount: "int | None" = None
     """
     The number of CPU cores for the instance.
@@ -9247,7 +9294,6 @@ class InstanceMetadataOptionsResponse(Boto3Model):
     """
     The metadata options for the instance.
     """
-
     State: "Literal['pending', 'applied'] | None" = None
     """
     The state of the metadata option changes.
@@ -9256,6 +9302,7 @@ class InstanceMetadataOptionsResponse(Boto3Model):
     """
     Indicates whether IMDSv2 is required.
     """
+
     HttpPutResponseHopLimit: "int | None" = None
     """
     The maximum number of hops that the metadata token can travel.
@@ -9293,7 +9340,6 @@ class EC2EnclaveOptions(Boto3Model):
     Services Nitro Enclaves; otherwise, it is not enabled for Amazon Web Services Nitro
     Enclaves.
     """
-
 class PrivateDnsNameOptionsResponse(Boto3Model):
     """
     Describes the options for instance hostnames.
@@ -9315,7 +9361,6 @@ class PrivateDnsNameOptionsResponse(Boto3Model):
     Indicates whether to respond to DNS queries for instance hostnames with DNS AAAA
     records.
     """
-
 class InstanceMaintenanceOptions(Boto3Model):
     """
     The maintenance options for the instance.
@@ -9351,7 +9396,6 @@ class InstanceSecondaryInterfaceAttachment(Boto3Model):
     """
     Describes the attachment of a secondary interface to an instance.
     """
-
     AttachTime: "datetime | None" = None
     """
     The timestamp when the attachment was created.
@@ -9366,6 +9410,7 @@ class InstanceSecondaryInterfaceAttachment(Boto3Model):
     Indicates whether the secondary interface is deleted when the instance is
     terminated.
     """
+
     DeviceIndex: "int | None" = None
     """
     The device index of the secondary interface.
@@ -9388,7 +9433,6 @@ class InstanceSecondaryInterfaceAttachment(Boto3Model):
     This value is returned only for secondary interfaces in ``virtual- edge`` secondary
     networks.
     """
-
 class InstanceSecondaryInterfacePrivateIpAddress(Boto3Model):
     """
     Describes a private IPv4 address for a secondary interface.
@@ -9413,7 +9457,6 @@ class InstanceSecondaryInterface(Boto3Model):
     """
     Describes a secondary interface attached to an instance.
     """
-
     Attachment: "InstanceSecondaryInterfaceAttachment | None" = None
     """
     The attachment information for the secondary interface.
@@ -9422,6 +9465,7 @@ class InstanceSecondaryInterface(Boto3Model):
     """
     The MAC address of the secondary interface.
     """
+
     SecondaryInterfaceId: "str | None" = None
     """
     The ID of the secondary interface.
@@ -9545,7 +9589,6 @@ class EC2Placement(Boto3Model):
     """
     The ARN of the host resource group in which to launch the instances.
     """
-
     GroupId: "str | None" = None
     """
     The ID of the placement group that the instance is in.
@@ -9585,6 +9628,7 @@ class Instance(TagsDictMixin, InstanceModelMixin, PrimaryBoto3Model):
     """
     Any tags assigned to the instance.
     """
+
     Tunnels: "dict[str, builtins.list[dict[str, Any]]] | None" = Field(
         default_factory=dict
     )
@@ -9731,7 +9775,6 @@ class Instance(TagsDictMixin, InstanceModelMixin, PrimaryBoto3Model):
     """
     The ID of the Capacity Block.
     """
-
     CapacityReservationId: str = Field(default=None, frozen=True)
     """
     The ID of the Capacity Reservation.
@@ -9740,6 +9783,7 @@ class Instance(TagsDictMixin, InstanceModelMixin, PrimaryBoto3Model):
     """
     Information about the Capacity Reservation targeting option.
     """
+
     HibernationOptions: "EC2HibernationOptions | None" = None
     """
     Indicates whether the instance is enabled for hibernation.
@@ -9879,6 +9923,7 @@ class Instance(TagsDictMixin, InstanceModelMixin, PrimaryBoto3Model):
     this name depends on the
     `public hostname type <https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/hostname-types.html#public-hostnames>`_.
     """
+
     StateTransitionReason: str = Field(default=None, frozen=True)
     """
     The reason for the most recent state transition.
@@ -9915,7 +9960,6 @@ class Instance(TagsDictMixin, InstanceModelMixin, PrimaryBoto3Model):
     To determine the time that instance was first launched, see the attachment time for
     the primary network interface.
     """
-
     Placement: "EC2Placement | None" = None
     """
     The location where the instance launched, if applicable.
@@ -10156,6 +10200,7 @@ class Instance(TagsDictMixin, InstanceModelMixin, PrimaryBoto3Model):
             .using(self.session)
             .start([self.InstanceId], DryRun=DryRun)
         )
+
     def stop(
         self,
         DryRun: bool = False,
@@ -10188,7 +10233,6 @@ class Instance(TagsDictMixin, InstanceModelMixin, PrimaryBoto3Model):
             .using(self.session)
             .stop([self.InstanceId], DryRun=DryRun, Hibernate=Hibernate, Force=Force)
         )
-
     def reboot(self, DryRun: bool = False) -> "None":
         """
         Reboot the instance.
@@ -10238,7 +10282,6 @@ class LaunchTemplate(TagsDictMixin, PrimaryBoto3Model):
     """
     The name of the launch template.
     """
-
     LaunchTemplateId: str = Field(default=None, frozen=True)
     """
     The ID of the launch template.
@@ -10475,6 +10518,7 @@ class LaunchTemplateBlockDeviceMapping(Boto3Model):
     """
     The virtual device name (ephemeralN).
     """
+
     Ebs: "LaunchTemplateEbsBlockDevice | None" = None
     """
     Information about the block device for an EBS volume.
@@ -10495,6 +10539,7 @@ class PrivateIpAddressSpecification(Boto3Model):
 
     Only one IPv4 address can be designated as primary.
     """
+
     PrivateIpAddress: "str | None" = None
     """
     The private IPv4 address.
@@ -10551,7 +10596,6 @@ class LaunchTemplateEnaSrdSpecification(Boto3Model):
     packet delivery at the network layer. When ENA Express is enabled, you can specify
     whether UDP network traffic uses it.
     """
-
     EnaSrdEnabled: "bool | None" = None
     """
     Indicates whether ENA Express is enabled for the network interface.
@@ -10570,7 +10614,6 @@ class EC2ConnectionTrackingSpecification(Boto3Model):
     `Connection tracking timeouts <https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/security-group-connection-tracking.html#connection-
     tracking-timeouts>`_ in the *Amazon EC2 User Guide*.
     """
-
     TcpEstablishedTimeout: "int | None" = None
     """
     Timeout (in seconds) for idle TCP connections in an established state.
@@ -10622,7 +10665,6 @@ class LaunchTemplateInstanceNetworkInterfaceSpecification(Boto3Model):
     """
     A description for the network interface.
     """
-
     DeviceIndex: "int | None" = None
     """
     The device index for the network interface attachment.
@@ -10636,7 +10678,6 @@ class LaunchTemplateInstanceNetworkInterfaceSpecification(Boto3Model):
     """
     The type of network interface.
     """
-
     Ipv6AddressCount: "int | None" = None
     """
     The number of IPv6 addresses for the network interface.
@@ -10680,6 +10721,7 @@ class LaunchTemplateInstanceNetworkInterfaceSpecification(Boto3Model):
     """
     The index of the network card.
     """
+
     Ipv4Prefixes: "builtins.list[Ipv4PrefixSpecificationResponse] | None" = Field(
         default_factory=list
     )
@@ -10734,7 +10776,6 @@ class LaunchTemplateInstanceNetworkInterfaceSpecification(Boto3Model):
     """
     The number of ENA queues created with the instance.
     """
-
 class LaunchTemplatesMonitoring(Boto3Model):
     """
     Describes the monitoring for the instance.
@@ -10806,7 +10847,6 @@ class LaunchTemplatePlacement(Boto3Model):
     Valid only if the placement group strategy is set to
     ``partition``.
     """
-
     GroupId: "str | None" = None
     """
     The Group ID of the placement group.
@@ -10814,7 +10854,6 @@ class LaunchTemplatePlacement(Boto3Model):
     You must specify the Placement Group **Group ID** to launch an instance in a shared
     placement group.
     """
-
 class LaunchTemplateTagSpecification(TagsDictMixin, Boto3Model):
     """
     The tags specification for the launch template.
@@ -10824,7 +10863,6 @@ class LaunchTemplateTagSpecification(TagsDictMixin, Boto3Model):
     """
     The type of resource to tag.
     """
-
     Tags: "builtins.list[Tag] | None" = Field(default_factory=list)
     """
     The tags for the resource.
@@ -10840,6 +10878,7 @@ class ElasticGpuSpecificationResponse(Boto3Model):
     """
     Deprecated.
     """
+
 class LaunchTemplateElasticInferenceAcceleratorResponse(Boto3Model):
     """
     Amazon Elastic Inference is no longer available.
@@ -10874,10 +10913,12 @@ class LaunchTemplateSpotMarketOptions(Boto3Model):
     a value below USD $0.001 will result in an ``InvalidParameterValue`` error message
     when the launch template is used to launch an instance.
     """
+
     SpotInstanceType: "Literal['one-time', 'persistent'] | None" = None
     """
     The Spot Instance request type.
     """
+
     BlockDurationMinutes: "int | None" = None
     """
     The required duration for the Spot Instances (also known as Spot blocks), in
@@ -11031,7 +11072,6 @@ class LaunchTemplateInstanceMetadataOptions(Boto3Model):
     """
     Enables or disables the IPv6 endpoint for the instance metadata service.
     """
-
     InstanceMetadataTags: "Literal['disabled', 'enabled'] | None" = None
     """
     Set to ``enabled`` to allow access to instance tags from the instance metadata.
@@ -11040,7 +11080,6 @@ class LaunchTemplateInstanceMetadataOptions(Boto3Model):
     For more information, see
     `View tags for your EC2 instances using instance metadata <https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/work-with-tags-in-IMDS.html>`_.
     """
-
 class LaunchTemplateEnclaveOptions(Boto3Model):
     """
     Indicates whether the instance is enabled for Amazon Web Services Nitro Enclaves.
@@ -11064,14 +11103,12 @@ class VCpuCountRange(Boto3Model):
 
     If the value is ``0``, there is no minimum limit.
     """
-
     Max: "int | None" = None
     """
     The maximum number of vCPUs.
 
     If this parameter is not specified, there is no maximum limit.
     """
-
 class InstanceMemoryMiB(Boto3Model):
     """
     The minimum and maximum amount of memory, in MiB.
@@ -11090,7 +11127,6 @@ class InstanceMemoryMiB(Boto3Model):
 
     If this parameter is not specified, there is no maximum limit.
     """
-
 class InstanceMemoryGiBPerVCpu(Boto3Model):
     """
     The minimum and maximum amount of memory per vCPU, in GiB.
@@ -11121,7 +11157,6 @@ class InstanceNetworkInterfaceCount(Boto3Model):
 
     If this parameter is not specified, there is no minimum limit.
     """
-
     Max: "int | None" = None
     """
     The maximum number of network interfaces.
@@ -11174,6 +11209,7 @@ class InstanceAcceleratorCount(Boto3Model):
     The minimum and maximum number of accelerators (GPUs, FPGAs, or Amazon Web Services
     Inferentia chips) on an instance.
     """
+
     Min: "int | None" = None
     """
     The minimum number of accelerators.
@@ -11223,6 +11259,7 @@ class InstanceNetworkBandwidthGbps(Boto3Model):
 
     If this parameter is not specified, there is no minimum limit.
     """
+
     Max: "float | None" = None
     """
     The maximum amount of network bandwidth, in Gbps.
@@ -11240,6 +11277,7 @@ class PerformanceFactorReference(Boto3Model):
 
     Currently, only one instance family can be specified in the list.
     """
+
     InstanceFamily: "str | None" = None
     """
     The instance family to use as a baseline reference.
@@ -11260,6 +11298,7 @@ class CpuPerformanceFactor(Boto3Model):
     CPU performance of the referenced instance family, regardless of CPU manufacturer or
     architecture differences.
     """
+
 class EC2BaselinePerformanceFactors(Boto3Model):
     """
     The baseline performance to consider, using an instance family as a baseline
@@ -11341,7 +11380,6 @@ class LaunchTemplateInstanceRequirements(Boto3Model):
     """
     The CPU manufacturers to include.
     """
-
     MemoryGiBPerVCpu: "InstanceMemoryGiBPerVCpu | None" = None
     """
     The minimum and maximum amount of memory per vCPU, in GiB.
@@ -11388,12 +11426,10 @@ class LaunchTemplateInstanceRequirements(Boto3Model):
     instance types with your attributes, it will exclude instance types whose price
     exceeds your specified threshold.
     """
-
     BareMetal: "Literal['included', 'required', 'excluded'] | None" = None
     """
     Indicates whether bare metal instance types must be included, excluded, or required.
     """
-
     BurstablePerformance: "Literal['included', 'required', 'excluded'] | None" = None
     """
     Indicates whether burstable performance T instance types are included, excluded, or
@@ -11443,14 +11479,12 @@ class LaunchTemplateInstanceRequirements(Boto3Model):
     For more information, see `Amazon EBS-optimized
     instances <https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ebs-optimized.html>`_ in the *Amazon EC2 User Guide*.
     """
-
     AcceleratorTypes: "builtins.list[Literal['gpu', 'fpga', 'inference', 'media']] | None" = Field(
         default_factory=list
     )
     """
     The accelerator types that must be on the instance type.
     """
-
     AcceleratorCount: "InstanceAcceleratorCount | None" = None
     """
     The minimum and maximum number of accelerators (GPUs, FPGAs, or Amazon Web Services
@@ -11532,6 +11566,7 @@ class LaunchTemplatePrivateDnsNameOptions(Boto3Model):
     """
     Describes the options for instance hostnames.
     """
+
     HostnameType: "Literal['ip-name', 'resource-name'] | None" = None
     """
     The type of hostname to assign to an instance.
@@ -11591,6 +11626,7 @@ class LaunchTemplateSecondaryInterfaceIpv6Address(Boto3Model):
     """
     The IPv6 address.
     """
+
 class LaunchTemplateInstanceSecondaryInterfaceSpecification(Boto3Model):
     """
     Describes a secondary interface specification in a launch template.
@@ -11606,7 +11642,6 @@ class LaunchTemplateInstanceSecondaryInterfaceSpecification(Boto3Model):
     """
     The device index for the secondary interface attachment.
     """
-
     PrivateIpAddresses: "builtins.list[SecondaryInterfacePrivateIpAddressSpecification] | None" = Field(
         default_factory=list
     )
@@ -11617,6 +11652,7 @@ class LaunchTemplateInstanceSecondaryInterfaceSpecification(Boto3Model):
     """
     The number of private IPv4 addresses to assign to the secondary interface.
     """
+
     SecondarySubnetId: "str | None" = None
     """
     The ID of the secondary subnet.
@@ -11720,7 +11756,6 @@ class ResponseLaunchTemplateData(Boto3Model):
     """
     The monitoring for the instance.
     """
-
     Placement: "LaunchTemplatePlacement | None" = None
     """
     The placement of the instance.
@@ -11735,6 +11770,7 @@ class ResponseLaunchTemplateData(Boto3Model):
     If set to ``true``, indicates that the instance cannot be terminated using the
     Amazon EC2 console, command line tool, or API.
     """
+
     InstanceInitiatedShutdownBehavior: "Literal['stop', 'terminate'] | None" = None
     """
     Indicates whether an instance stops or terminates when you initiate shutdown from
@@ -11831,6 +11867,7 @@ class ResponseLaunchTemplateData(Boto3Model):
     """
     Indicates whether the instance is enabled for Amazon Web Services Nitro Enclaves.
     """
+
     InstanceRequirements: "LaunchTemplateInstanceRequirements | None" = None
     """
     The attributes for the instance types.
@@ -11912,11 +11949,11 @@ class LaunchTemplateVersion(PrimaryBoto3Model):
     """
     The principal that created the version.
     """
-
     DefaultVersion: bool = Field(default=None, frozen=True)
     """
     Indicates whether the version is the default version.
     """
+
     LaunchTemplateData: "ResponseLaunchTemplateData | None" = None
     """
     Information about the launch template.
@@ -11988,6 +12025,7 @@ class LaunchTemplateVersion(PrimaryBoto3Model):
         except AttributeError:
             return None
         return EC2InstanceType.objects.using(self.session).get(**pk)  # type: ignore[arg-type]
+
     @cached_property
     def launch_template(self) -> "LaunchTemplate | None":
         """
@@ -12044,10 +12082,12 @@ class NetworkInterfaceAssociation(Boto3Model):
     """
     The customer-owned IP address associated with the network interface.
     """
+
     CarrierIp: "str | None" = None
     """
     The carrier IP address associated with the network interface.
     """
+
 class AttachmentEnaSrdUdpSpecification(Boto3Model):
     """
     ENA Express is compatible with both TCP and UDP transport protocols.
@@ -12112,7 +12152,6 @@ class NetworkInterfaceAttachment(Boto3Model):
     """
     The device index of the network interface attachment on the instance.
     """
-
     NetworkCardIndex: "int | None" = None
     """
     The index of the network card.
@@ -12131,7 +12170,6 @@ class NetworkInterfaceAttachment(Boto3Model):
     """
     The attachment state.
     """
-
     EnaSrdSpecification: "AttachmentEnaSrdSpecification | None" = None
     """
     Configures ENA Express for the network interface that this action attaches to the
@@ -12196,7 +12234,6 @@ class NetworkInterfaceIpv6Address(Boto3Model):
     network interface. For more information, see `EC2 instance hostnames, DNS names, and
     domains <https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-instance-naming.html>`_ in the *Amazon EC2 User Guide*.
     """
-
     IsPrimaryIpv6: "bool | None" = None
     """
     Determines if an IPv6 address associated with a network interface is the primary
@@ -12259,6 +12296,7 @@ class NetworkInterfacePrivateIpAddress(Boto3Model):
     The association information for an Elastic IP address (IPv4) associated with the
     network interface.
     """
+
     Primary: "bool | None" = None
     """
     Indicates whether this IPv4 address is the primary private IPv4 address of the
@@ -12309,6 +12347,7 @@ class EC2EnaSrdUdpSpecification(Boto3Model):
     applications. For UDP traffic, you can specify whether to use ENA Express, based on
     your application environment needs.
     """
+
     EnaSrdUdpEnabled: "bool | None" = None
     """
     Indicates whether UDP traffic to and from the instance uses ENA Express.
@@ -12358,7 +12397,6 @@ class NetworkInterface(PrimaryBoto3Model):
     The association information for an Elastic IP address (IPv4) associated with the
     network interface.
     """
-
     Attachment: NetworkInterfaceAttachment = Field(default=None, frozen=True)
     """
     The network interface attachment.
@@ -12367,6 +12405,7 @@ class NetworkInterface(PrimaryBoto3Model):
     """
     The Availability Zone.
     """
+
     ConnectionTrackingConfiguration: EC2ConnectionTrackingConfiguration = Field(
         default=None, frozen=True
     )
@@ -12399,7 +12438,6 @@ class NetworkInterface(PrimaryBoto3Model):
     """
     The MAC address.
     """
-
     NetworkInterfaceId: str = Field(default=None, frozen=True)
     """
     The ID of the network interface.
@@ -12533,6 +12571,7 @@ class NetworkInterface(PrimaryBoto3Model):
     """
     The subnets associated with this network interface.
     """
+
     AvailabilityZoneId: str = Field(default=None, frozen=True)
     """
     The ID of the Availability Zone.
@@ -12722,7 +12761,6 @@ class EC2ProcessorInfo(Boto3Model):
     """
     The manufacturer of the processor.
     """
-
 class EC2VCpuInfo(Boto3Model):
     """
     Describes the vCPU configurations for the instance type.
@@ -12801,6 +12839,7 @@ class EC2InstanceStorageInfo(Boto3Model):
     """
     Indicates whether non-volatile memory express (NVMe) is supported.
     """
+
     EncryptionSupport: "Literal['unsupported', 'required'] | None" = None
     """
     Indicates whether data is encrypted at rest.
@@ -12810,6 +12849,7 @@ class EC2EbsOptimizedInfo(Boto3Model):
     """
     Describes the optimized EBS performance for supported instance types.
     """
+
     BaselineBandwidthInMbps: "int | None" = None
     """
     The baseline bandwidth performance for an EBS-optimized instance type, in Mbps.
@@ -12841,7 +12881,6 @@ class EC2EbsOptimizedInfo(Boto3Model):
     The maximum input/output storage operations per second for an EBS-optimized instance
     type.
     """
-
 class EbsCardInfo(Boto3Model):
     """
     Describes the performance characteristics of an EBS card on the instance type.
@@ -12939,7 +12978,6 @@ class EC2EbsInfo(Boto3Model):
     """
     Describes the EBS cards available for the instance type.
     """
-
 class NetworkCardInfo(Boto3Model):
     """
     Describes the network card support of the instance type.
@@ -12968,12 +13006,10 @@ class NetworkCardInfo(Boto3Model):
     This number is in addition to the base number specified by
     ``maximumNetworkInterfaces``.
     """
-
     BaselineBandwidthInGbps: "float | None" = None
     """
     The baseline network performance of the network card, in Gbps.
     """
-
     PeakBandwidthInGbps: "float | None" = None
     """
     The peak (burst) network performance of the network card, in Gbps.
@@ -13010,7 +13046,6 @@ class EC2EfaInfo(Boto3Model):
     """
     The maximum number of Elastic Fabric Adapters for the instance type.
     """
-
 class DefaultConnectionTrackingConfiguration(Boto3Model):
     """
     Indicates default conntrack information for the instance type.
@@ -13024,7 +13059,6 @@ class DefaultConnectionTrackingConfiguration(Boto3Model):
     """
     Default timeout (in seconds) for idle TCP connections in an established state.
     """
-
     DefaultUdpTimeout: "int | None" = None
     """
     Default timeout (in seconds) for idle UDP flows that have seen traffic only in a
@@ -13036,6 +13070,7 @@ class DefaultConnectionTrackingConfiguration(Boto3Model):
     Default timeout (in seconds) for idle UDP flows classified as streams which have
     seen more than one request-response transaction.
     """
+
 class EC2NetworkInfo(Boto3Model):
     """
     Describes the networking features of the instance type.
@@ -13092,7 +13127,6 @@ class EC2NetworkInfo(Boto3Model):
     """
     Describes the Elastic Fabric Adapters for the instance type.
     """
-
     EncryptionInTransitSupported: "bool | None" = None
     """
     Indicates whether the instance type automatically encrypts in-transit traffic
@@ -13138,7 +13172,6 @@ class EC2NetworkInfo(Boto3Model):
     """
     The maximum number of secondary interfaces for the instance type.
     """
-
     Ipv4AddressesPerSecondaryInterface: "int | None" = None
     """
     The maximum number of IPv4 addresses per secondary interface.
@@ -13147,7 +13180,6 @@ class GpuDeviceMemoryInfo(Boto3Model):
     """
     Describes the memory available to the GPU accelerator.
     """
-
     SizeInMiB: "int | None" = None
     """
     The size of the memory available to the GPU accelerator, in MiB.
@@ -13192,6 +13224,7 @@ class GpuDeviceInfo(Boto3Model):
     """
     Describes the memory available to the GPU accelerator.
     """
+
 class EC2GpuInfo(Boto3Model):
     """
     Describes the GPU accelerators for the instance type.
@@ -13221,7 +13254,6 @@ class FpgaDeviceInfo(Boto3Model):
     """
     Describes the FPGA accelerator for the instance type.
     """
-
     Name: "str | None" = None
     """
     The name of the FPGA accelerator.
@@ -13260,6 +13292,7 @@ class EC2PlacementGroupInfo(Boto3Model):
     """
     Describes the placement group support of the instance type.
     """
+
     SupportedStrategies: "builtins.list[Literal['cluster', 'partition', 'spread']] | None" = Field(
         default_factory=list
     )
@@ -13278,7 +13311,6 @@ class InferenceDeviceMemoryInfo(Boto3Model):
     """
     The size of the memory available to the inference accelerator, in MiB.
     """
-
 class InferenceDeviceInfo(Boto3Model):
     """
     Amazon Elastic Inference is no longer available.
@@ -13305,7 +13337,6 @@ class InferenceDeviceInfo(Boto3Model):
     """
     Describes the memory available to the inference accelerator.
     """
-
 class EC2InferenceAcceleratorInfo(Boto3Model):
     """
     Amazon Elastic Inference is no longer available.
@@ -13353,6 +13384,7 @@ class MediaDeviceInfo(Boto3Model):
     """
     The number of media accelerators for the instance type.
     """
+
     Name: "str | None" = None
     """
     The name of the media accelerator.
@@ -13475,7 +13507,6 @@ class EC2InstanceType(ReadonlyPrimaryBoto3Model):
     """
     Indicates whether the instance type is eligible for the free tier.
     """
-
     SupportedUsageClasses: "builtins.list[Literal['spot', 'on-demand', 'capacity-block']] | None" = Field(
         default_factory=list
     )
@@ -14029,6 +14060,7 @@ class KeyPair(TagsDictMixin, PrimaryBoto3Model):
     """
     Describes a key pair.
     """
+
     tag_class: ClassVar[ModelType[Boto3Model]] = Tag
     manager_class: ClassVar[ModelType[Boto3ModelManager]] = KeyPairManager
 
@@ -14172,7 +14204,6 @@ class PlacementGroup(TagsDictMixin, PrimaryBoto3Model):
     """
     The service provider that manages the Placement Group.
     """
-
     ParentGroupId: "str | None" = None
     """
     The ID of the parent placement group.
@@ -14200,6 +14231,7 @@ class PlacementGroup(TagsDictMixin, PrimaryBoto3Model):
             The ARN of the model instance.
         """
         return self.GroupArn
+
     @property
     def name(self) -> str | None:
         """
@@ -14220,6 +14252,7 @@ class PlacementGroup(TagsDictMixin, PrimaryBoto3Model):
         :py:attr:`GroupName` attribute.
         """
         return hash(self.GroupName)
+
 class AttributeValue(Boto3Model):
     """
     Describes a value for a resource attribute that is a String.
@@ -14236,7 +14269,6 @@ class DhcpConfiguration(Boto3Model):
     """
     Describes a DHCP configuration option.
     """
-
     Key: "str | None" = None
     """
     The name of a DHCP option.
@@ -14250,6 +14282,7 @@ class DhcpOptions(TagsDictMixin, PrimaryBoto3Model):
     """
     The set of DHCP options.
     """
+
     tag_class: ClassVar[ModelType[Boto3Model]] = Tag
     manager_class: ClassVar[ModelType[Boto3ModelManager]] = DhcpOptionsManager
 
@@ -14380,7 +14413,6 @@ class CustomerGateway(TagsDictMixin, PrimaryBoto3Model):
             The primary key of the model instance.
         """
         return self.CustomerGatewayId
-
     @property
     def name(self) -> str | None:
         """
@@ -14401,15 +14433,17 @@ class CustomerGateway(TagsDictMixin, PrimaryBoto3Model):
         :py:attr:`CustomerGatewayId` attribute.
         """
         return hash(self.CustomerGatewayId)
+
+
 class EC2VpcAttachment(Boto3Model):
     """
     Describes an attachment between a virtual private gateway and a VPC.
     """
-
     VpcId: "str | None" = None
     """
     The ID of the VPC.
     """
+
     State: "Literal['attaching', 'attached', 'detaching', 'detached'] | None" = None
     """
     The current state of the attachment.
@@ -14422,6 +14456,7 @@ class VpnGateway(TagsDictMixin, PrimaryBoto3Model):
 
     tag_class: ClassVar[ModelType[Boto3Model]] = Tag
     manager_class: ClassVar[ModelType[Boto3ModelManager]] = VpnGatewayManager
+
     Tags: "builtins.list[Tag] | None" = Field(default_factory=list)
     """
     Any tags assigned to the virtual private gateway.
@@ -14436,18 +14471,17 @@ class VpnGateway(TagsDictMixin, PrimaryBoto3Model):
     """
     The ID of the virtual private gateway.
     """
+
     State: "Literal['pending', 'available', 'deleting', 'deleted'] | None" = Field(
         default=None, frozen=True
     )
     """
     The current state of the virtual private gateway.
     """
-
     Type: "Literal['ipsec.1'] | None" = None
     """
     The type of VPN connection the virtual private gateway supports.
     """
-
     AvailabilityZone: "str | None" = None
     """
     The Availability Zone where the virtual private gateway was created, if applicable.
@@ -14461,6 +14495,7 @@ class VpnGateway(TagsDictMixin, PrimaryBoto3Model):
     """
     Any VPCs attached to the virtual private gateway.
     """
+
     @property
     def pk(self) -> str | None:
         """
@@ -14483,7 +14518,6 @@ class VpnGateway(TagsDictMixin, PrimaryBoto3Model):
             The name of the model instance.
         """
         return self.VpnGatewayId
-
     def __hash__(self) -> int:
         """
         Return the hash of the model.
@@ -14507,10 +14541,12 @@ class InternetGatewayAttachment(Boto3Model):
     For an internet gateway, the state is ``available`` when attached to a VPC;
     otherwise, this value is not returned.
     """
+
     VpcId: "str | None" = None
     """
     The ID of the VPC.
     """
+
 class InternetGateway(TagsDictMixin, PrimaryBoto3Model):
     """
     Describes an internet gateway.
@@ -14530,12 +14566,10 @@ class InternetGateway(TagsDictMixin, PrimaryBoto3Model):
     """
     Any VPCs attached to the internet gateway.
     """
-
     InternetGatewayId: str = Field(default=None, frozen=True)
     """
     The ID of the internet gateway.
     """
-
     OwnerId: str = Field(default=None, frozen=True)
     """
     The ID of the Amazon Web Services account that owns the internet gateway.
@@ -14552,7 +14586,6 @@ class InternetGateway(TagsDictMixin, PrimaryBoto3Model):
             The primary key of the model instance.
         """
         return self.InternetGatewayId
-
     @property
     def name(self) -> str | None:
         """
@@ -14573,14 +14606,33 @@ class InternetGateway(TagsDictMixin, PrimaryBoto3Model):
         :py:attr:`InternetGatewayId` attribute.
         """
         return hash(self.InternetGatewayId)
+
+
+class VolumePlacementResponse(Boto3Model):
+    """
+    Reserved for future use.
+    """
+
+    GroupId: "str | None" = None
+    """
+    Reserved for future use.
+    """
+
+    PartitionNumber: "int | None" = None
+    """
+    Reserved for future use.
+    """
+
 class VolumeAttachment(Boto3Model):
     """
     Describes volume attachment details.
     """
+
     DeleteOnTermination: "bool | None" = None
     """
     Indicates whether the EBS volume is deleted on instance termination.
     """
+
     AssociatedResource: "str | None" = None
     """
     The ARN of the Amazon Web Services-managed resource to which the volume is attached.
@@ -14630,7 +14682,6 @@ class VolumeAttachment(Boto3Model):
     and reattach the volume. For volumes with Multi-Attach enabled, each attachment has
     its own ``TrimState``. This value isn't returned for unattached volumes.
     """
-
     VolumeId: "str | None" = None
     """
     The ID of the volume.
@@ -14650,7 +14701,6 @@ class VolumeAttachment(Boto3Model):
     """
     The attachment state of the volume.
     """
-
     AttachTime: "datetime | None" = None
     """
     The time stamp when the attachment initiated.
@@ -14659,6 +14709,7 @@ class Volume(TagsDictMixin, PrimaryBoto3Model):
     """
     Describes a volume.
     """
+
     tag_class: ClassVar[ModelType[Boto3Model]] = Tag
     manager_class: ClassVar[ModelType[Boto3ModelManager]] = VolumeManager
     Tags: "builtins.list[Tag] | None" = Field(default_factory=list)
@@ -14670,7 +14721,6 @@ class Volume(TagsDictMixin, PrimaryBoto3Model):
     """
     The ID of the Availability Zone for the volume.
     """
-
     OutpostArn: "str | None" = None
     """
     The Amazon Resource Name (ARN) of the Outpost.
@@ -14706,7 +14756,6 @@ class Volume(TagsDictMixin, PrimaryBoto3Model):
     """
     Indicates whether Amazon EBS Multi-Attach is enabled.
     """
-
     Throughput: "int | None" = None
     """
     The throughput that the volume supports, in MiB/s.
@@ -14729,6 +14778,11 @@ class Volume(TagsDictMixin, PrimaryBoto3Model):
     rate) specified for the volume during creation, in MiB/s.
 
     If no volume initialization rate was specified, the value is ``null``.
+    """
+
+    VolumePlacement: "VolumePlacementResponse | None" = None
+    """
+    Reserved for future use.
     """
 
     VolumeArn: str = Field(default=None, frozen=True)
@@ -14789,7 +14843,6 @@ class Volume(TagsDictMixin, PrimaryBoto3Model):
     """
     The volume state.
     """
-
     CreateTime: datetime = Field(default=None, frozen=True)
     """
     The time stamp when volume creation was initiated.
@@ -14814,7 +14867,6 @@ class Volume(TagsDictMixin, PrimaryBoto3Model):
     """
 
     AllocationId: str | None = None
-
     @property
     def pk(self) -> str | None:
         """
@@ -14826,6 +14878,7 @@ class Volume(TagsDictMixin, PrimaryBoto3Model):
             The primary key of the model instance.
         """
         return self.VolumeId
+
     @property
     def name(self) -> str | None:
         """
@@ -14846,20 +14899,21 @@ class Volume(TagsDictMixin, PrimaryBoto3Model):
         :py:attr:`VolumeId` attribute.
         """
         return hash(self.VolumeId)
+
+
 class RouteTableAssociationState(Boto3Model):
     """
     Describes the state of an association between a route table and a subnet or gateway.
     """
-
     State: "Literal['associating', 'associated', 'disassociating', 'disassociated', 'failed'] | None" = None
     """
     The state of the association.
     """
-
     StatusMessage: "str | None" = None
     """
     The status message, if applicable.
     """
+
 class RouteTableAssociation(Boto3Model):
     """
     Describes an association between a route table and a subnet or gateway.
@@ -14920,10 +14974,12 @@ class IgwFirewall(Boto3Model):
     Describes the Automated Internet Firewall that inspects traffic for an internet
     gateway or egress-only internet gateway route.
     """
+
     FirewallArn: "str | None" = None
     """
     The ARN of the firewall that inspects traffic for this route.
     """
+
     Status: "Literal['pending', 'active', 'disabling'] | None" = None
     """
     The status of the firewall that inspects traffic for this route.
@@ -14937,7 +14993,6 @@ class Route(Boto3Model):
     """
     Describes a route in a route table.
     """
-
     IgwFirewallInstance: IgwFirewall = Field(default=None, alias="IgwFirewall")
     """
     Information about the Automated Internet Firewall that inspects traffic for this
@@ -14972,7 +15027,6 @@ class Route(Boto3Model):
     """
     The ID of a gateway attached to your VPC.
     """
-
     InstanceId: "str | None" = None
     """
     The ID of a NAT instance in your VPC.
@@ -14982,6 +15036,7 @@ class Route(Boto3Model):
     """
     The ID of Amazon Web Services account that owns the instance.
     """
+
     NatGatewayId: "str | None" = None
     """
     The ID of a NAT gateway.
@@ -14991,6 +15046,7 @@ class Route(Boto3Model):
     """
     The ID of a transit gateway.
     """
+
     LocalGatewayId: "str | None" = None
     """
     The ID of the local gateway.
@@ -15140,21 +15196,21 @@ class NatGatewayAddress(Boto3Model):
     """
     The private IP address associated with the NAT gateway.
     """
-
     PublicIp: "str | None" = None
     """
     [Public NAT gateway only] The Elastic IP address associated with the NAT gateway.
     """
-
     AssociationId: "str | None" = None
     """
     [Public NAT gateway only] The association ID of the Elastic IP address that's
     associated with the NAT gateway.
     """
+
     IsPrimary: "bool | None" = None
     """
     Defines if the IP address is the primary address.
     """
+
     FailureMessage: "str | None" = None
     """
     The address failure message.
@@ -15170,7 +15226,6 @@ class NatGatewayAddress(Boto3Model):
     The Availability Zone where this Elastic IP address (EIP) is being used to handle
     outbound NAT traffic.
     """
-
     AvailabilityZoneId: "str | None" = None
     """
     The ID of the Availability Zone where this Elastic IP address (EIP) is being used to
@@ -15179,7 +15234,6 @@ class NatGatewayAddress(Boto3Model):
     Use this instead of AvailabilityZone for consistent identification of AZs across
     Amazon Web Services Regions.
     """
-
 class EC2ProvisionedBandwidth(Boto3Model):
     """
     Reserved.
@@ -15199,15 +15253,16 @@ class EC2ProvisionedBandwidth(Boto3Model):
     """
     Reserved.
     """
-
     RequestTime: "datetime | None" = None
     """
     Reserved.
     """
+
     Requested: "str | None" = None
     """
     Reserved.
     """
+
     Status: "str | None" = None
     """
     Reserved.
@@ -15263,7 +15318,6 @@ class NatGateway(TagsDictMixin, PrimaryBoto3Model):
     """
     Describes a NAT gateway.
     """
-
     tag_class: ClassVar[ModelType[Boto3Model]] = Tag
     manager_class: ClassVar[ModelType[Boto3ModelManager]] = NatGatewayManager
 
@@ -15331,6 +15385,7 @@ class NatGateway(TagsDictMixin, PrimaryBoto3Model):
     """
     The ID of the subnet in which the NAT gateway is located.
     """
+
     VpcId: "str | None" = None
     """
     The ID of the VPC in which the NAT gateway is located.
@@ -15368,7 +15423,6 @@ class NatGateway(TagsDictMixin, PrimaryBoto3Model):
     and retracts from AZs where you've removed all subnets. When disabled, you must
     manually manage which AZs the NAT gateway supports and their corresponding EIPs.
     """
-
     AttachedAppliances: "builtins.list[NatGatewayAttachedAppliance]" = Field(
         default_factory=list, frozen=True
     )
@@ -15381,7 +15435,9 @@ class NatGateway(TagsDictMixin, PrimaryBoto3Model):
     """
     For regional NAT gateways only, this is the ID of the NAT gateway.
     """
+
     AllocationId: str | None = None
+
     @property
     def pk(self) -> str | None:
         """
@@ -15414,8 +15470,6 @@ class NatGateway(TagsDictMixin, PrimaryBoto3Model):
         :py:attr:`NatGatewayId` attribute.
         """
         return hash(self.NatGatewayId)
-
-
 class Ipv6CidrBlock(Boto3Model):
     """
     Describes an IPv6 CIDR block.
@@ -15430,6 +15484,7 @@ class EC2CidrBlockAssociation(Boto3Model):
     """
     Describes an IPv4 CIDR block.
     """
+
     CidrBlock: "str | None" = None
     """
     The IPv4 CIDR block.
@@ -15473,10 +15528,12 @@ class VpcPeeringConnectionVpcInfo(Boto3Model):
     """
     Describes a VPC in a VPC peering connection.
     """
+
     CidrBlock: "str | None" = None
     """
     The IPv4 CIDR block for the VPC.
     """
+
     Ipv6CidrBlockSet: "builtins.list[Ipv6CidrBlock] | None" = Field(
         default_factory=list
     )
@@ -15490,7 +15547,6 @@ class VpcPeeringConnectionVpcInfo(Boto3Model):
     """
     Information about the IPv4 CIDR blocks for the VPC.
     """
-
     OwnerId: "str | None" = None
     """
     The ID of the Amazon Web Services account that owns the VPC.
@@ -15506,7 +15562,6 @@ class VpcPeeringConnectionVpcInfo(Boto3Model):
     """
     The ID of the VPC.
     """
-
     Region: "str | None" = None
     """
     The Region in which the VPC is located.
@@ -15516,6 +15571,7 @@ class VpcPeeringConnectionStateReason(Boto3Model):
     """
     Describes the status of a VPC peering connection.
     """
+
     Code: "Literal['initiating-request', 'pending-acceptance', 'active', 'deleted', 'rejected', 'failed', 'expired', 'provisioning', 'deleting'] | None" = None
     """
     The status of the VPC peering connection.
@@ -15533,6 +15589,7 @@ class VpcPeeringConnection(TagsDictMixin, PrimaryBoto3Model):
 
     tag_class: ClassVar[ModelType[Boto3Model]] = Tag
     manager_class: ClassVar[ModelType[Boto3ModelManager]] = VpcPeeringConnectionManager
+
     Tags: "builtins.list[Tag] | None" = Field(default_factory=list)
     """
     Any tags assigned to the resource.
@@ -15545,12 +15602,10 @@ class VpcPeeringConnection(TagsDictMixin, PrimaryBoto3Model):
     CIDR block information is only returned when describing an active VPC peering
     connection.
     """
-
     ExpirationTime: datetime = Field(default=None, frozen=True)
     """
     The time that an unaccepted VPC peering connection will expire.
     """
-
     RequesterVpcInfo: VpcPeeringConnectionVpcInfo = Field(default=None, frozen=True)
     """
     Information about the requester VPC.
@@ -15558,16 +15613,15 @@ class VpcPeeringConnection(TagsDictMixin, PrimaryBoto3Model):
     CIDR block information is only returned when describing an active VPC peering
     connection.
     """
+
     Status: VpcPeeringConnectionStateReason = Field(default=None, frozen=True)
     """
     The status of the VPC peering connection.
     """
-
     VpcPeeringConnectionId: str = Field(default=None, frozen=True)
     """
     The ID of the VPC peering connection.
     """
-
     MultipathResilienceStatus: "Literal['pending', 'enabled', 'disabled'] | None" = (
         Field(default=None, frozen=True)
     )
@@ -15593,7 +15647,6 @@ class VpcPeeringConnection(TagsDictMixin, PrimaryBoto3Model):
             The primary key of the model instance.
         """
         return self.VpcPeeringConnectionId
-
     @property
     def name(self) -> str | None:
         """
@@ -15614,6 +15667,7 @@ class VpcPeeringConnection(TagsDictMixin, PrimaryBoto3Model):
         :py:attr:`VpcPeeringConnectionId` attribute.
         """
         return hash(self.VpcPeeringConnectionId)
+
 class SecurityGroupIdentifier(Boto3Model):
     """
     Describes a security group.
@@ -15623,20 +15677,20 @@ class SecurityGroupIdentifier(Boto3Model):
     """
     The ID of the security group.
     """
+
     GroupName: "str | None" = None
     """
     The name of the security group.
     """
+
 class EC2DnsOptions(Boto3Model):
     """
     Describes the DNS options for an endpoint.
     """
-
     DnsRecordIpType: "Literal['ipv4', 'dualstack', 'ipv6', 'service-defined'] | None" = None
     """
     The DNS records created for the endpoint.
     """
-
     PrivateDnsOnlyForInboundResolverEndpoint: "bool | None" = None
     """
     Indicates whether to enable private DNS only for inbound endpoints.
@@ -15661,11 +15715,11 @@ class EC2DnsOptions(Boto3Model):
     Only supported when private DNS is enabled and the private DNS preference is
     ``VERIFIED_DOMAINS_AND_SPECIFIED_DOMAINS`` or ``SPECIFIED_DOMAINS_ONLY``.
     """
-
 class DnsEntry(Boto3Model):
     """
     Describes a DNS entry.
     """
+
     DnsName: "str | None" = None
     """
     The DNS name.
@@ -15710,10 +15764,12 @@ class PayerResponsibilityEntry(Boto3Model):
     """
     Describes a payer responsibility setting for a VPC endpoint.
     """
+
     Scope: "Literal['vpc-endpoint-charges', 'resource-gateway-charges'] | None" = None
     """
     The scope of usage/charges.
     """
+
     PayerResponsibilityType: "Literal['vpc-endpoint-account', 'resource-gateway-account', 'vpc-endpoint-service-account'] | None" = None
     """
     The Amazon Web Services account to which the usage is charged.
@@ -15723,6 +15779,7 @@ class EC2VpcEndpoint(TagsDictMixin, PrimaryBoto3Model):
     """
     Describes a VPC endpoint.
     """
+
     tag_class: ClassVar[ModelType[Boto3Model]] = Tag
     manager_class: ClassVar[ModelType[Boto3ModelManager]] = EC2VpcEndpointManager
 
@@ -15735,10 +15792,12 @@ class EC2VpcEndpoint(TagsDictMixin, PrimaryBoto3Model):
     """
     The ID of the endpoint.
     """
+
     VpcEndpointType: "Literal['Interface', 'Gateway', 'GatewayLoadBalancer', 'Resource', 'ServiceNetwork', 'Tunnel'] | None" = None
     """
     The type of endpoint.
     """
+
     VpcId: "str | None" = None
     """
     The ID of the VPC to which the endpoint is associated.
@@ -15765,12 +15824,12 @@ class EC2VpcEndpoint(TagsDictMixin, PrimaryBoto3Model):
     """
     (Gateway endpoint) The IDs of the route tables associated with the endpoint.
     """
+
     SubnetIds: "builtins.list[str] | None" = Field(default_factory=list)
     """
     (Interface, Gateway Load Balancer endpoints, Resource, ServiceNetwork, and Tunnel
     endpoints only) The subnets for the endpoint.
     """
-
     Groups: "builtins.list[SecurityGroupIdentifier]" = Field(
         default_factory=list, frozen=True
     )
@@ -15799,6 +15858,7 @@ class EC2VpcEndpoint(TagsDictMixin, PrimaryBoto3Model):
     """
     Indicates whether the endpoint is being managed by its service.
     """
+
     NetworkInterfaceIds: "builtins.list[str]" = Field(default_factory=list, frozen=True)
     """
     (Interface, Gateway Load Balancer endpoints, Resource, ServiceNetwork, and Tunnel
@@ -15824,6 +15884,7 @@ class EC2VpcEndpoint(TagsDictMixin, PrimaryBoto3Model):
     """
     The last error that occurred for endpoint.
     """
+
     Ipv4Prefixes: "builtins.list[SubnetIpPrefixes]" = Field(
         default_factory=list, frozen=True
     )
@@ -15837,11 +15898,11 @@ class EC2VpcEndpoint(TagsDictMixin, PrimaryBoto3Model):
     """
     Array of IPv6 prefixes.
     """
-
     FailureReason: str = Field(default=None, frozen=True)
     """
     Reason for the failure.
     """
+
     ServiceNetworkArn: "str | None" = None
     """
     The Amazon Resource Name (ARN) of the service network.
@@ -15863,6 +15924,7 @@ class EC2VpcEndpoint(TagsDictMixin, PrimaryBoto3Model):
     """
     The payer responsibility settings for the endpoint.
     """
+
     @property
     def pk(self) -> str | None:
         """
@@ -15874,6 +15936,7 @@ class EC2VpcEndpoint(TagsDictMixin, PrimaryBoto3Model):
             The primary key of the model instance.
         """
         return self.VpcEndpointId
+
     @property
     def name(self) -> str | None:
         """
@@ -15894,12 +15957,11 @@ class EC2VpcEndpoint(TagsDictMixin, PrimaryBoto3Model):
         :py:attr:`VpcEndpointId` attribute.
         """
         return hash(self.VpcEndpointId)
-
-
 class Phase1EncryptionAlgorithmsListValue(Boto3Model):
     """
     The encryption algorithm for phase 1 IKE negotiations.
     """
+
     Value: "str | None" = None
     """
     The value for the encryption algorithm.
@@ -15924,7 +15986,6 @@ class Phase1IntegrityAlgorithmsListValue(Boto3Model):
     """
     The value for the integrity algorithm.
     """
-
 class Phase2IntegrityAlgorithmsListValue(Boto3Model):
     """
     The integrity algorithm for phase 2 IKE negotiations.
@@ -15964,7 +16025,6 @@ class IKEVersionsListValue(Boto3Model):
     """
     The IKE version.
     """
-
 class EC2CloudWatchLogOptions(Boto3Model):
     """
     Options for sending VPN tunnel logs to CloudWatch.
@@ -16018,7 +16078,6 @@ class VpnTunnelLogOptions(Boto3Model):
     """
     Options for sending VPN tunnel logs to CloudWatch.
     """
-
 class AdditionalKeyExchangeMethodsListValue(Boto3Model):
     """
     The key exchange method number that is permitted for an additional key exchange
@@ -16056,6 +16115,7 @@ class TunnelOption(Boto3Model):
     """
     The VPN tunnel options.
     """
+
     OutsideIpAddress: "str | None" = None
     """
     The external IP address of the VPN tunnel.
@@ -16065,7 +16125,6 @@ class TunnelOption(Boto3Model):
     """
     The range of inside IPv4 addresses for the tunnel.
     """
-
     TunnelInsideIpv6Cidr: "str | None" = None
     """
     The range of inside IPv6 addresses for the tunnel.
@@ -16076,10 +16135,12 @@ class TunnelOption(Boto3Model):
     The pre-shared key (PSK) to establish initial authentication between the virtual
     private gateway and the customer gateway.
     """
+
     Phase1LifetimeSeconds: "int | None" = None
     """
     The lifetime for phase 1 of the IKE negotiation, in seconds.
     """
+
     Phase2LifetimeSeconds: "int | None" = None
     """
     The lifetime for phase 2 of the IKE negotiation, in seconds.
@@ -16147,7 +16208,6 @@ class TunnelOption(Boto3Model):
     The permitted Diffie-Hellman group numbers for the VPN tunnel for phase 1 IKE
     negotiations.
     """
-
     Phase2DHGroupNumbers: "builtins.list[Phase2DHGroupNumbersListValue] | None" = Field(
         default_factory=list
     )
@@ -16198,10 +16258,12 @@ class VpnConnectionOptions(Boto3Model):
     """
     Describes VPN connection options.
     """
+
     EnableAcceleration: "bool | None" = None
     """
     Indicates whether acceleration is enabled for the VPN connection.
     """
+
     StaticRoutesOnly: "bool | None" = None
     """
     Indicates whether the VPN connection uses static routes only.
@@ -16263,6 +16325,7 @@ class VpnStaticRoute(Boto3Model):
     """
     Describes a static route for a VPN connection.
     """
+
     DestinationCidrBlock: "str | None" = None
     """
     The CIDR block associated with the local subnet of the customer data center.
@@ -16272,6 +16335,7 @@ class VpnStaticRoute(Boto3Model):
     """
     Indicates how the routes were provided.
     """
+
     State: "Literal['pending', 'available', 'deleting', 'deleted'] | None" = None
     """
     The current state of the static route.
@@ -16286,7 +16350,6 @@ class VgwTelemetry(Boto3Model):
     """
     The number of accepted routes.
     """
-
     LastStatusChange: "datetime | None" = None
     """
     The date and time of the last change in status.
@@ -16322,8 +16385,10 @@ class VpnConnection(TagsDictMixin, PrimaryBoto3Model):
     """
     Describes a VPN connection.
     """
+
     tag_class: ClassVar[ModelType[Boto3Model]] = Tag
     manager_class: ClassVar[ModelType[Boto3ModelManager]] = VpnConnectionManager
+
     Tags: "builtins.list[Tag] | None" = Field(default_factory=list)
     """
     Any tags assigned to the VPN connection.
@@ -16351,6 +16416,7 @@ class VpnConnection(TagsDictMixin, PrimaryBoto3Model):
     """
     The ARN of the core network.
     """
+
     CoreNetworkAttachmentArn: str = Field(default=None, frozen=True)
     """
     The ARN of the core network attachment.
@@ -16362,16 +16428,15 @@ class VpnConnection(TagsDictMixin, PrimaryBoto3Model):
     """
     The current state of the gateway association.
     """
-
     Options: "VpnConnectionOptions | None" = None
     """
     The VPN connection options.
     """
-
     Routes: "builtins.list[VpnStaticRoute]" = Field(default_factory=list, frozen=True)
     """
     The static routes associated with the VPN connection.
     """
+
     VgwTelemetry: "builtins.list[VpnConnectionVgwTelemetry]" = Field(
         default_factory=list, frozen=True
     )
@@ -16396,7 +16461,6 @@ class VpnConnection(TagsDictMixin, PrimaryBoto3Model):
     """
     The current state of the VPN connection.
     """
-
     CustomerGatewayConfiguration: str = Field(default=None, frozen=True)
     """
     The configuration information for the VPN connection's customer gateway (in the
@@ -16411,11 +16475,11 @@ class VpnConnection(TagsDictMixin, PrimaryBoto3Model):
     """
     The type of VPN connection.
     """
-
     CustomerGatewayId: "str | None" = None
     """
     The ID of the customer gateway at your end of the VPN connection.
     """
+
     VpnGatewayId: "str | None" = None
     """
     The ID of the virtual private gateway at the Amazon Web Services side of the VPN
@@ -16433,6 +16497,7 @@ class VpnConnection(TagsDictMixin, PrimaryBoto3Model):
             The primary key of the model instance.
         """
         return self.VpnConnectionId
+
     @property
     def name(self) -> str | None:
         """
@@ -16453,24 +16518,26 @@ class VpnConnection(TagsDictMixin, PrimaryBoto3Model):
         :py:attr:`VpnConnectionId` attribute.
         """
         return hash(self.VpnConnectionId)
+
+
 class DestinationOptionsResponse(Boto3Model):
     """
     Describes the destination options for a flow log.
     """
-
     FileFormat: "Literal['plain-text', 'parquet'] | None" = None
     """
     The format for the flow log.
     """
-
     HiveCompatiblePartitions: "bool | None" = None
     """
     Indicates whether to use Hive-compatible prefixes for flow logs stored in Amazon S3.
     """
+
     PerHourPartition: "bool | None" = None
     """
     Indicates whether to partition the flow log per hour.
     """
+
 class TagFieldSpecificationResponse(Boto3Model):
     """
     A single resource's tag configuration associated with the Flow Logs Amazon EC2 Tags
@@ -16488,10 +16555,12 @@ class TagFieldSpecificationResponse(Boto3Model):
     The tag keys on your tagged resources to be displayed by the Flow Logs Amazon EC2
     Tags feature fields in your custom log format.
     """
+
 class FlowLog(TagsDictMixin, PrimaryBoto3Model):
     """
     Describes a flow log.
     """
+
     tag_class: ClassVar[ModelType[Boto3Model]] = Tag
     manager_class: ClassVar[ModelType[Boto3ModelManager]] = FlowLogManager
 
@@ -16499,7 +16568,6 @@ class FlowLog(TagsDictMixin, PrimaryBoto3Model):
     """
     The date and time the flow log was created.
     """
-
     DeliverLogsErrorMessage: str = Field(default=None, frozen=True)
     """
     Information about the error that occurred.
@@ -16510,10 +16578,12 @@ class FlowLog(TagsDictMixin, PrimaryBoto3Model):
     with the flow log does not have sufficient permissions to publish to CloudWatch
     Logs. ``Unknown error`` indicates an internal error.
     """
+
     DeliverLogsPermissionArn: "str | None" = None
     """
     The ARN of the IAM role allows the service to publish logs to CloudWatch Logs.
     """
+
     DeliverCrossAccountRole: "str | None" = None
     """
     The ARN of the IAM role that allows the service to publish flow logs across
@@ -16544,15 +16614,16 @@ class FlowLog(TagsDictMixin, PrimaryBoto3Model):
     """
     The ID of the resource being monitored.
     """
-
     TrafficType: "Literal['ACCEPT', 'REJECT', 'ALL'] | None" = None
     """
     The type of traffic captured for the flow log.
     """
+
     LogDestinationType: "Literal['cloud-watch-logs', 's3', 'kinesis-data-firehose'] | None" = None
     """
     The type of destination for the flow log data.
     """
+
     LogDestination: "str | None" = None
     """
     The Amazon Resource Name (ARN) of the destination for the flow log data.
@@ -16567,6 +16638,7 @@ class FlowLog(TagsDictMixin, PrimaryBoto3Model):
     """
     The tags for the flow log.
     """
+
     MaxAggregationInterval: "int | None" = None
     """
     The maximum interval of time, in seconds, during which a flow of packets is captured
@@ -16577,7 +16649,6 @@ class FlowLog(TagsDictMixin, PrimaryBoto3Model):
     """
     The destination options.
     """
-
     TagFieldSpecifications: "builtins.list[TagFieldSpecificationResponse] | None" = (
         Field(default=None)
     )
@@ -16652,6 +16723,7 @@ class AttributeBooleanValue(Boto3Model):
     """
     Describes a value for a resource attribute that is a Boolean value.
     """
+
     Value: "bool | None" = None
     """
     The attribute value.
@@ -16667,7 +16739,6 @@ class DescribeVpcAttributeResult(Boto3Model):
     If this attribute is ``true``, instances in the VPC get DNS hostnames; otherwise,
     they do not.
     """
-
     EnableDnsSupport: "AttributeBooleanValue | None" = None
     """
     Indicates whether DNS resolution is enabled for the VPC.
@@ -16705,6 +16776,7 @@ class CreateSecurityGroupResult(TagsDictMixin, Boto3Model):
     """
     The ID of the security group.
     """
+
     Tags: "builtins.list[Tag] | None" = Field(default_factory=list)
     """
     The tags assigned to the security group.
@@ -16725,6 +16797,7 @@ class DeleteSecurityGroupResult(Boto3Model):
     """
     The ID of the deleted security group.
     """
+
 class DescribeSecurityGroupsResult(Boto3Model):
     NextToken: "str | None" = None
     """
@@ -16732,7 +16805,6 @@ class DescribeSecurityGroupsResult(Boto3Model):
 
     This value is ``null`` when there are no more items to return.
     """
-
     SecurityGroups: "builtins.list[SecurityGroup] | None" = Field(default_factory=list)
     """
     Information about the security groups.
@@ -16759,7 +16831,6 @@ class RevokedSecurityGroupRule(Boto3Model):
     """
     Defines if a security group rule is an outbound rule.
     """
-
     IpProtocol: "str | None" = None
     """
     The security group rule's protocol.
@@ -16799,12 +16870,12 @@ class RevokedSecurityGroupRule(Boto3Model):
     """
     A description of the revoked security group rule.
     """
-
 class RevokeSecurityGroupIngressResult(Boto3Model):
     Return: "bool | None" = None
     """
     Returns ``true`` if the request succeeds; otherwise, returns an error.
     """
+
     UnknownIpPermissions: "builtins.list[IpPermission] | None" = Field(
         default_factory=list
     )
@@ -16821,7 +16892,6 @@ class RevokeSecurityGroupIngressResult(Boto3Model):
     """
     Details about the revoked security group rules.
     """
-
 class ReferencedSecurityGroup(Boto3Model):
     """
     Describes the security group that is referenced in the security group rule.
@@ -16831,7 +16901,6 @@ class ReferencedSecurityGroup(Boto3Model):
     """
     The ID of the security group.
     """
-
     PeeringStatus: "str | None" = None
     """
     The status of a VPC peering connection, if applicable.
@@ -16851,11 +16920,11 @@ class ReferencedSecurityGroup(Boto3Model):
     """
     The ID of the VPC peering connection (if applicable).
     """
+
 class SecurityGroupRule(TagsDictMixin, Boto3Model):
     """
     Describes a security group rule.
     """
-
     tag_class: ClassVar[ModelType[Boto3Model]] = Tag
     SecurityGroupRuleId: "str | None" = None
     """
@@ -16866,16 +16935,15 @@ class SecurityGroupRule(TagsDictMixin, Boto3Model):
     """
     The ID of the security group.
     """
-
     GroupOwnerId: "str | None" = None
     """
     The ID of the Amazon Web Services account that owns the security group.
     """
-
     IsEgress: "bool | None" = None
     """
     Indicates whether the security group rule is an outbound rule.
     """
+
     IpProtocol: "str | None" = None
     """
 The IP protocol name (``tcp``, ``udp``, ``icmp``, ``icmpv6``) or number (see `Protocol
@@ -16917,12 +16985,10 @@ Numbers <http://www.iana.org/assignments/protocol-numbers/protocol-numbers.xhtml
     """
     Describes the security group that is referenced in the rule.
     """
-
     Description: "str | None" = None
     """
     The security group rule description.
     """
-
     Tags: "builtins.list[Tag] | None" = Field(default_factory=list)
     """
     The tags applied to the security group rule.
@@ -16945,6 +17011,7 @@ class AuthorizeSecurityGroupIngressResult(Boto3Model):
     """
     Information about the inbound (ingress) security group rules that were added.
     """
+
 class RevokeSecurityGroupEgressResult(Boto3Model):
     Return: "bool | None" = None
     """
@@ -16967,6 +17034,7 @@ class RevokeSecurityGroupEgressResult(Boto3Model):
     """
     Details about the revoked security group rules.
     """
+
 class AuthorizeSecurityGroupEgressResult(Boto3Model):
     Return: "bool | None" = None
     """
@@ -16998,7 +17066,6 @@ class DescribeNetworkAclsResult(Boto3Model):
     """
     Information about the network ACLs.
     """
-
     NextToken: "str | None" = None
     """
     The token to include in another request to get the next page of items.
@@ -17021,6 +17088,7 @@ class DeleteSnapshotReturnCode(Boto3Model):
     """
     The ID of the snapshot.
     """
+
     ReturnCode: "Literal['success', 'skipped', 'missing-permissions', 'internal-error', 'client-error'] | None" = None
     """
     The result code from the snapshot deletion attempt.
@@ -17049,7 +17117,6 @@ class DescribeImagesResult(Boto3Model):
 
     This value is ``null`` when there are no more items to return.
     """
-
     Images: "builtins.list[AMI] | None" = Field(default_factory=list)
     """
     Information about the images.
@@ -17070,6 +17137,7 @@ class EnableImageDeregistrationProtectionResult(Boto3Model):
     """
     Returns ``true`` if the request succeeds; otherwise, it returns an error.
     """
+
 class DisableImageDeregistrationProtectionResult(Boto3Model):
     Return: "str | None" = None
     """
@@ -17095,7 +17163,6 @@ class ElasticInferenceAccelerator(Boto3Model):
 
     Describes an elastic inference accelerator.
     """
-
     Type: str
     """
     The type of elastic inference accelerator.
@@ -17108,6 +17175,7 @@ class ElasticInferenceAccelerator(Boto3Model):
     """
     The number of elastic inference accelerators to attach to the instance.
     """
+
 class EC2LaunchTemplateSpecification(Boto3Model):
     """
     Describes the launch template to use.
@@ -17141,7 +17209,6 @@ class SpotMarketOptions(Boto3Model):
     interruptions. If you do not specify this parameter, you will pay the current Spot
     price.
     """
-
     SpotInstanceType: "Literal['one-time', 'persistent'] | None" = None
     """
     The Spot Instance request type.
@@ -17152,7 +17219,6 @@ class SpotMarketOptions(Boto3Model):
     requests are only supported when the instance interruption behavior is either
     ``hibernate`` or ``stop``.
     """
-
     BlockDurationMinutes: "int | None" = None
     """
     Deprecated.
@@ -17176,12 +17242,10 @@ class InstanceMarketOptionsRequest(Boto3Model):
     """
     Describes the market (purchasing) option for the instances.
     """
-
     MarketType: "Literal['spot', 'capacity-block', 'interruptible-capacity-reservation', 'on-demand'] | None" = None
     """
     The market type.
     """
-
     SpotOptions: "SpotMarketOptions | None" = None
     """
     The options for Spot Instances.
@@ -17202,6 +17266,7 @@ class LicenseConfigurationRequest(Boto3Model):
     """
     Describes a license configuration.
     """
+
     LicenseConfigurationArn: "str | None" = None
     """
     The Amazon Resource Name (ARN) of the license configuration.
@@ -17232,6 +17297,7 @@ class CpuOptionsRequest(Boto3Model):
 
     Both the core count and threads per core must be specified in the request.
     """
+
     CoreCount: "int | None" = None
     """
     The number of CPU cores for the instance.
@@ -17262,6 +17328,7 @@ class CpuOptionsRequest(Boto3Model):
     (c8i, m8i, r8i, and their flex variants). When nested virtualization is enabled,
     Virtual Secure Mode (VSM) is automatically disabled for the instance.
     """
+
 class EC2CapacityReservationTarget(Boto3Model):
     """
     Describes a target Capacity Reservation or Capacity Reservation group.
@@ -17271,10 +17338,12 @@ class EC2CapacityReservationTarget(Boto3Model):
     """
     The ID of the Capacity Reservation in which to run the instance.
     """
+
     CapacityReservationResourceGroupArn: "str | None" = None
     """
     The ARN of the Capacity Reservation resource group in which to run the instance.
     """
+
 class CapacityReservationSpecification(Boto3Model):
     """
     Describes an instance's Capacity Reservation targeting option.
@@ -17296,10 +17365,12 @@ class CapacityReservationSpecification(Boto3Model):
 
     Possible preferences include:
     """
+
     CapacityReservationTarget: "EC2CapacityReservationTarget | None" = None
     """
     Information about the target Capacity Reservation or Capacity Reservation group.
     """
+
 class HibernationOptionsRequest(Boto3Model):
     """
     Indicates whether your instance is configured for hibernation.
@@ -17325,6 +17396,7 @@ class InstanceMetadataOptionsRequest(Boto3Model):
     """
     Indicates whether IMDSv2 is required.
     """
+
     HttpPutResponseHopLimit: "int | None" = None
     """
     The maximum number of hops that the metadata token can travel.
@@ -17334,6 +17406,7 @@ class InstanceMetadataOptionsRequest(Boto3Model):
     """
     Enables or disables the HTTP metadata endpoint on your instances.
     """
+
     HttpProtocolIpv6: "Literal['disabled', 'enabled'] | None" = None
     """
     Enables or disables the IPv6 endpoint for the instance metadata service.
@@ -17368,6 +17441,7 @@ class PrivateDnsNameOptionsRequest(Boto3Model):
     """
     Describes the options for instance hostnames.
     """
+
     HostnameType: "Literal['ip-name', 'resource-name'] | None" = None
     """
     The type of hostname for EC2 instances.
@@ -17389,6 +17463,7 @@ class PrivateDnsNameOptionsRequest(Boto3Model):
     Indicates whether to respond to DNS queries for instance hostnames with DNS AAAA
     records.
     """
+
 class InstanceMaintenanceOptionsRequest(Boto3Model):
     """
     The maintenance options for the instance.
@@ -17424,7 +17499,6 @@ class OperatorRequest(Boto3Model):
     """
     The service provider that manages the resource.
     """
-
 class InstanceSecondaryInterfacePrivateIpAddressRequest(Boto3Model):
     """
     Describes a private IPv4 address for a secondary interface request.
@@ -17435,14 +17509,17 @@ class InstanceSecondaryInterfacePrivateIpAddressRequest(Boto3Model):
     The private IPv4 address.
     """
 
+
 class InstanceSecondaryInterfaceIpv6AddressRequest(Boto3Model):
     """
     Describes an IPv6 address to assign to a secondary interface.
     """
+
     Ipv6Address: "str | None" = None
     """
     The IPv6 address.
     """
+
 class InstanceSecondaryInterfaceSpecificationRequest(Boto3Model):
     """
     Describes a secondary interface specification for launching an instance.
@@ -17453,7 +17530,6 @@ class InstanceSecondaryInterfaceSpecificationRequest(Boto3Model):
     Indicates whether the secondary interface is deleted when the instance is
     terminated.
     """
-
     DeviceIndex: "int | None" = None
     """
     The device index for the secondary interface attachment.
@@ -17465,6 +17541,7 @@ class InstanceSecondaryInterfaceSpecificationRequest(Boto3Model):
     """
     The private IPv4 addresses to assign to the secondary interface.
     """
+
     PrivateIpAddressCount: "int | None" = None
     """
     The number of private IPv4 addresses to assign to the secondary interface.
@@ -17495,10 +17572,12 @@ class InstanceSecondaryInterfaceSpecificationRequest(Boto3Model):
     """
     The ID of the secondary subnet.
     """
+
     InterfaceType: "Literal['secondary'] | None" = None
     """
     The type of secondary interface.
     """
+
     NetworkCardIndex: "int | None" = None
     """
     The index of the network card.
@@ -17515,7 +17594,6 @@ class InstanceSecondaryInterfaceSpecificationRequest(Boto3Model):
     If you don't specify a value, Amazon EC2 uses the network card's default. Supported
     only for ``virtual-edge`` secondary networks.
     """
-
     VlanMode: "Literal['access'] | None" = None
     """
     The VLAN mode of the secondary interface.
@@ -17523,7 +17601,6 @@ class InstanceSecondaryInterfaceSpecificationRequest(Boto3Model):
     Required for secondary interfaces in ``virtual-edge`` secondary networks, and not
     supported for secondary interfaces in ``rdma`` secondary networks.
     """
-
 class Ipv4PrefixSpecificationRequest(Boto3Model):
     """
     Describes the IPv4 prefix option for a network interface.
@@ -17552,7 +17629,6 @@ class EnaSrdUdpSpecificationRequest(Boto3Model):
     """
     Configures ENA Express for UDP network traffic from your launch template.
     """
-
     EnaSrdUdpEnabled: "bool | None" = None
     """
     Indicates whether UDP traffic uses ENA Express for your instance.
@@ -17560,6 +17636,7 @@ class EnaSrdUdpSpecificationRequest(Boto3Model):
     To ensure that UDP traffic can use ENA Express when you launch an instance, you must
     also set **EnaSrdEnabled** in the **EnaSrdSpecificationRequest** to ``true``.
     """
+
 class EnaSrdSpecificationRequest(Boto3Model):
     """
     Launch instances with ENA Express settings configured from your launch template.
@@ -17576,7 +17653,6 @@ class EnaSrdSpecificationRequest(Boto3Model):
     Contains ENA Express settings for UDP network traffic for the network interface
     attached to the instance.
     """
-
 class ConnectionTrackingSpecificationRequest(Boto3Model):
     """
     A security group connection tracking specification request that enables you to set
@@ -17612,6 +17688,7 @@ class ConnectionTrackingSpecificationRequest(Boto3Model):
 
     Min: 30 seconds. Max: 60 seconds. Default: 30 seconds.
     """
+
 class InstanceNetworkInterfaceSpecification(Boto3Model):
     """
     Describes a network interface.
@@ -17704,7 +17781,6 @@ class InstanceNetworkInterfaceSpecification(Boto3Model):
     `RunInstances <https://docs.aws.amazon.com/AWSEC2/latest/APIReference/API_RunInstances.html>`_
     request.
     """
-
     SecondaryPrivateIpAddressCount: "int | None" = None
     """
     The number of secondary private IPv4 addresses.
@@ -17712,12 +17788,14 @@ class InstanceNetworkInterfaceSpecification(Boto3Model):
     You can’t specify this parameter and also specify a secondary private IP address
     using the ``PrivateIpAddress`` parameter.
     """
+
     SubnetId: "str | None" = None
     """
     The ID of the subnet associated with the network interface.
 
     Applies only if creating a network interface when launching an instance.
     """
+
     AssociateCarrierIpAddress: "bool | None" = None
     """
     Indicates whether to assign a carrier IP address to the network interface.
@@ -17745,7 +17823,6 @@ class InstanceNetworkInterfaceSpecification(Boto3Model):
     You cannot use this option if you use the
     ``Ipv4PrefixCount`` option.
     """
-
     Ipv4PrefixCount: "int | None" = None
     """
     The number of IPv4 delegated prefixes to be automatically assigned to the network
@@ -17753,7 +17830,6 @@ class InstanceNetworkInterfaceSpecification(Boto3Model):
 
     You cannot use this option if you use the ``Ipv4Prefix`` option.
     """
-
     Ipv6Prefixes: "builtins.list[Ipv6PrefixSpecificationRequest] | None" = Field(
         default_factory=list
     )
@@ -17763,7 +17839,6 @@ class InstanceNetworkInterfaceSpecification(Boto3Model):
     You cannot use this option if you use the
     ``Ipv6PrefixCount`` option.
     """
-
     Ipv6PrefixCount: "int | None" = None
     """
     The number of IPv6 delegated prefixes to be automatically assigned to the network
@@ -17799,6 +17874,7 @@ class InstanceNetworkInterfaceSpecification(Boto3Model):
     `Connection tracking timeouts <https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/security-group-connection-tracking.html#connection-
     tracking-timeouts>`_ in the *Amazon EC2 User Guide*.
     """
+
     EnaQueueCount: "int | None" = None
     """
     The number of ENA queues to be created with the instance.
@@ -17808,7 +17884,6 @@ class IamInstanceProfileSpecification(Boto3Model):
     """
     Describes an IAM instance profile.
     """
-
     Arn: "str | None" = None
     """
     The Amazon Resource Name (ARN) of the instance profile.
@@ -17840,15 +17915,16 @@ class Reservation(Boto3Model):
     The ID of the requester that launched the instances on your behalf (for example,
     Amazon Web Services Management Console or Auto Scaling).
     """
+
     Groups: "builtins.list[GroupIdentifier] | None" = Field(default_factory=list)
     """
     Not supported.
     """
+
     Instances: "builtins.list[Instance] | None" = Field(default_factory=list)
     """
     The instances.
     """
-
 class DescribeInstancesResult(Boto3Model):
     NextToken: "str | None" = None
     """
@@ -17856,11 +17932,11 @@ class DescribeInstancesResult(Boto3Model):
 
     This value is ``null`` when there are no more items to return.
     """
+
     Reservations: "builtins.list[Reservation] | None" = Field(default_factory=list)
     """
     Information about the reservations.
     """
-
 class InstanceStateChange(Boto3Model):
     """
     Describes an instance state change.
@@ -17925,7 +18001,6 @@ class InstanceBlockDeviceMappingSpecification(Boto3Model):
     """
     Describes a block device mapping entry.
     """
-
     DeviceName: "str | None" = None
     """
     The device name.
@@ -17943,10 +18018,12 @@ class InstanceBlockDeviceMappingSpecification(Boto3Model):
     """
     The virtual device name.
     """
+
     NoDevice: "str | None" = None
     """
     Suppresses the specified device included in the block device mapping.
     """
+
 class SecureBlobAttributeValue(Boto3Model):
     """
     Describes a value for a resource attribute that is a Base64-encoded binary data
@@ -17957,6 +18034,7 @@ class SecureBlobAttributeValue(Boto3Model):
     """
     The attribute value.
     """
+
 class LaunchTemplateIamInstanceProfileSpecificationRequest(Boto3Model):
     """
     An IAM instance profile.
@@ -17971,7 +18049,6 @@ class LaunchTemplateIamInstanceProfileSpecificationRequest(Boto3Model):
     """
     The name of the instance profile.
     """
-
 class StandbyVolumeAvailabilityZoneRequest(Boto3Model):
     """
     A standby Availability Zone for a Multi-Availability Zone volume.
@@ -17990,7 +18067,6 @@ class StandbyVolumeAvailabilityZoneRequest(Boto3Model):
 
     For example, ``use1-az1``.
     """
-
 class MultiAvailabilityZoneVolumeConfigurationRequest(Boto3Model):
     """
     The Multi-Availability Zone configuration to apply to a volume.
@@ -18009,6 +18085,7 @@ class MultiAvailabilityZoneVolumeConfigurationRequest(Boto3Model):
 
     You must specify exactly one.
     """
+
 class LaunchTemplateEbsBlockDeviceRequest(Boto3Model):
     """
     The parameters for a block device for an EBS volume.
@@ -18022,12 +18099,10 @@ class LaunchTemplateEbsBlockDeviceRequest(Boto3Model):
     encryption. If you are creating a volume from a snapshot, you can't specify an
     encryption value.
     """
-
     DeleteOnTermination: "bool | None" = None
     """
     Indicates whether the EBS volume is deleted on instance termination.
     """
-
     Iops: "int | None" = None
     """
     The number of I/O operations per second (IOPS).
@@ -18037,11 +18112,13 @@ class LaunchTemplateEbsBlockDeviceRequest(Boto3Model):
     represents the baseline performance of the volume and the rate at which the volume
     accumulates I/O credits for bursting.
     """
+
     KmsKeyId: "str | None" = None
     """
     Identifier (key ID, key alias, key ARN, or alias ARN) of the customer managed KMS
     key to use for EBS encryption.
     """
+
     SnapshotId: "str | None" = None
     """
     The ID of the snapshot.
@@ -18064,13 +18141,11 @@ class LaunchTemplateEbsBlockDeviceRequest(Boto3Model):
     `Amazon EBS volume types <https://docs.aws.amazon.com/ebs/latest/userguide/ebs-volume-types.html>`_
     in the *Amazon EBS User Guide*.
     """
-
     Throughput: "int | None" = None
     """
     The throughput to provision for a ``gp3`` or ``gp3a`` volume, with a maximum of
     2,000 MiB/s.
     """
-
     VolumeInitializationRate: "int | None" = None
     """
     Specifies the Amazon EBS Provisioned Rate for Volume Initialization (volume
@@ -18096,7 +18171,6 @@ class LaunchTemplateEbsBlockDeviceRequest(Boto3Model):
     To create a Multi-Availability Zone volume, specify the configuration type and the
     standby Availability Zone.
     """
-
 class LaunchTemplateBlockDeviceMappingRequest(Boto3Model):
     """
     Describes a block device mapping.
@@ -18106,7 +18180,6 @@ class LaunchTemplateBlockDeviceMappingRequest(Boto3Model):
     """
     The device name (for example, /dev/sdh or xvdh).
     """
-
     VirtualName: "str | None" = None
     """
     The virtual device name (ephemeralN).
@@ -18116,6 +18189,7 @@ class LaunchTemplateBlockDeviceMappingRequest(Boto3Model):
     The number of available instance store volumes depends on the instance type. After
     you connect to the instance, you must mount the volume.
     """
+
     Ebs: "LaunchTemplateEbsBlockDeviceRequest | None" = None
     """
     Parameters used to automatically set up EBS volumes when the instance is launched.
@@ -18130,6 +18204,7 @@ class InstanceIpv6AddressRequest(Boto3Model):
     """
     Describes an IPv6 address.
     """
+
     Ipv6Address: "str | None" = None
     """
     The IPv6 address.
@@ -18139,11 +18214,11 @@ class LaunchTemplateInstanceNetworkInterfaceSpecificationRequest(Boto3Model):
     """
     The parameters for a network interface.
     """
-
     AssociateCarrierIpAddress: "bool | None" = None
     """
     Associates a Carrier IP address with eth0 for a new network interface.
     """
+
     AssociatePublicIpAddress: "bool | None" = None
     """
     Associates a public IPv4 address with eth0 for a new network interface.
@@ -18174,7 +18249,6 @@ class LaunchTemplateInstanceNetworkInterfaceSpecificationRequest(Boto3Model):
     """
     The IDs of one or more security groups.
     """
-
     InterfaceType: "str | None" = None
     """
     The type of network interface.
@@ -18183,7 +18257,6 @@ class LaunchTemplateInstanceNetworkInterfaceSpecificationRequest(Boto3Model):
     information, see `Elastic Fabric Adapter for AI/ML and HPC workloads on Amazon
     EC2 <https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/efa.html>`_ in the *Amazon EC2 User Guide*.
     """
-
     Ipv6AddressCount: "int | None" = None
     """
     The number of IPv6 addresses to assign to a network interface.
@@ -18210,14 +18283,12 @@ class LaunchTemplateInstanceNetworkInterfaceSpecificationRequest(Boto3Model):
     """
     The primary private IPv4 address of the network interface.
     """
-
     PrivateIpAddresses: "builtins.list[PrivateIpAddressSpecification] | None" = Field(
         default_factory=list
     )
     """
     One or more private IPv4 addresses.
     """
-
     SecondaryPrivateIpAddressCount: "int | None" = None
     """
     The number of secondary private IPv4 addresses to assign to a network interface.
@@ -18245,14 +18316,12 @@ class LaunchTemplateInstanceNetworkInterfaceSpecificationRequest(Boto3Model):
     You cannot use this option if you use the
     ``Ipv4PrefixCount`` option.
     """
-
     Ipv4PrefixCount: "int | None" = None
     """
     The number of IPv4 prefixes to be automatically assigned to the network interface.
 
     You cannot use this option if you use the ``Ipv4Prefix`` option.
     """
-
     Ipv6Prefixes: "builtins.list[Ipv6PrefixSpecificationRequest] | None" = Field(
         default_factory=list
     )
@@ -18262,6 +18331,7 @@ class LaunchTemplateInstanceNetworkInterfaceSpecificationRequest(Boto3Model):
     You cannot use this option if you use the
     ``Ipv6PrefixCount`` option.
     """
+
     Ipv6PrefixCount: "int | None" = None
     """
     The number of IPv6 prefixes to be automatically assigned to the network interface.
@@ -18283,7 +18353,6 @@ class LaunchTemplateInstanceNetworkInterfaceSpecificationRequest(Boto3Model):
     """
     Configure ENA Express settings for your launch template.
     """
-
     ConnectionTrackingSpecification: "ConnectionTrackingSpecificationRequest | None" = (
         None
     )
@@ -18300,12 +18369,10 @@ class LaunchTemplateInstanceNetworkInterfaceSpecificationRequest(Boto3Model):
     """
     The number of ENA queues to be created with the instance.
     """
-
 class LaunchTemplatesMonitoringRequest(Boto3Model):
     """
     Describes the monitoring for the instance.
     """
-
     Enabled: "bool | None" = None
     """
     Specify ``true`` to enable detailed monitoring.
@@ -18319,7 +18386,6 @@ class LaunchTemplatesMonitoringRequest(Boto3Model):
 
     To specify metric categories, you must also enable detailed monitoring.
     """
-
 class LaunchTemplatePlacementRequest(Boto3Model):
     """
     Describes the placement of an instance.
@@ -18334,10 +18400,12 @@ class LaunchTemplatePlacementRequest(Boto3Model):
     """
     The ID of the Availability Zone for the instance.
     """
+
     Affinity: "str | None" = None
     """
     The affinity setting for an instance on a Dedicated Host.
     """
+
     GroupName: "str | None" = None
     """
     The name of the placement group for the instance.
@@ -18367,7 +18435,6 @@ class LaunchTemplatePlacementRequest(Boto3Model):
     If you specify a host resource group ARN, omit the **Tenancy** parameter or set it
     to ``host``.
     """
-
     PartitionNumber: "int | None" = None
     """
     The number of the partition the instance should launch in.
@@ -18383,11 +18450,11 @@ class LaunchTemplatePlacementRequest(Boto3Model):
     You must specify the Placement Group **Group Id** to launch an instance in a shared
     placement group.
     """
+
 class LaunchTemplateTagSpecificationRequest(TagsDictMixin, Boto3Model):
     """
     The tags specification for the resources that are created during instance launch.
     """
-
     tag_class: ClassVar[ModelType[Boto3Model]] = Tag
     ResourceType: "Literal['capacity-reservation', 'client-vpn-endpoint', 'customer-gateway', 'carrier-gateway', 'coip-pool', 'declarative-policies-report', 'dedicated-host', 'dhcp-options', 'egress-only-internet-gateway', 'elastic-ip', 'elastic-gpu', 'export-image-task', 'export-instance-task', 'fca-policy', 'fleet', 'fpga-image', 'host-reservation', 'image', 'image-usage-report', 'import-image-task', 'import-snapshot-task', 'instance', 'instance-event-window', 'internet-gateway', 'ipam', 'ipam-pool', 'ipam-scope', 'ipv4pool-ec2', 'ipv6pool-ec2', 'key-pair', 'launch-template', 'local-gateway', 'local-gateway-route-table', 'local-gateway-virtual-interface', 'local-gateway-virtual-interface-group', 'local-gateway-route-table-vpc-association', 'local-gateway-route-table-virtual-interface-group-association', 'natgateway', 'network-acl', 'network-interface', 'network-insights-analysis', 'network-insights-path', 'network-insights-access-scope', 'network-insights-access-scope-analysis', 'outpost-lag', 'placement-group', 'prefix-list', 'replace-root-volume-task', 'reserved-instances', 'route-table', 'security-group', 'security-group-rule', 'service-link-virtual-interface', 'snapshot', 'spot-fleet-request', 'spot-instances-request', 'subnet', 'subnet-cidr-reservation', 'traffic-mirror-filter', 'traffic-mirror-session', 'traffic-mirror-target', 'transit-gateway', 'transit-gateway-attachment', 'transit-gateway-connect-peer', 'transit-gateway-multicast-domain', 'transit-gateway-policy-table', 'transit-gateway-metering-policy', 'transit-gateway-route-table', 'transit-gateway-route-table-announcement', 'volume', 'vpc', 'vpc-endpoint', 'vpc-endpoint-connection', 'vpc-endpoint-service', 'vpc-endpoint-service-permission', 'vpc-peering-connection', 'vpn-connection', 'vpn-gateway', 'vpc-flow-log', 'capacity-reservation-fleet', 'traffic-mirror-filter-rule', 'vpc-endpoint-connection-device-type', 'verified-access-instance', 'verified-access-group', 'verified-access-endpoint', 'verified-access-policy', 'verified-access-trust-provider', 'vpn-connection-device-type', 'vpc-block-public-access-exclusion', 'vpc-encryption-control', 'route-server', 'route-server-endpoint', 'route-server-peer', 'ipam-resource-discovery', 'ipam-resource-discovery-association', 'instance-connect-endpoint', 'verified-access-endpoint-target', 'ipam-external-resource-verification-token', 'capacity-block', 'mac-modification-task', 'ipam-prefix-list-resolver', 'ipam-policy', 'ipam-prefix-list-resolver-target', 'ipam-internet-registry-association', 'secondary-interface', 'secondary-network', 'secondary-subnet', 'capacity-manager-data-export', 'vpn-concentrator', 'ipam-pool-allocation', 'capacity-reservation-cancellation-quote', 'application-status-check', 'capacity-reservation-modification-quote', 'secondary-network-acl', 'secondary-network-acl-association', 'metric-category', 'virtual-edge-network-gateway', 'virtual-edge-network-gateway-route-table', 'virtual-edge-network-gateway-route-table-association', 'virtual-edge-network-route-server-peer'] | None" = None
     """
@@ -18412,10 +18479,12 @@ class LaunchTemplateElasticInferenceAccelerator(Boto3Model):
 
     The possible values are eia1.medium, eia1.large, and eia1.xlarge.
     """
+
     Count: "int | None" = None
     """
     The number of elastic inference accelerators to attach to the instance.
     """
+
 class LaunchTemplateSpotMarketOptionsRequest(Boto3Model):
     """
     The options for Spot Instances.
@@ -18431,6 +18500,7 @@ class LaunchTemplateSpotMarketOptionsRequest(Boto3Model):
     a value below USD $0.001 will result in an ``InvalidParameterValue`` error message
     when the launch template is used to launch an instance.
     """
+
     SpotInstanceType: "Literal['one-time', 'persistent'] | None" = None
     """
     The Spot Instance request type.
@@ -18461,11 +18531,11 @@ class LaunchTemplateInstanceMarketOptionsRequest(Boto3Model):
     """
     The market (purchasing) option for the instances.
     """
-
     MarketType: "Literal['spot', 'capacity-block', 'interruptible-capacity-reservation', 'on-demand'] | None" = None
     """
     The market type.
     """
+
     SpotOptions: "LaunchTemplateSpotMarketOptionsRequest | None" = None
     """
     The options for Spot Instances.
@@ -18477,7 +18547,6 @@ class LaunchTemplateCpuOptionsRequest(Boto3Model):
 
     Both the core count and threads per core must be specified in the request.
     """
-
     CoreCount: "int | None" = None
     """
     The number of CPU cores for the instance.
@@ -18508,6 +18577,7 @@ class LaunchTemplateCpuOptionsRequest(Boto3Model):
     (c8i, m8i, r8i, and their flex variants). When nested virtualization is enabled,
     Virtual Secure Mode (VSM) is automatically disabled for the instance.
     """
+
 class LaunchTemplateCapacityReservationSpecificationRequest(Boto3Model):
     """
     Describes an instance's Capacity Reservation targeting option.
@@ -18525,22 +18595,18 @@ class LaunchTemplateCapacityReservationSpecificationRequest(Boto3Model):
 
     Possible preferences include:
     """
-
     CapacityReservationTarget: "EC2CapacityReservationTarget | None" = None
     """
     Information about the target Capacity Reservation or Capacity Reservation group.
     """
-
 class LaunchTemplateLicenseConfigurationRequest(Boto3Model):
     """
     Describes a license configuration.
     """
-
     LicenseConfigurationArn: "str | None" = None
     """
     The Amazon Resource Name (ARN) of the license configuration.
     """
-
 class LaunchTemplateHibernationOptionsRequest(Boto3Model):
     """
     Indicates whether the instance is configured for hibernation.
@@ -18563,10 +18629,12 @@ class LaunchTemplateInstanceMetadataOptionsRequest(Boto3Model):
     in the *Amazon EC2 User
     Guide*.
     """
+
     HttpTokens: "Literal['optional', 'required'] | None" = None
     """
     Indicates whether IMDSv2 is required.
     """
+
     HttpPutResponseHopLimit: "int | None" = None
     """
     The desired HTTP PUT response hop limit for instance metadata requests.
@@ -18594,7 +18662,6 @@ class LaunchTemplateInstanceMetadataOptionsRequest(Boto3Model):
     For more information, see
     `View tags for your EC2 instances using instance metadata <https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/work-with-tags-in-IMDS.html>`_.
     """
-
 class LaunchTemplateEnclaveOptionsRequest(Boto3Model):
     """
     Indicates whether the instance is enabled for Amazon Web Services Nitro Enclaves.
@@ -18622,12 +18689,14 @@ class VCpuCountRangeRequest(Boto3Model):
 
     To specify no minimum limit, specify ``0``.
     """
+
     Max: "int | None" = None
     """
     The maximum number of vCPUs.
 
     To specify no maximum limit, omit this parameter.
     """
+
 class MemoryMiBRequest(Boto3Model):
     """
     The minimum and maximum amount of memory, in MiB.
@@ -18670,6 +18739,7 @@ class NetworkInterfaceCountRequest(Boto3Model):
     """
     The minimum and maximum number of network interfaces.
     """
+
     Min: "int | None" = None
     """
     The minimum number of network interfaces.
@@ -18688,13 +18758,13 @@ class TotalLocalStorageGBRequest(Boto3Model):
     """
     The minimum and maximum amount of total local storage, in GB.
     """
-
     Min: "float | None" = None
     """
     The minimum amount of total local storage, in GB.
 
     To specify no minimum limit, omit this parameter.
     """
+
     Max: "float | None" = None
     """
     The maximum amount of total local storage, in GB.
@@ -18716,7 +18786,6 @@ class BaselineEbsBandwidthMbpsRequest(Boto3Model):
 
     To specify no minimum limit, omit this parameter.
     """
-
     Max: "int | None" = None
     """
     The maximum baseline bandwidth, in Mbps.
@@ -18738,6 +18807,7 @@ class AcceleratorCountRequest(Boto3Model):
 
     To specify no minimum limit, omit this parameter.
     """
+
     Max: "int | None" = None
     """
     The maximum number of accelerators.
@@ -18750,12 +18820,14 @@ class AcceleratorTotalMemoryMiBRequest(Boto3Model):
     """
     The minimum and maximum amount of total accelerator memory, in MiB.
     """
+
     Min: "int | None" = None
     """
     The minimum amount of accelerator memory, in MiB.
 
     To specify no minimum limit, omit this parameter.
     """
+
     Max: "int | None" = None
     """
     The maximum amount of accelerator memory, in MiB.
@@ -18781,12 +18853,14 @@ class EC2NetworkBandwidthGbpsRequest(Boto3Model):
 
     To specify no minimum limit, omit this parameter.
     """
+
     Max: "float | None" = None
     """
     The maximum amount of network bandwidth, in Gbps.
 
     To specify no maximum limit, omit this parameter.
     """
+
 class PerformanceFactorReferenceRequest(Boto3Model):
     """
     Specify an instance family to use as the baseline reference for CPU performance.
@@ -18802,7 +18876,6 @@ class PerformanceFactorReferenceRequest(Boto3Model):
     """
     The instance family to use as a baseline reference.
     """
-
 class CpuPerformanceFactorRequest(Boto3Model):
     """
     The CPU performance to consider, using an instance family as the baseline reference.
@@ -18833,7 +18906,6 @@ class BaselinePerformanceFactorsRequest(Boto3Model):
     factor. For example, specifying ``c6i`` would use the CPU performance of the ``c6i``
     family as the baseline reference.
     """
-
     Cpu: "CpuPerformanceFactorRequest | None" = None
     """
     The CPU performance to consider, using an instance family as the baseline reference.
@@ -18887,7 +18959,6 @@ class InstanceRequirementsRequest(Boto3Model):
     """
     The minimum and maximum number of vCPUs.
     """
-
     MemoryMiB: MemoryMiBRequest
     """
     The minimum and maximum amount of memory, in MiB.
@@ -18904,10 +18975,12 @@ class InstanceRequirementsRequest(Boto3Model):
     """
     The minimum and maximum amount of memory per vCPU, in GiB.
     """
+
     ExcludedInstanceTypes: "builtins.list[str] | None" = Field(default_factory=list)
     """
     The instance types to exclude.
     """
+
     InstanceGenerations: "builtins.list[Literal['current', 'previous']] | None" = Field(
         default_factory=list
     )
@@ -18945,7 +19018,6 @@ class InstanceRequirementsRequest(Boto3Model):
     instance types with your attributes, it will exclude instance types whose price
     exceeds your specified threshold.
     """
-
     BareMetal: "Literal['included', 'required', 'excluded'] | None" = None
     """
     Indicates whether bare metal instance types must be included, excluded, or required.
@@ -19008,6 +19080,7 @@ class InstanceRequirementsRequest(Boto3Model):
     """
     The accelerator types that must be on the instance type.
     """
+
     AcceleratorCount: "AcceleratorCountRequest | None" = None
     """
     The minimum and maximum number of accelerators (GPUs, FPGAs, or Amazon Web Services
@@ -19042,13 +19115,13 @@ class InstanceRequirementsRequest(Boto3Model):
     `Amazon EC2 instance network bandwidth <https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-instance-network-
     bandwidth.html>`_ in the *Amazon EC2 User Guide*.
     """
+
     AllowedInstanceTypes: "builtins.list[str] | None" = Field(default_factory=list)
     """
     The instance types to apply your specified attributes against.
 
     All other instance types are ignored, even if they match your specified attributes.
     """
-
     MaxSpotPriceAsPercentageOfOptimalOnDemandPrice: "int | None" = None
     """
     [Price protection] The price protection threshold for Spot Instances, as a
@@ -19094,7 +19167,6 @@ class LaunchTemplatePrivateDnsNameOptionsRequest(Boto3Model):
     """
     Describes the options for instance hostnames.
     """
-
     HostnameType: "Literal['ip-name', 'resource-name'] | None" = None
     """
     The type of hostname for Amazon EC2 instances.
@@ -19104,6 +19176,7 @@ class LaunchTemplatePrivateDnsNameOptionsRequest(Boto3Model):
     ID. For dual-stack subnets, you can specify whether DNS names use the instance IPv4
     address or the instance ID.
     """
+
     EnableResourceNameDnsARecord: "bool | None" = None
     """
     Indicates whether to respond to DNS queries for instance hostnames with DNS A
@@ -19129,7 +19202,6 @@ class LaunchTemplateInstanceMaintenanceOptionsRequest(Boto3Model):
     `Simplified automatic recovery <https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-instance-recover.html#instance-
     configuration-recovery>`_.
     """
-
 class LaunchTemplateNetworkPerformanceOptionsRequest(Boto3Model):
     """
     When you configure network performance options in your launch template, your
@@ -19167,6 +19239,7 @@ class LaunchTemplateInstanceSecondaryInterfaceSpecificationRequest(Boto3Model):
     """
     Describes a secondary interface specification for a launch template request.
     """
+
     DeleteOnTermination: "bool | None" = None
     """
     Indicates whether the secondary interface is deleted when the instance is
@@ -19184,6 +19257,7 @@ class LaunchTemplateInstanceSecondaryInterfaceSpecificationRequest(Boto3Model):
     """
     The private IPv4 addresses to assign to the secondary interface.
     """
+
     PrivateIpAddressCount: "int | None" = None
     """
     The number of private IPv4 addresses to assign to the secondary interface.
@@ -19198,7 +19272,6 @@ class LaunchTemplateInstanceSecondaryInterfaceSpecificationRequest(Boto3Model):
     """
     The type of secondary interface.
     """
-
     NetworkCardIndex: "int | None" = None
     """
     The index of the network card.
@@ -19213,6 +19286,7 @@ class LaunchTemplateInstanceSecondaryInterfaceSpecificationRequest(Boto3Model):
     When you launch an instance from the launch template, the same rules apply as for
     ``Ipv6Addresses`` in InstanceSecondaryInterfaceSpecificationRequest.
     """
+
     Ipv6AddressCount: "int | None" = None
     """
     The number of IPv6 addresses to assign to the secondary interface.
@@ -19228,7 +19302,6 @@ class LaunchTemplateInstanceSecondaryInterfaceSpecificationRequest(Boto3Model):
     When you launch an instance from the launch template, the same rules apply as for
     ``EnaQueueCount`` in InstanceSecondaryInterfaceSpecificationRequest.
     """
-
     VlanMode: "Literal['access'] | None" = None
     """
     The VLAN mode of the secondary interface.
@@ -19236,7 +19309,6 @@ class LaunchTemplateInstanceSecondaryInterfaceSpecificationRequest(Boto3Model):
     When you launch an instance from the launch template, the same rules apply as for
     ``VlanMode`` in InstanceSecondaryInterfaceSpecificationRequest.
     """
-
 class RequestLaunchTemplateData(Boto3Model):
     """
     The information to include in the launch template.
@@ -19270,18 +19342,17 @@ class RequestLaunchTemplateData(Boto3Model):
     """
     The block device mapping.
     """
+
     NetworkInterfaces: "builtins.list[LaunchTemplateInstanceNetworkInterfaceSpecificationRequest] | None" = Field(
         default_factory=list
     )
     """
     The network interfaces for the instance.
     """
-
     ImageId: "str | None" = None
     """
     The ID of the AMI in the format ``ami-0ac394d6a3example``.
     """
-
     InstanceType: "Literal['a1.medium', 'a1.large', 'a1.xlarge', 'a1.2xlarge', 'a1.4xlarge', 'a1.metal', 'c1.medium', 'c1.xlarge', 'c3.large', 'c3.xlarge', 'c3.2xlarge', 'c3.4xlarge', 'c3.8xlarge', 'c4.large', 'c4.xlarge', 'c4.2xlarge', 'c4.4xlarge', 'c4.8xlarge', 'c5.large', 'c5.xlarge', 'c5.2xlarge', 'c5.4xlarge', 'c5.9xlarge', 'c5.12xlarge', 'c5.18xlarge', 'c5.24xlarge', 'c5.metal', 'c5a.large', 'c5a.xlarge', 'c5a.2xlarge', 'c5a.4xlarge', 'c5a.8xlarge', 'c5a.12xlarge', 'c5a.16xlarge', 'c5a.24xlarge', 'c5ad.large', 'c5ad.xlarge', 'c5ad.2xlarge', 'c5ad.4xlarge', 'c5ad.8xlarge', 'c5ad.12xlarge', 'c5ad.16xlarge', 'c5ad.24xlarge', 'c5d.large', 'c5d.xlarge', 'c5d.2xlarge', 'c5d.4xlarge', 'c5d.9xlarge', 'c5d.12xlarge', 'c5d.18xlarge', 'c5d.24xlarge', 'c5d.metal', 'c5n.large', 'c5n.xlarge', 'c5n.2xlarge', 'c5n.4xlarge', 'c5n.9xlarge', 'c5n.18xlarge', 'c5n.metal', 'c6g.medium', 'c6g.large', 'c6g.xlarge', 'c6g.2xlarge', 'c6g.4xlarge', 'c6g.8xlarge', 'c6g.12xlarge', 'c6g.16xlarge', 'c6g.metal', 'c6gd.medium', 'c6gd.large', 'c6gd.xlarge', 'c6gd.2xlarge', 'c6gd.4xlarge', 'c6gd.8xlarge', 'c6gd.12xlarge', 'c6gd.16xlarge', 'c6gd.metal', 'c6gn.medium', 'c6gn.large', 'c6gn.xlarge', 'c6gn.2xlarge', 'c6gn.4xlarge', 'c6gn.8xlarge', 'c6gn.12xlarge', 'c6gn.16xlarge', 'c6i.large', 'c6i.xlarge', 'c6i.2xlarge', 'c6i.4xlarge', 'c6i.8xlarge', 'c6i.12xlarge', 'c6i.16xlarge', 'c6i.24xlarge', 'c6i.32xlarge', 'c6i.metal', 'cc1.4xlarge', 'cc2.8xlarge', 'cg1.4xlarge', 'cr1.8xlarge', 'd2.xlarge', 'd2.2xlarge', 'd2.4xlarge', 'd2.8xlarge', 'd3.xlarge', 'd3.2xlarge', 'd3.4xlarge', 'd3.8xlarge', 'd3en.xlarge', 'd3en.2xlarge', 'd3en.4xlarge', 'd3en.6xlarge', 'd3en.8xlarge', 'd3en.12xlarge', 'dl1.24xlarge', 'f1.2xlarge', 'f1.4xlarge', 'f1.16xlarge', 'g2.2xlarge', 'g2.8xlarge', 'g3.4xlarge', 'g3.8xlarge', 'g3.16xlarge', 'g3s.xlarge', 'g4ad.xlarge', 'g4ad.2xlarge', 'g4ad.4xlarge', 'g4ad.8xlarge', 'g4ad.16xlarge', 'g4dn.xlarge', 'g4dn.2xlarge', 'g4dn.4xlarge', 'g4dn.8xlarge', 'g4dn.12xlarge', 'g4dn.16xlarge', 'g4dn.metal', 'g5.xlarge', 'g5.2xlarge', 'g5.4xlarge', 'g5.8xlarge', 'g5.12xlarge', 'g5.16xlarge', 'g5.24xlarge', 'g5.48xlarge', 'g5g.xlarge', 'g5g.2xlarge', 'g5g.4xlarge', 'g5g.8xlarge', 'g5g.16xlarge', 'g5g.metal', 'hi1.4xlarge', 'hpc6a.48xlarge', 'hs1.8xlarge', 'h1.2xlarge', 'h1.4xlarge', 'h1.8xlarge', 'h1.16xlarge', 'i2.xlarge', 'i2.2xlarge', 'i2.4xlarge', 'i2.8xlarge', 'i3.large', 'i3.xlarge', 'i3.2xlarge', 'i3.4xlarge', 'i3.8xlarge', 'i3.16xlarge', 'i3.metal', 'i3en.large', 'i3en.xlarge', 'i3en.2xlarge', 'i3en.3xlarge', 'i3en.6xlarge', 'i3en.12xlarge', 'i3en.24xlarge', 'i3en.metal', 'im4gn.large', 'im4gn.xlarge', 'im4gn.2xlarge', 'im4gn.4xlarge', 'im4gn.8xlarge', 'im4gn.16xlarge', 'inf1.xlarge', 'inf1.2xlarge', 'inf1.6xlarge', 'inf1.24xlarge', 'is4gen.medium', 'is4gen.large', 'is4gen.xlarge', 'is4gen.2xlarge', 'is4gen.4xlarge', 'is4gen.8xlarge', 'm1.small', 'm1.medium', 'm1.large', 'm1.xlarge', 'm2.xlarge', 'm2.2xlarge', 'm2.4xlarge', 'm3.medium', 'm3.large', 'm3.xlarge', 'm3.2xlarge', 'm4.large', 'm4.xlarge', 'm4.2xlarge', 'm4.4xlarge', 'm4.10xlarge', 'm4.16xlarge', 'm5.large', 'm5.xlarge', 'm5.2xlarge', 'm5.4xlarge', 'm5.8xlarge', 'm5.12xlarge', 'm5.16xlarge', 'm5.24xlarge', 'm5.metal', 'm5a.large', 'm5a.xlarge', 'm5a.2xlarge', 'm5a.4xlarge', 'm5a.8xlarge', 'm5a.12xlarge', 'm5a.16xlarge', 'm5a.24xlarge', 'm5ad.large', 'm5ad.xlarge', 'm5ad.2xlarge', 'm5ad.4xlarge', 'm5ad.8xlarge', 'm5ad.12xlarge', 'm5ad.16xlarge', 'm5ad.24xlarge', 'm5d.large', 'm5d.xlarge', 'm5d.2xlarge', 'm5d.4xlarge', 'm5d.8xlarge', 'm5d.12xlarge', 'm5d.16xlarge', 'm5d.24xlarge', 'm5d.metal', 'm5dn.large', 'm5dn.xlarge', 'm5dn.2xlarge', 'm5dn.4xlarge', 'm5dn.8xlarge', 'm5dn.12xlarge', 'm5dn.16xlarge', 'm5dn.24xlarge', 'm5dn.metal', 'm5n.large', 'm5n.xlarge', 'm5n.2xlarge', 'm5n.4xlarge', 'm5n.8xlarge', 'm5n.12xlarge', 'm5n.16xlarge', 'm5n.24xlarge', 'm5n.metal', 'm5zn.large', 'm5zn.xlarge', 'm5zn.2xlarge', 'm5zn.3xlarge', 'm5zn.6xlarge', 'm5zn.12xlarge', 'm5zn.metal', 'm6a.large', 'm6a.xlarge', 'm6a.2xlarge', 'm6a.4xlarge', 'm6a.8xlarge', 'm6a.12xlarge', 'm6a.16xlarge', 'm6a.24xlarge', 'm6a.32xlarge', 'm6a.48xlarge', 'm6g.metal', 'm6g.medium', 'm6g.large', 'm6g.xlarge', 'm6g.2xlarge', 'm6g.4xlarge', 'm6g.8xlarge', 'm6g.12xlarge', 'm6g.16xlarge', 'm6gd.metal', 'm6gd.medium', 'm6gd.large', 'm6gd.xlarge', 'm6gd.2xlarge', 'm6gd.4xlarge', 'm6gd.8xlarge', 'm6gd.12xlarge', 'm6gd.16xlarge', 'm6i.large', 'm6i.xlarge', 'm6i.2xlarge', 'm6i.4xlarge', 'm6i.8xlarge', 'm6i.12xlarge', 'm6i.16xlarge', 'm6i.24xlarge', 'm6i.32xlarge', 'm6i.metal', 'mac1.metal', 'p2.xlarge', 'p2.8xlarge', 'p2.16xlarge', 'p3.2xlarge', 'p3.8xlarge', 'p3.16xlarge', 'p3dn.24xlarge', 'p4d.24xlarge', 'r3.large', 'r3.xlarge', 'r3.2xlarge', 'r3.4xlarge', 'r3.8xlarge', 'r4.large', 'r4.xlarge', 'r4.2xlarge', 'r4.4xlarge', 'r4.8xlarge', 'r4.16xlarge', 'r5.large', 'r5.xlarge', 'r5.2xlarge', 'r5.4xlarge', 'r5.8xlarge', 'r5.12xlarge', 'r5.16xlarge', 'r5.24xlarge', 'r5.metal', 'r5a.large', 'r5a.xlarge', 'r5a.2xlarge', 'r5a.4xlarge', 'r5a.8xlarge', 'r5a.12xlarge', 'r5a.16xlarge', 'r5a.24xlarge', 'r5ad.large', 'r5ad.xlarge', 'r5ad.2xlarge', 'r5ad.4xlarge', 'r5ad.8xlarge', 'r5ad.12xlarge', 'r5ad.16xlarge', 'r5ad.24xlarge', 'r5b.large', 'r5b.xlarge', 'r5b.2xlarge', 'r5b.4xlarge', 'r5b.8xlarge', 'r5b.12xlarge', 'r5b.16xlarge', 'r5b.24xlarge', 'r5b.metal', 'r5d.large', 'r5d.xlarge', 'r5d.2xlarge', 'r5d.4xlarge', 'r5d.8xlarge', 'r5d.12xlarge', 'r5d.16xlarge', 'r5d.24xlarge', 'r5d.metal', 'r5dn.large', 'r5dn.xlarge', 'r5dn.2xlarge', 'r5dn.4xlarge', 'r5dn.8xlarge', 'r5dn.12xlarge', 'r5dn.16xlarge', 'r5dn.24xlarge', 'r5dn.metal', 'r5n.large', 'r5n.xlarge', 'r5n.2xlarge', 'r5n.4xlarge', 'r5n.8xlarge', 'r5n.12xlarge', 'r5n.16xlarge', 'r5n.24xlarge', 'r5n.metal', 'r6g.medium', 'r6g.large', 'r6g.xlarge', 'r6g.2xlarge', 'r6g.4xlarge', 'r6g.8xlarge', 'r6g.12xlarge', 'r6g.16xlarge', 'r6g.metal', 'r6gd.medium', 'r6gd.large', 'r6gd.xlarge', 'r6gd.2xlarge', 'r6gd.4xlarge', 'r6gd.8xlarge', 'r6gd.12xlarge', 'r6gd.16xlarge', 'r6gd.metal', 'r6i.large', 'r6i.xlarge', 'r6i.2xlarge', 'r6i.4xlarge', 'r6i.8xlarge', 'r6i.12xlarge', 'r6i.16xlarge', 'r6i.24xlarge', 'r6i.32xlarge', 'r6i.metal', 't1.micro', 't2.nano', 't2.micro', 't2.small', 't2.medium', 't2.large', 't2.xlarge', 't2.2xlarge', 't3.nano', 't3.micro', 't3.small', 't3.medium', 't3.large', 't3.xlarge', 't3.2xlarge', 't3a.nano', 't3a.micro', 't3a.small', 't3a.medium', 't3a.large', 't3a.xlarge', 't3a.2xlarge', 't4g.nano', 't4g.micro', 't4g.small', 't4g.medium', 't4g.large', 't4g.xlarge', 't4g.2xlarge', 'u-6tb1.56xlarge', 'u-6tb1.112xlarge', 'u-9tb1.112xlarge', 'u-12tb1.112xlarge', 'u-6tb1.metal', 'u-9tb1.metal', 'u-12tb1.metal', 'u-18tb1.metal', 'u-24tb1.metal', 'vt1.3xlarge', 'vt1.6xlarge', 'vt1.24xlarge', 'x1.16xlarge', 'x1.32xlarge', 'x1e.xlarge', 'x1e.2xlarge', 'x1e.4xlarge', 'x1e.8xlarge', 'x1e.16xlarge', 'x1e.32xlarge', 'x2iezn.2xlarge', 'x2iezn.4xlarge', 'x2iezn.6xlarge', 'x2iezn.8xlarge', 'x2iezn.12xlarge', 'x2iezn.metal', 'x2gd.medium', 'x2gd.large', 'x2gd.xlarge', 'x2gd.2xlarge', 'x2gd.4xlarge', 'x2gd.8xlarge', 'x2gd.12xlarge', 'x2gd.16xlarge', 'x2gd.metal', 'z1d.large', 'z1d.xlarge', 'z1d.2xlarge', 'z1d.3xlarge', 'z1d.6xlarge', 'z1d.12xlarge', 'z1d.metal', 'x2idn.16xlarge', 'x2idn.24xlarge', 'x2idn.32xlarge', 'x2iedn.xlarge', 'x2iedn.2xlarge', 'x2iedn.4xlarge', 'x2iedn.8xlarge', 'x2iedn.16xlarge', 'x2iedn.24xlarge', 'x2iedn.32xlarge', 'c6a.large', 'c6a.xlarge', 'c6a.2xlarge', 'c6a.4xlarge', 'c6a.8xlarge', 'c6a.12xlarge', 'c6a.16xlarge', 'c6a.24xlarge', 'c6a.32xlarge', 'c6a.48xlarge', 'c6a.metal', 'm6a.metal', 'i4i.large', 'i4i.xlarge', 'i4i.2xlarge', 'i4i.4xlarge', 'i4i.8xlarge', 'i4i.16xlarge', 'i4i.32xlarge', 'i4i.metal', 'x2idn.metal', 'x2iedn.metal', 'c7g.medium', 'c7g.large', 'c7g.xlarge', 'c7g.2xlarge', 'c7g.4xlarge', 'c7g.8xlarge', 'c7g.12xlarge', 'c7g.16xlarge', 'mac2.metal', 'c6id.large', 'c6id.xlarge', 'c6id.2xlarge', 'c6id.4xlarge', 'c6id.8xlarge', 'c6id.12xlarge', 'c6id.16xlarge', 'c6id.24xlarge', 'c6id.32xlarge', 'c6id.metal', 'm6id.large', 'm6id.xlarge', 'm6id.2xlarge', 'm6id.4xlarge', 'm6id.8xlarge', 'm6id.12xlarge', 'm6id.16xlarge', 'm6id.24xlarge', 'm6id.32xlarge', 'm6id.metal', 'r6id.large', 'r6id.xlarge', 'r6id.2xlarge', 'r6id.4xlarge', 'r6id.8xlarge', 'r6id.12xlarge', 'r6id.16xlarge', 'r6id.24xlarge', 'r6id.32xlarge', 'r6id.metal', 'r6a.large', 'r6a.xlarge', 'r6a.2xlarge', 'r6a.4xlarge', 'r6a.8xlarge', 'r6a.12xlarge', 'r6a.16xlarge', 'r6a.24xlarge', 'r6a.32xlarge', 'r6a.48xlarge', 'r6a.metal', 'p4de.24xlarge', 'u-3tb1.56xlarge', 'u-18tb1.112xlarge', 'u-24tb1.112xlarge', 'trn1.2xlarge', 'trn1.32xlarge', 'hpc6id.32xlarge', 'c6in.large', 'c6in.xlarge', 'c6in.2xlarge', 'c6in.4xlarge', 'c6in.8xlarge', 'c6in.12xlarge', 'c6in.16xlarge', 'c6in.24xlarge', 'c6in.32xlarge', 'm6in.large', 'm6in.xlarge', 'm6in.2xlarge', 'm6in.4xlarge', 'm6in.8xlarge', 'm6in.12xlarge', 'm6in.16xlarge', 'm6in.24xlarge', 'm6in.32xlarge', 'm6idn.large', 'm6idn.xlarge', 'm6idn.2xlarge', 'm6idn.4xlarge', 'm6idn.8xlarge', 'm6idn.12xlarge', 'm6idn.16xlarge', 'm6idn.24xlarge', 'm6idn.32xlarge', 'r6in.large', 'r6in.xlarge', 'r6in.2xlarge', 'r6in.4xlarge', 'r6in.8xlarge', 'r6in.12xlarge', 'r6in.16xlarge', 'r6in.24xlarge', 'r6in.32xlarge', 'r6idn.large', 'r6idn.xlarge', 'r6idn.2xlarge', 'r6idn.4xlarge', 'r6idn.8xlarge', 'r6idn.12xlarge', 'r6idn.16xlarge', 'r6idn.24xlarge', 'r6idn.32xlarge', 'c7g.metal', 'm7g.medium', 'm7g.large', 'm7g.xlarge', 'm7g.2xlarge', 'm7g.4xlarge', 'm7g.8xlarge', 'm7g.12xlarge', 'm7g.16xlarge', 'm7g.metal', 'r7g.medium', 'r7g.large', 'r7g.xlarge', 'r7g.2xlarge', 'r7g.4xlarge', 'r7g.8xlarge', 'r7g.12xlarge', 'r7g.16xlarge', 'r7g.metal', 'c6in.metal', 'm6in.metal', 'm6idn.metal', 'r6in.metal', 'r6idn.metal', 'inf2.xlarge', 'inf2.8xlarge', 'inf2.24xlarge', 'inf2.48xlarge', 'trn1n.32xlarge', 'i4g.large', 'i4g.xlarge', 'i4g.2xlarge', 'i4g.4xlarge', 'i4g.8xlarge', 'i4g.16xlarge', 'hpc7g.4xlarge', 'hpc7g.8xlarge', 'hpc7g.16xlarge', 'c7gn.medium', 'c7gn.large', 'c7gn.xlarge', 'c7gn.2xlarge', 'c7gn.4xlarge', 'c7gn.8xlarge', 'c7gn.12xlarge', 'c7gn.16xlarge', 'p5.48xlarge', 'm7i.large', 'm7i.xlarge', 'm7i.2xlarge', 'm7i.4xlarge', 'm7i.8xlarge', 'm7i.12xlarge', 'm7i.16xlarge', 'm7i.24xlarge', 'm7i.48xlarge', 'm7i-flex.large', 'm7i-flex.xlarge', 'm7i-flex.2xlarge', 'm7i-flex.4xlarge', 'm7i-flex.8xlarge', 'm7a.medium', 'm7a.large', 'm7a.xlarge', 'm7a.2xlarge', 'm7a.4xlarge', 'm7a.8xlarge', 'm7a.12xlarge', 'm7a.16xlarge', 'm7a.24xlarge', 'm7a.32xlarge', 'm7a.48xlarge', 'm7a.metal-48xl', 'hpc7a.12xlarge', 'hpc7a.24xlarge', 'hpc7a.48xlarge', 'hpc7a.96xlarge', 'c7gd.medium', 'c7gd.large', 'c7gd.xlarge', 'c7gd.2xlarge', 'c7gd.4xlarge', 'c7gd.8xlarge', 'c7gd.12xlarge', 'c7gd.16xlarge', 'm7gd.medium', 'm7gd.large', 'm7gd.xlarge', 'm7gd.2xlarge', 'm7gd.4xlarge', 'm7gd.8xlarge', 'm7gd.12xlarge', 'm7gd.16xlarge', 'r7gd.medium', 'r7gd.large', 'r7gd.xlarge', 'r7gd.2xlarge', 'r7gd.4xlarge', 'r7gd.8xlarge', 'r7gd.12xlarge', 'r7gd.16xlarge', 'r7a.medium', 'r7a.large', 'r7a.xlarge', 'r7a.2xlarge', 'r7a.4xlarge', 'r7a.8xlarge', 'r7a.12xlarge', 'r7a.16xlarge', 'r7a.24xlarge', 'r7a.32xlarge', 'r7a.48xlarge', 'c7i.large', 'c7i.xlarge', 'c7i.2xlarge', 'c7i.4xlarge', 'c7i.8xlarge', 'c7i.12xlarge', 'c7i.16xlarge', 'c7i.24xlarge', 'c7i.48xlarge', 'mac2-m2pro.metal', 'r7iz.large', 'r7iz.xlarge', 'r7iz.2xlarge', 'r7iz.4xlarge', 'r7iz.8xlarge', 'r7iz.12xlarge', 'r7iz.16xlarge', 'r7iz.32xlarge', 'c7a.medium', 'c7a.large', 'c7a.xlarge', 'c7a.2xlarge', 'c7a.4xlarge', 'c7a.8xlarge', 'c7a.12xlarge', 'c7a.16xlarge', 'c7a.24xlarge', 'c7a.32xlarge', 'c7a.48xlarge', 'c7a.metal-48xl', 'r7a.metal-48xl', 'r7i.large', 'r7i.xlarge', 'r7i.2xlarge', 'r7i.4xlarge', 'r7i.8xlarge', 'r7i.12xlarge', 'r7i.16xlarge', 'r7i.24xlarge', 'r7i.48xlarge', 'dl2q.24xlarge', 'mac2-m2.metal', 'i4i.12xlarge', 'i4i.24xlarge', 'c7i.metal-24xl', 'c7i.metal-48xl', 'm7i.metal-24xl', 'm7i.metal-48xl', 'r7i.metal-24xl', 'r7i.metal-48xl', 'r7iz.metal-16xl', 'r7iz.metal-32xl', 'c7gd.metal', 'm7gd.metal', 'r7gd.metal', 'g6.xlarge', 'g6.2xlarge', 'g6.4xlarge', 'g6.8xlarge', 'g6.12xlarge', 'g6.16xlarge', 'g6.24xlarge', 'g6.48xlarge', 'gr6.4xlarge', 'gr6.8xlarge', 'c7i-flex.large', 'c7i-flex.xlarge', 'c7i-flex.2xlarge', 'c7i-flex.4xlarge', 'c7i-flex.8xlarge', 'u7i-12tb.224xlarge', 'u7in-16tb.224xlarge', 'u7in-24tb.224xlarge', 'u7in-32tb.224xlarge', 'u7ib-12tb.224xlarge', 'c7gn.metal', 'r8g.medium', 'r8g.large', 'r8g.xlarge', 'r8g.2xlarge', 'r8g.4xlarge', 'r8g.8xlarge', 'r8g.12xlarge', 'r8g.16xlarge', 'r8g.24xlarge', 'r8g.48xlarge', 'r8g.metal-24xl', 'r8g.metal-48xl', 'mac2-m1ultra.metal', 'g6e.xlarge', 'g6e.2xlarge', 'g6e.4xlarge', 'g6e.8xlarge', 'g6e.12xlarge', 'g6e.16xlarge', 'g6e.24xlarge', 'g6e.48xlarge', 'c8g.medium', 'c8g.large', 'c8g.xlarge', 'c8g.2xlarge', 'c8g.4xlarge', 'c8g.8xlarge', 'c8g.12xlarge', 'c8g.16xlarge', 'c8g.24xlarge', 'c8g.48xlarge', 'c8g.metal-24xl', 'c8g.metal-48xl', 'm8g.medium', 'm8g.large', 'm8g.xlarge', 'm8g.2xlarge', 'm8g.4xlarge', 'm8g.8xlarge', 'm8g.12xlarge', 'm8g.16xlarge', 'm8g.24xlarge', 'm8g.48xlarge', 'm8g.metal-24xl', 'm8g.metal-48xl', 'x8g.medium', 'x8g.large', 'x8g.xlarge', 'x8g.2xlarge', 'x8g.4xlarge', 'x8g.8xlarge', 'x8g.12xlarge', 'x8g.16xlarge', 'x8g.24xlarge', 'x8g.48xlarge', 'x8g.metal-24xl', 'x8g.metal-48xl', 'i7ie.large', 'i7ie.xlarge', 'i7ie.2xlarge', 'i7ie.3xlarge', 'i7ie.6xlarge', 'i7ie.12xlarge', 'i7ie.18xlarge', 'i7ie.24xlarge', 'i7ie.48xlarge', 'i8g.large', 'i8g.xlarge', 'i8g.2xlarge', 'i8g.4xlarge', 'i8g.8xlarge', 'i8g.12xlarge', 'i8g.16xlarge', 'i8g.24xlarge', 'i8g.metal-24xl', 'u7i-6tb.112xlarge', 'u7i-8tb.112xlarge', 'u7inh-32tb.480xlarge', 'p5e.48xlarge', 'p5en.48xlarge', 'f2.12xlarge', 'f2.48xlarge', 'trn2.48xlarge', 'c7i-flex.12xlarge', 'c7i-flex.16xlarge', 'm7i-flex.12xlarge', 'm7i-flex.16xlarge', 'i7ie.metal-24xl', 'i7ie.metal-48xl', 'i8g.48xlarge', 'c8gd.medium', 'c8gd.large', 'c8gd.xlarge', 'c8gd.2xlarge', 'c8gd.4xlarge', 'c8gd.8xlarge', 'c8gd.12xlarge', 'c8gd.16xlarge', 'c8gd.24xlarge', 'c8gd.48xlarge', 'c8gd.metal-24xl', 'c8gd.metal-48xl', 'i7i.large', 'i7i.xlarge', 'i7i.2xlarge', 'i7i.4xlarge', 'i7i.8xlarge', 'i7i.12xlarge', 'i7i.16xlarge', 'i7i.24xlarge', 'i7i.48xlarge', 'i7i.metal-24xl', 'i7i.metal-48xl', 'p6-b200.48xlarge', 'm8gd.medium', 'm8gd.large', 'm8gd.xlarge', 'm8gd.2xlarge', 'm8gd.4xlarge', 'm8gd.8xlarge', 'm8gd.12xlarge', 'm8gd.16xlarge', 'm8gd.24xlarge', 'm8gd.48xlarge', 'm8gd.metal-24xl', 'm8gd.metal-48xl', 'r8gd.medium', 'r8gd.large', 'r8gd.xlarge', 'r8gd.2xlarge', 'r8gd.4xlarge', 'r8gd.8xlarge', 'r8gd.12xlarge', 'r8gd.16xlarge', 'r8gd.24xlarge', 'r8gd.48xlarge', 'r8gd.metal-24xl', 'r8gd.metal-48xl', 'c8gn.medium', 'c8gn.large', 'c8gn.xlarge', 'c8gn.2xlarge', 'c8gn.4xlarge', 'c8gn.8xlarge', 'c8gn.12xlarge', 'c8gn.16xlarge', 'c8gn.24xlarge', 'c8gn.48xlarge', 'c8gn.metal-24xl', 'c8gn.metal-48xl', 'f2.6xlarge', 'p6e-gb200.36xlarge', 'g6f.large', 'g6f.xlarge', 'g6f.2xlarge', 'g6f.4xlarge', 'gr6f.4xlarge', 'p5.4xlarge', 'r8i.large', 'r8i.xlarge', 'r8i.2xlarge', 'r8i.4xlarge', 'r8i.8xlarge', 'r8i.12xlarge', 'r8i.16xlarge', 'r8i.24xlarge', 'r8i.32xlarge', 'r8i.48xlarge', 'r8i.96xlarge', 'r8i.metal-48xl', 'r8i.metal-96xl', 'r8i-flex.large', 'r8i-flex.xlarge', 'r8i-flex.2xlarge', 'r8i-flex.4xlarge', 'r8i-flex.8xlarge', 'r8i-flex.12xlarge', 'r8i-flex.16xlarge', 'm8i.large', 'm8i.xlarge', 'm8i.2xlarge', 'm8i.4xlarge', 'm8i.8xlarge', 'm8i.12xlarge', 'm8i.16xlarge', 'm8i.24xlarge', 'm8i.32xlarge', 'm8i.48xlarge', 'm8i.96xlarge', 'm8i.metal-48xl', 'm8i.metal-96xl', 'm8i-flex.large', 'm8i-flex.xlarge', 'm8i-flex.2xlarge', 'm8i-flex.4xlarge', 'm8i-flex.8xlarge', 'm8i-flex.12xlarge', 'm8i-flex.16xlarge', 'i8ge.large', 'i8ge.xlarge', 'i8ge.2xlarge', 'i8ge.3xlarge', 'i8ge.6xlarge', 'i8ge.12xlarge', 'i8ge.18xlarge', 'i8ge.24xlarge', 'i8ge.48xlarge', 'i8ge.metal-24xl', 'i8ge.metal-48xl', 'mac-m4.metal', 'mac-m4pro.metal', 'r8gn.medium', 'r8gn.large', 'r8gn.xlarge', 'r8gn.2xlarge', 'r8gn.4xlarge', 'r8gn.8xlarge', 'r8gn.12xlarge', 'r8gn.16xlarge', 'r8gn.24xlarge', 'r8gn.48xlarge', 'r8gn.metal-24xl', 'r8gn.metal-48xl', 'c8i.large', 'c8i.xlarge', 'c8i.2xlarge', 'c8i.4xlarge', 'c8i.8xlarge', 'c8i.12xlarge', 'c8i.16xlarge', 'c8i.24xlarge', 'c8i.32xlarge', 'c8i.48xlarge', 'c8i.96xlarge', 'c8i.metal-48xl', 'c8i.metal-96xl', 'c8i-flex.large', 'c8i-flex.xlarge', 'c8i-flex.2xlarge', 'c8i-flex.4xlarge', 'c8i-flex.8xlarge', 'c8i-flex.12xlarge', 'c8i-flex.16xlarge', 'r8gb.medium', 'r8gb.large', 'r8gb.xlarge', 'r8gb.2xlarge', 'r8gb.4xlarge', 'r8gb.8xlarge', 'r8gb.12xlarge', 'r8gb.16xlarge', 'r8gb.24xlarge', 'r8gb.metal-24xl', 'm8a.medium', 'm8a.large', 'm8a.xlarge', 'm8a.2xlarge', 'm8a.4xlarge', 'm8a.8xlarge', 'm8a.12xlarge', 'm8a.16xlarge', 'm8a.24xlarge', 'm8a.48xlarge', 'm8a.metal-24xl', 'm8a.metal-48xl', 'trn2.3xlarge', 'r8a.medium', 'r8a.large', 'r8a.xlarge', 'r8a.2xlarge', 'r8a.4xlarge', 'r8a.8xlarge', 'r8a.12xlarge', 'r8a.16xlarge', 'r8a.24xlarge', 'r8a.48xlarge', 'r8a.metal-24xl', 'r8a.metal-48xl', 'p6-b300.48xlarge', 'c8a.medium', 'c8a.large', 'c8a.xlarge', 'c8a.2xlarge', 'c8a.4xlarge', 'c8a.8xlarge', 'c8a.12xlarge', 'c8a.16xlarge', 'c8a.24xlarge', 'c8a.48xlarge', 'c8a.metal-24xl', 'c8a.metal-48xl', 'c8gb.12xlarge', 'c8gb.16xlarge', 'c8gb.24xlarge', 'c8gb.2xlarge', 'c8gb.4xlarge', 'c8gb.8xlarge', 'c8gb.large', 'c8gb.medium', 'c8gb.metal-24xl', 'c8gb.xlarge', 'c8gb.48xlarge', 'c8gb.metal-48xl', 'm8gb.12xlarge', 'm8gb.16xlarge', 'm8gb.24xlarge', 'm8gb.2xlarge', 'm8gb.4xlarge', 'm8gb.8xlarge', 'm8gb.large', 'm8gb.medium', 'm8gb.xlarge', 'm8gb.48xlarge', 'm8gb.metal-24xl', 'm8gb.metal-48xl', 'm8gn.12xlarge', 'm8gn.16xlarge', 'm8gn.24xlarge', 'm8gn.2xlarge', 'm8gn.48xlarge', 'm8gn.4xlarge', 'm8gn.8xlarge', 'm8gn.large', 'm8gn.medium', 'm8gn.xlarge', 'm8gn.metal-24xl', 'm8gn.metal-48xl', 'x8aedz.12xlarge', 'x8aedz.24xlarge', 'x8aedz.3xlarge', 'x8aedz.6xlarge', 'x8aedz.large', 'x8aedz.metal-12xl', 'x8aedz.metal-24xl', 'x8aedz.xlarge', 'm8azn.medium', 'm8azn.large', 'm8azn.xlarge', 'm8azn.3xlarge', 'm8azn.6xlarge', 'm8azn.12xlarge', 'm8azn.24xlarge', 'm8azn.metal-12xl', 'm8azn.metal-24xl', 'x8i.large', 'x8i.xlarge', 'x8i.2xlarge', 'x8i.4xlarge', 'x8i.8xlarge', 'x8i.12xlarge', 'x8i.16xlarge', 'x8i.24xlarge', 'x8i.32xlarge', 'x8i.48xlarge', 'x8i.64xlarge', 'x8i.96xlarge', 'x8i.metal-48xl', 'x8i.metal-96xl', 'mac-m4max.metal', 'g7e.2xlarge', 'g7e.4xlarge', 'g7e.8xlarge', 'g7e.12xlarge', 'g7e.24xlarge', 'g7e.48xlarge', 'r8id.large', 'r8id.xlarge', 'r8id.2xlarge', 'r8id.4xlarge', 'r8id.8xlarge', 'r8id.12xlarge', 'r8id.16xlarge', 'r8id.24xlarge', 'r8id.32xlarge', 'r8id.48xlarge', 'r8id.96xlarge', 'r8id.metal-48xl', 'r8id.metal-96xl', 'c8id.large', 'c8id.xlarge', 'c8id.2xlarge', 'c8id.4xlarge', 'c8id.8xlarge', 'c8id.12xlarge', 'c8id.16xlarge', 'c8id.24xlarge', 'c8id.32xlarge', 'c8id.48xlarge', 'c8id.96xlarge', 'c8id.metal-48xl', 'c8id.metal-96xl', 'm8id.large', 'm8id.xlarge', 'm8id.2xlarge', 'm8id.4xlarge', 'm8id.8xlarge', 'm8id.12xlarge', 'm8id.16xlarge', 'm8id.24xlarge', 'm8id.32xlarge', 'm8id.48xlarge', 'm8id.96xlarge', 'm8id.metal-48xl', 'm8id.metal-96xl', 'hpc8a.96xlarge', 'c8in.large', 'c8in.xlarge', 'c8in.2xlarge', 'c8in.4xlarge', 'c8in.8xlarge', 'c8in.12xlarge', 'c8in.16xlarge', 'c8in.24xlarge', 'c8in.32xlarge', 'c8in.48xlarge', 'c8in.96xlarge', 'c8in.metal-48xl', 'c8in.metal-96xl', 'c8ib.large', 'c8ib.xlarge', 'c8ib.2xlarge', 'c8ib.4xlarge', 'c8ib.8xlarge', 'c8ib.12xlarge', 'c8ib.16xlarge', 'c8ib.24xlarge', 'c8ib.32xlarge', 'c8ib.48xlarge', 'c8ib.96xlarge', 'c8ib.metal-48xl', 'c8ib.metal-96xl', 'r8in.large', 'r8in.xlarge', 'r8in.2xlarge', 'r8in.4xlarge', 'r8in.8xlarge', 'r8in.12xlarge', 'r8in.16xlarge', 'r8in.24xlarge', 'r8in.32xlarge', 'r8in.48xlarge', 'r8in.96xlarge', 'r8ib.large', 'r8ib.xlarge', 'r8ib.2xlarge', 'r8ib.4xlarge', 'r8ib.8xlarge', 'r8ib.12xlarge', 'r8ib.16xlarge', 'r8ib.24xlarge', 'r8ib.32xlarge', 'r8ib.48xlarge', 'r8ib.96xlarge', 'm8in.large', 'm8in.xlarge', 'm8in.2xlarge', 'm8in.4xlarge', 'm8in.8xlarge', 'm8in.12xlarge', 'm8in.16xlarge', 'm8in.24xlarge', 'm8in.32xlarge', 'm8in.48xlarge', 'm8in.96xlarge', 'm8ib.large', 'm8ib.xlarge', 'm8ib.2xlarge', 'm8ib.4xlarge', 'm8ib.8xlarge', 'm8ib.12xlarge', 'm8ib.16xlarge', 'm8ib.24xlarge', 'm8ib.32xlarge', 'm8ib.48xlarge', 'm8ib.96xlarge', 'm8ine.large', 'm8ine.xlarge', 'm8ine.2xlarge', 'm8ine.4xlarge', 'm8ine.8xlarge', 'm8ine.12xlarge', 'c8ine.large', 'c8ine.xlarge', 'c8ine.2xlarge', 'c8ine.4xlarge', 'c8ine.8xlarge', 'c8ine.12xlarge', 'm8idn.large', 'm8idn.xlarge', 'm8idn.2xlarge', 'm8idn.4xlarge', 'm8idn.8xlarge', 'm8idn.12xlarge', 'm8idn.16xlarge', 'm8idn.24xlarge', 'm8idn.32xlarge', 'm8idn.48xlarge', 'm8idn.96xlarge', 'r8idn.large', 'r8idn.xlarge', 'r8idn.2xlarge', 'r8idn.4xlarge', 'r8idn.8xlarge', 'r8idn.12xlarge', 'r8idn.16xlarge', 'r8idn.24xlarge', 'r8idn.32xlarge', 'r8idn.48xlarge', 'r8idn.96xlarge', 'm8idb.large', 'm8idb.xlarge', 'm8idb.2xlarge', 'm8idb.4xlarge', 'm8idb.8xlarge', 'm8idb.12xlarge', 'm8idb.16xlarge', 'm8idb.24xlarge', 'm8idb.32xlarge', 'm8idb.48xlarge', 'm8idb.96xlarge', 'r8idb.large', 'r8idb.xlarge', 'r8idb.2xlarge', 'r8idb.4xlarge', 'r8idb.8xlarge', 'r8idb.12xlarge', 'r8idb.16xlarge', 'r8idb.24xlarge', 'r8idb.32xlarge', 'r8idb.48xlarge', 'r8idb.96xlarge', 'mac-m3ultra.metal', 'm9g.large', 'm9g.xlarge', 'm9g.2xlarge', 'm9g.4xlarge', 'm9g.8xlarge', 'm9g.12xlarge', 'm9g.16xlarge', 'm9g.24xlarge', 'm9g.48xlarge', 'm9g.metal-24xl', 'm9g.metal-48xl', 'm9gd.large', 'm9gd.xlarge', 'm9gd.2xlarge', 'm9gd.4xlarge', 'm9gd.8xlarge', 'm9gd.12xlarge', 'm9gd.16xlarge', 'm9gd.24xlarge', 'm9gd.48xlarge', 'm9gd.metal-24xl', 'm9gd.metal-48xl', 'r8in.metal-48xl', 'r8in.metal-96xl', 'r8ib.metal-48xl', 'r8ib.metal-96xl', 'r8idn.metal-48xl', 'r8idn.metal-96xl', 'r8idb.metal-48xl', 'r8idb.metal-96xl', 'm8in.metal-48xl', 'm8in.metal-96xl', 'm8ib.metal-48xl', 'm8ib.metal-96xl', 'm8idn.metal-48xl', 'm8idn.metal-96xl', 'm8idb.metal-48xl', 'm8idb.metal-96xl', 'g7.2xlarge', 'g7.4xlarge', 'g7.8xlarge', 'g7.12xlarge', 'g7.24xlarge', 'g7.48xlarge', 'c9g.medium', 'c9g.large', 'c9g.xlarge', 'c9g.2xlarge', 'c9g.4xlarge', 'c9g.8xlarge', 'c9g.12xlarge', 'c9g.16xlarge', 'c9g.24xlarge', 'c9g.48xlarge', 'c9g.metal-48xl', 'c9gd.medium', 'c9gd.large', 'c9gd.xlarge', 'c9gd.2xlarge', 'c9gd.4xlarge', 'c9gd.8xlarge', 'c9gd.12xlarge', 'c9gd.16xlarge', 'c9gd.24xlarge', 'c9gd.48xlarge', 'c9gd.metal-48xl', 'r9g.medium', 'r9g.large', 'r9g.xlarge', 'r9g.2xlarge', 'r9g.4xlarge', 'r9g.8xlarge', 'r9g.12xlarge', 'r9g.16xlarge', 'r9g.24xlarge', 'r9g.48xlarge', 'r9g.metal-48xl', 'r9gd.medium', 'r9gd.large', 'r9gd.xlarge', 'r9gd.2xlarge', 'r9gd.4xlarge', 'r9gd.8xlarge', 'r9gd.12xlarge', 'r9gd.16xlarge', 'r9gd.24xlarge', 'r9gd.48xlarge', 'r9gd.metal-48xl', 'm9g.medium', 't8i.nano', 't8i.micro', 't8i.small', 't8i.medium', 'i8g.metal-48xl', 'r8gb.48xlarge', 'r8gb.metal-48xl', 'm9gd.medium', 'trn2u.48xlarge'] | None" = None
     """
     The instance type.
@@ -19341,7 +19412,6 @@ class RequestLaunchTemplateData(Boto3Model):
     `Run commands when you launch an EC2 instance with user data input <https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/user-data.html>`_
     in the *Amazon EC2 User Guide*.
     """
-
     TagSpecifications: "builtins.list[LaunchTemplateTagSpecificationRequest] | None" = (
         Field(default_factory=list)
     )
@@ -19376,7 +19446,6 @@ class RequestLaunchTemplateData(Boto3Model):
 
     For a nondefault VPC, you must use security group IDs instead.
     """
-
     InstanceMarketOptions: "LaunchTemplateInstanceMarketOptionsRequest | None" = None
     """
     The market (purchasing) option for the instances.
@@ -19445,7 +19514,6 @@ class RequestLaunchTemplateData(Boto3Model):
     in the *Amazon Web Services Nitro
     Enclaves User Guide*.
     """
-
     InstanceRequirements: "InstanceRequirementsRequest | None" = None
     """
     The attributes for the instance types.
@@ -19500,7 +19568,6 @@ class ValidationError(Boto3Model):
     combination that is not valid when a new launch template or new version of a launch
     template is created.
     """
-
     Code: "str | None" = None
     """
     The error code that indicates why the parameter or parameter combination is not
@@ -19509,6 +19576,7 @@ class ValidationError(Boto3Model):
     For more information about error codes, see
     `Error codes <https://docs.aws.amazon.com/AWSEC2/latest/APIReference/errors-overview.html>`_.
     """
+
     Message: "str | None" = None
     """
     The error message that describes why the parameter or parameter combination is not
@@ -19517,6 +19585,7 @@ class ValidationError(Boto3Model):
     For more information about error messages, see
     `Error codes <https://docs.aws.amazon.com/AWSEC2/latest/APIReference/errors-overview.html>`_.
     """
+
 class ValidationWarning(Boto3Model):
     """
     The error codes and error messages that are returned for the parameters or parameter
@@ -19534,11 +19603,13 @@ class CreateLaunchTemplateResult(Boto3Model):
     """
     Information about the launch template.
     """
+
     Warning: "ValidationWarning | None" = None
     """
     If the launch template contains parameters or parameter combinations that are not
     valid, an error code and an error message are returned for each issue that's found.
     """
+
 class DeleteLaunchTemplateResult(Boto3Model):
     LaunchTemplateInstance: LaunchTemplate = Field(default=None, alias="LaunchTemplate")
     """
@@ -19559,7 +19630,6 @@ class DescribeLaunchTemplatesResult(Boto3Model):
 
     This value is ``null`` when there are no more results to return.
     """
-
 class CreateLaunchTemplateVersionResult(Boto3Model):
     LaunchTemplateVersionInstance: LaunchTemplateVersion = Field(
         default=None, alias="LaunchTemplateVersion"
@@ -19584,10 +19654,12 @@ class DeleteLaunchTemplateVersionsResponseSuccessItem(Boto3Model):
     """
     The ID of the launch template.
     """
+
     LaunchTemplateName: "str | None" = None
     """
     The name of the launch template.
     """
+
     VersionNumber: "int | None" = None
     """
     The version number of the launch template.
@@ -19628,12 +19700,10 @@ class DeleteLaunchTemplateVersionsResponseErrorItem(Boto3Model):
     """
     The version number of the launch template.
     """
-
     ResponseError: "EC2ResponseError | None" = None
     """
     Information about the error.
     """
-
 class DeleteLaunchTemplateVersionsResult(Boto3Model):
     SuccessfullyDeletedLaunchTemplateVersions: "builtins.list[DeleteLaunchTemplateVersionsResponseSuccessItem] | None" = Field(
         default_factory=list
@@ -19641,6 +19711,7 @@ class DeleteLaunchTemplateVersionsResult(Boto3Model):
     """
     Information about the launch template versions that were successfully deleted.
     """
+
     UnsuccessfullyDeletedLaunchTemplateVersions: "builtins.list[DeleteLaunchTemplateVersionsResponseErrorItem] | None" = Field(
         default_factory=list
     )
@@ -19677,7 +19748,6 @@ class CreateNetworkInterfaceResult(Boto3Model):
 
     This value is ``null`` when there are no more results to return.
     """
-
 class DescribeNetworkInterfacesResult(Boto3Model):
     NetworkInterfaces: "builtins.list[NetworkInterface] | None" = Field(
         default_factory=list
@@ -19702,6 +19772,7 @@ class AttachNetworkInterfaceResult(Boto3Model):
     """
     The ID of the network interface attachment.
     """
+
     NetworkCardIndex: "int | None" = None
     """
     The index of the network card.
@@ -19711,7 +19782,6 @@ class NetworkInterfacePermissionState(Boto3Model):
     """
     Describes the state of a network interface permission.
     """
-
     State: "Literal['pending', 'granted', 'revoking', 'revoked'] | None" = None
     """
     The state of the permission.
@@ -19746,7 +19816,6 @@ class NetworkInterfacePermission(Boto3Model):
     """
     The Amazon Web Services service.
     """
-
     Permission: "Literal['INSTANCE-ATTACH', 'EIP-ASSOCIATE'] | None" = None
     """
     The type of permission.
@@ -19761,13 +19830,13 @@ class DescribeNetworkInterfacePermissionsResult(Boto3Model):
     """
     Contains the output for DescribeNetworkInterfacePermissions.
     """
+
     NetworkInterfacePermissions: "builtins.list[NetworkInterfacePermission] | None" = (
         Field(default_factory=list)
     )
     """
     The network interface permissions.
     """
-
     NextToken: "str | None" = None
     """
     The token to include in another request to get the next page of items.
@@ -19784,6 +19853,7 @@ class AssignedPrivateIpAddress(Boto3Model):
     """
     The private IP address assigned to the network interface.
     """
+
 class AssignPrivateIpAddressesResult(Boto3Model):
     NetworkInterfaceId: "str | None" = None
     """
@@ -19854,6 +19924,7 @@ class DescribeSnapshotsResult(Boto3Model):
     """
     Information about the snapshots.
     """
+
 class EnableSnapshotBlockPublicAccessResult(Boto3Model):
     State: "Literal['block-all-sharing', 'block-new-sharing', 'unblocked'] | None" = (
         None
@@ -19882,12 +19953,14 @@ class GetSnapshotBlockPublicAccessStateResult(Boto3Model):
 
     Possible values include:
     """
+
     ManagedBy: "Literal['account', 'declarative-policy'] | None" = None
     """
     The entity that manages the state for block public access for snapshots.
 
     Possible values include:
     """
+
 class LockSnapshotResult(Boto3Model):
     SnapshotId: "str | None" = None
     """
@@ -19910,23 +19983,23 @@ class LockSnapshotResult(Boto3Model):
     """
     The compliance mode cooling-off period, in hours.
     """
-
     CoolOffPeriodExpiresOn: "datetime | None" = None
     """
     The date and time at which the compliance mode cooling-off period expires, in the
     UTC time zone (``YYYY-MM- DDThh:mm:ss.sssZ``).
     """
-
     LockCreatedOn: "datetime | None" = None
     """
     The date and time at which the snapshot was locked, in the UTC time zone (``YYYY-MM-
     DDThh:mm:ss.sssZ``).
     """
+
     LockExpiresOn: "datetime | None" = None
     """
     The date and time at which the lock will expire, in the UTC time zone (``YYYY-MM-
     DDThh:mm:ss.sssZ``).
     """
+
     LockDurationStartTime: "datetime | None" = None
     """
     The date and time at which the lock duration started, in the UTC time zone (``YYYY-
@@ -19937,22 +20010,22 @@ class LockedSnapshotsInfo(Boto3Model):
     """
     Information about a locked snapshot.
     """
-
     OwnerId: "str | None" = None
     """
     The account ID of the Amazon Web Services account that owns the snapshot.
     """
-
     SnapshotId: "str | None" = None
     """
     The ID of the snapshot.
     """
+
     LockState: "Literal['compliance', 'governance', 'compliance-cooloff', 'expired'] | None" = None
     """
     The state of the snapshot lock.
 
     Valid states include:
     """
+
     LockDuration: "int | None" = None
     """
     The period of time for which the snapshot is locked, in days.
@@ -19968,7 +20041,6 @@ class LockedSnapshotsInfo(Boto3Model):
     The date and time at which the compliance mode cooling-off period expires, in the
     UTC time zone (``YYYY-MM- DDThh:mm:ss.sssZ``).
     """
-
     LockCreatedOn: "datetime | None" = None
     """
     The date and time at which the snapshot was locked, in the UTC time zone (``YYYY-MM-
@@ -19980,6 +20052,7 @@ class LockedSnapshotsInfo(Boto3Model):
     The date and time at which the lock duration started, in the UTC time zone (``YYYY-
     MM-DDThh:mm:ss.sssZ``).
     """
+
     LockExpiresOn: "datetime | None" = None
     """
     The date and time at which the lock will expire, in the UTC time zone (``YYYY-MM-
@@ -20032,11 +20105,11 @@ class KeyPairInfo(TagsDictMixin, Boto3Model):
     """
     The type of key pair.
     """
+
     Tags: "builtins.list[Tag] | None" = Field(default_factory=list)
     """
     Any tags applied to the key pair.
     """
-
     PublicKey: "str | None" = None
     """
     The public key material.
@@ -20093,6 +20166,7 @@ in section 4 of RFC 4716.
     """
     The ID of the resulting key pair.
     """
+
     Tags: "builtins.list[Tag] | None" = Field(default_factory=list)
     """
     The tags applied to the imported key pair.
@@ -20132,6 +20206,7 @@ class CreateDhcpOptionsResult(Boto3Model):
     """
     A set of DHCP options.
     """
+
 DescribeDhcpOptionsResultDhcpOptions = DhcpOptions
 
 
@@ -20178,7 +20253,6 @@ class CreateVpnGatewayResult(Boto3Model):
     """
     Contains the output of CreateVpnGateway.
     """
-
     VpnGatewayInstance: VpnGateway = Field(default=None, alias="VpnGateway")
     """
     Information about the virtual private gateway.
@@ -20188,7 +20262,6 @@ class DescribeVpnGatewaysResult(Boto3Model):
     """
     Contains the output of DescribeVpnGateways.
     """
-
     VpnGateways: "builtins.list[VpnGateway] | None" = Field(default_factory=list)
     """
     Information about one or more virtual private gateways.
@@ -20198,10 +20271,12 @@ class AttachVpnGatewayResult(Boto3Model):
     """
     Contains the output of AttachVpnGateway.
     """
+
     VpcAttachment: "EC2VpcAttachment | None" = None
     """
     Information about the attachment.
     """
+
 class CreateInternetGatewayResult(Boto3Model):
     InternetGatewayInstance: InternetGateway = Field(
         default=None, alias="InternetGateway"
@@ -20217,14 +20292,12 @@ class DescribeInternetGatewaysResult(Boto3Model):
     """
     Information about the internet gateways.
     """
-
     NextToken: "str | None" = None
     """
     The token to include in another request to get the next page of items.
 
     This value is ``null`` when there are no more items to return.
     """
-
 class DescribeVolumesResult(Boto3Model):
     NextToken: "str | None" = None
     """
@@ -20237,6 +20310,7 @@ class DescribeVolumesResult(Boto3Model):
     """
     Information about the volumes.
     """
+
 class EC2VolumeModification(Boto3Model):
     """
     Describes the modification status of an EBS volume.
@@ -20246,7 +20320,6 @@ class EC2VolumeModification(Boto3Model):
     """
     The ID of the volume.
     """
-
     ModificationState: "Literal['modifying', 'optimizing', 'completed', 'failed'] | None" = None
     """
     The current modification state.
@@ -20261,12 +20334,10 @@ class EC2VolumeModification(Boto3Model):
     """
     The target size of the volume, in GiB.
     """
-
     TargetIops: "int | None" = None
     """
     The target IOPS rate of the volume.
     """
-
     TargetVolumeType: "Literal['standard', 'io1', 'io2', 'gp2', 'sc1', 'st1', 'gp3', 'gp3a', 'io2a'] | None" = None
     """
     The target EBS volume type of the volume.
@@ -20291,16 +20362,15 @@ class EC2VolumeModification(Boto3Model):
     """
     The original IOPS rate of the volume.
     """
-
     OriginalVolumeType: "Literal['standard', 'io1', 'io2', 'gp2', 'sc1', 'st1', 'gp3', 'gp3a', 'io2a'] | None" = None
     """
     The original EBS volume type of the volume.
     """
-
     OriginalThroughput: "int | None" = None
     """
     The original throughput of the volume, in MiB/s.
     """
+
     OriginalMultiAttachEnabled: "bool | None" = None
     """
     The original setting for Amazon EBS Multi-Attach.
@@ -20330,6 +20400,7 @@ class EC2VolumeModification(Boto3Model):
     """
     The Multi-Availability Zone configuration of the volume before the modification.
     """
+
     TargetMultiAvailabilityZoneConfiguration: "MultiAvailabilityZoneVolumeConfiguration | None" = None
     """
     The Multi-Availability Zone configuration that the volume is being modified to.
@@ -20339,7 +20410,6 @@ class EC2VolumeModification(Boto3Model):
     """
     The ``TrimOnAttach`` setting that the volume is being modified to.
     """
-
     OriginalTrimOnAttach: "Literal['enabled', 'disabled'] | None" = None
     """
     The ``TrimOnAttach`` setting of the volume before the modification.
@@ -20349,7 +20419,6 @@ class MultiAvailabilityZoneVolumeConfigurationModifyRequest(Boto3Model):
     """
     The Multi-Availability Zone configuration to apply when modifying a volume.
     """
-
     ConfigurationType: "Literal['multi-az-1'] | None" = None
     """
     The type of Multi-Availability Zone configuration for the volume.
@@ -20391,14 +20460,12 @@ class CreateRouteTableResult(Boto3Model):
     """
     Information about the route table.
     """
-
     ClientToken: "str | None" = None
     """
     Unique, case-sensitive identifier to ensure the idempotency of the request.
 
     Only returned if a client token was provided in the request.
     """
-
 class DescribeRouteTablesResult(Boto3Model):
     """
     Contains the output of DescribeRouteTables.
@@ -20415,7 +20482,6 @@ class DescribeRouteTablesResult(Boto3Model):
 
     This value is ``null`` when there are no more items to return.
     """
-
 class CreateRouteResult(Boto3Model):
     Return: "bool | None" = None
     """
@@ -20448,6 +20514,7 @@ class AvailabilityZoneAddress(Boto3Model):
     For more information, see `Regional NAT gateways for automatic multi-AZ
     expansion <https://docs.aws.amazon.com/vpc/latest/userguide/nat-gateways-regional.html>`_ in the *Amazon VPC User Guide*.
     """
+
     AvailabilityZone: "str | None" = None
     """
     For regional NAT gateways only: The Availability Zone where this specific NAT
@@ -20456,6 +20523,7 @@ class AvailabilityZoneAddress(Boto3Model):
     Each AZ in a regional NAT gateway has its own configuration to handle outbound NAT
     traffic from that AZ.
     """
+
     AvailabilityZoneId: "str | None" = None
     """
     For regional NAT gateways only: The ID of the Availability Zone where this specific
@@ -20477,7 +20545,6 @@ class CreateNatGatewayResult(Boto3Model):
     """
     Information about the NAT gateway.
     """
-
     ClientToken: "str | None" = None
     """
     Unique, case-sensitive identifier to ensure the idempotency of the request.
@@ -20535,6 +20602,7 @@ class CreatePeeringConnectionOptionsRequest(Boto3Model):
     The VPC peering connection options to apply to the requester VPC when you create a
     VPC peering connection.
     """
+
     AllowMultipathResilience: "bool | None" = None
     """
     Specifies whether you allow multipath resilience for the requester VPC.
@@ -20568,7 +20636,6 @@ class DescribeVpcPeeringConnectionsResult(Boto3Model):
     """
     Information about the VPC peering connections.
     """
-
     NextToken: "str | None" = None
     """
     The token to include in another request to get the next page of items.
@@ -20583,12 +20650,12 @@ class AcceptVpcPeeringConnectionResult(Boto3Model):
     """
     Information about the VPC peering connection.
     """
-
 class RejectVpcPeeringConnectionResult(Boto3Model):
     Return: "bool | None" = None
     """
     Returns ``true`` if the request succeeds; otherwise, it returns an error.
     """
+
 class DeleteVpcPeeringConnectionResult(Boto3Model):
     Return: "bool | None" = None
     """
@@ -20599,6 +20666,7 @@ class PeeringConnectionOptionsRequest(Boto3Model):
     """
     The VPC peering connection options.
     """
+
     AllowDnsResolutionFromRemoteVpc: "bool | None" = None
     """
     If true, enables a local VPC to resolve public DNS hostnames to private IP addresses
@@ -20632,6 +20700,7 @@ class PeeringConnectionOptionsRequest(Boto3Model):
 
     You can specify this parameter only if ``AllowMultipathResilience`` is ``true``.
     """
+
 class PeeringConnectionOptions(Boto3Model):
     """
     Describes the VPC peering connection options.
@@ -20647,29 +20716,28 @@ class PeeringConnectionOptions(Boto3Model):
     """
     Deprecated.
     """
-
     AllowEgressFromLocalVpcToRemoteClassicLink: "bool | None" = None
     """
     Deprecated.
     """
-
     AllowMultipathResilience: "bool | None" = None
     """
     Indicates whether this side of the VPC peering connection allows multipath
     resilience.
     """
+
     MultipathResilienceMode: "Literal['always-on'] | None" = None
     """
     The multipath resilience mode for this side of the VPC peering connection.
 
     This value is present only when this side allows multipath resilience.
     """
+
 class ModifyVpcPeeringConnectionOptionsResult(Boto3Model):
     AccepterPeeringConnectionOptions: "PeeringConnectionOptions | None" = None
     """
     Information about the VPC peering connection options for the accepter VPC.
     """
-
     RequesterPeeringConnectionOptions: "PeeringConnectionOptions | None" = None
     """
     Information about the VPC peering connection options for the requester VPC.
@@ -20679,6 +20747,7 @@ class SubnetConfiguration(Boto3Model):
     """
     Describes the configuration of a subnet for a VPC endpoint.
     """
+
     SubnetId: "str | None" = None
     """
     The ID of the subnet.
@@ -20697,6 +20766,7 @@ class SubnetConfiguration(Boto3Model):
 
     You must provide an IPv6 address if the VPC endpoint supports IPv6.
     """
+
 class DnsOptionsSpecification(Boto3Model):
     """
     Describes the DNS options for an endpoint.
@@ -20768,6 +20838,7 @@ class UnsuccessfulItemError(Boto3Model):
     For more information about errors, see
     `Error codes <https://docs.aws.amazon.com/AWSEC2/latest/APIReference/errors-overview.html>`_.
     """
+
     Code: "str | None" = None
     """
     The error code.
@@ -20782,7 +20853,6 @@ class UnsuccessfulItem(Boto3Model):
     """
     Information about items that were not successfully processed in a batch call.
     """
-
     Error: "UnsuccessfulItemError | None" = None
     """
     Information about the error.

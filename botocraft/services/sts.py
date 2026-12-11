@@ -242,9 +242,9 @@ class AssumeRoleManager(Boto3ModelManager):
     def assume_with_web_identity(
         self,
         RoleArn: str,
-        RoleSessionName: str,
         WebIdentityToken: str,
         *,
+        RoleSessionName: "str | None" = None,
         ProviderId: "str | None" = None,
         PolicyArns: "builtins.list[STSPolicyDescriptorType] | None" = None,
         Policy: "str | None" = None,
@@ -263,13 +263,6 @@ class AssumeRoleManager(Boto3ModelManager):
         Args:
             RoleArn: The Amazon Resource Name (ARN) of the role that the caller is
                 assuming.
-            RoleSessionName: An identifier for the assumed role session. Typically, you
-                pass the name or identifier that is
-                associated with the user who is using your application. That way, the
-                temporary security credentials that your
-                application will use are associated with that user. This session name is
-                included as part of the ARN and assumed
-                role ID in the ``AssumedRoleUser`` response element.
             WebIdentityToken: The OAuth 2.0 access token or OpenID Connect ID token that
                 is provided by the identity provider.
                 Your application must get this token by authenticating the user who is
@@ -281,6 +274,13 @@ class AssumeRoleManager(Boto3ModelManager):
                 RS512) or ECDSA keys (ES256, ES384, or ES512).
 
         Keyword Args:
+            RoleSessionName: An identifier for the assumed role session. Typically, you
+                pass the name or identifier that is
+                associated with the user who is using your application. That way, the
+                temporary security credentials that your
+                application will use are associated with that user. This session name is
+                included as part of the ARN and assumed
+                role ID in the ``AssumedRoleUser`` response element.
             ProviderId: The fully qualified host component of the domain name of the
                 OAuth 2.0 identity provider. Do not specify
                 this value for an OpenID Connect identity provider.
@@ -311,8 +311,8 @@ class AssumeRoleManager(Boto3ModelManager):
         """
         args: dict[str, Any] = dict(
             RoleArn=self.serialize(RoleArn),
-            RoleSessionName=self.serialize(RoleSessionName),
             WebIdentityToken=self.serialize(WebIdentityToken),
+            RoleSessionName=self.serialize(RoleSessionName),
             ProviderId=self.serialize(ProviderId),
             PolicyArns=self.serialize(PolicyArns),
             Policy=self.serialize(Policy),
