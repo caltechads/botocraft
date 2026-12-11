@@ -1,6 +1,21 @@
 CHANGELOG
 =========
 
+0.37.4 (2026-12-10)
+-------------------
+
+Enhancements
+^^^^^^^^^^^^
+
+- Rebuilt the generated services against botocore 1.44.23. EC2 adds the ``EC2VolumePlacement`` model on ``EbsBlockDevice.VolumePlacement``, and the Inspector2 ``AwsLambdaFunctionDetails`` and ``LambdaFunctionMetadata`` runtimes accept ``NODEJS_26_X``. SESV2 adds ``MessageThreading`` to its tracking options, and ELBv2 adds ``QuicCidEncryption`` to ``TargetGroup``.
+
+Bugfixes
+^^^^^^^^
+
+- ``LambdaFunctionManager.get(FunctionName, Qualifier=<version>)`` no longer raises ``InvalidParameterValueException: Tags on function aliases and versions are not supported``. Lambda keeps tags on the function, not on its versions or aliases, so the tags are now listed on the function ARN without the version qualifier. The returned ``LambdaFunction`` carries the function's ``Tags``.
+- ``botocraft sync`` generates SESV2, ELBv2, and EC2 again. The new botocore shapes ``MessageThreading``, ``QuicCidEncryption``, and ``VolumePlacement`` have the same names as the members that use them, which the generator rejects. They are named ``SESV2MessageThreading``, ``ElbV2QuicCidEncryption``, and ``EC2VolumePlacement``.
+- ``SESV2TrackingOptions.CustomRedirectDomain`` is ``str | None`` instead of ``str``, because botocore no longer requires it. Type checkers that relied on ``str`` now see an optional value.
+
 0.37.3 (2026-12-10)
 -------------------
 
