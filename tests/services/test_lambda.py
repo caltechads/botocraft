@@ -3,6 +3,8 @@ from __future__ import annotations
 from typing import Any
 from unittest.mock import MagicMock
 
+from botocore.exceptions import ClientError
+
 from botocraft.services.abstract import PrimaryBoto3ModelQuerySet
 from botocraft.services.common import Tag
 from botocraft.services.lambda_ import (
@@ -50,6 +52,47 @@ def test_get_hydrates_tags() -> None:
     fn = make_manager(LambdaFunctionManager, client).get("demo")
     client.list_tags.assert_called_once_with(Resource=FUNCTION_ARN)
     assert fn is not None
+    assert fn.Tags == [Tag(Key="team", Value="ads")]
+
+
+class QualifiedArnRejectingClient:
+    """A Lambda client whose ``list_tags`` rejects qualified function ARNs like AWS."""
+
+    def __init__(self, function_arn: str) -> None:
+        self.function_arn = function_arn
+        self.list_tags_resources: list[str] = []
+
+    def get_function_configuration(self, **kwargs: Any) -> dict[str, Any]:
+        return {
+            **function_payload(),
+            "FunctionArn": self.function_arn,
+            "Version": kwargs.get("Qualifier", "$LATEST"),
+        }
+
+    def list_tags(self, Resource: str) -> dict[str, Any]:  # noqa: N803
+        self.list_tags_resources.append(Resource)
+        if len(Resource.split(":")) > len(FUNCTION_ARN.split(":")):
+            raise ClientError(
+                {
+                    "Error": {
+                        "Code": "InvalidParameterValueException",
+                        "Message": (
+                            "Tags on function aliases and versions are not "
+                            "supported. Please specify a function ARN"
+                        ),
+                    }
+                },
+                "ListTags",
+            )
+        return {"Tags": {"team": "ads"}}
+
+
+def test_get_with_qualifier_hydrates_tags_from_unqualified_arn() -> None:
+    client = QualifiedArnRejectingClient(f"{FUNCTION_ARN}:1")
+    fn = make_manager(LambdaFunctionManager, client).get("demo", Qualifier="1")
+    assert fn is not None
+    assert fn.FunctionArn == f"{FUNCTION_ARN}:1"
+    assert client.list_tags_resources == [FUNCTION_ARN]
     assert fn.Tags == [Tag(Key="team", Value="ads")]
 
 

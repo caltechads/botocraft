@@ -57,9 +57,36 @@ class LambdaTagHelper:
         #: The manager whose ``client`` is used for ``list_tags``/``tag_resource``.
         self.manager = manager
 
+    #: Colon-separated parts in an unqualified function ARN
+    #: (``arn:aws:lambda:<region>:<account>:function:<name>``).
+    FUNCTION_ARN_PARTS = 7
+
+    @classmethod
+    def _taggable_arn(cls, arn: str) -> str:
+        """
+        Drop the version or alias qualifier from a function ARN.
+
+        ``ListTags`` rejects qualified ARNs because tags belong to the function,
+        not to its versions or aliases.
+
+        Args:
+            arn: A function or event source mapping ARN.
+
+        Returns:
+            The ARN without a trailing qualifier; other ARNs are unchanged.
+
+        """
+        parts = arn.split(":")
+        if len(parts) > cls.FUNCTION_ARN_PARTS and parts[5] == "function":
+            return ":".join(parts[: cls.FUNCTION_ARN_PARTS])
+        return arn
+
     def hydrate(self, model: Any) -> Any:
         """
         Populate ``model.Tags`` from ``ListTags``.
+
+        A published version or alias carries its function's tags, so the tags
+        are listed on the function ARN without the qualifier.
 
         Side Effects:
             Sets ``Tags`` on ``model`` and calls ``list_tags``.
@@ -77,7 +104,9 @@ class LambdaTagHelper:
             return None
         arn = model.arn
         if arn:
-            tags = self.manager.client.list_tags(Resource=arn).get("Tags", {})
+            tags = self.manager.client.list_tags(Resource=self._taggable_arn(arn)).get(
+                "Tags", {}
+            )
             model.Tags = [Tag(Key=k, Value=v) for k, v in tags.items()]
         return model
 
