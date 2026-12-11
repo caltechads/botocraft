@@ -30,6 +30,8 @@ class GeneralMethodGenerator(ManagerMethodGenerator):
         For generic methods:
 
         * If :py:attr:`ManagerMethodDefinition.return_type` is set, use that.
+        * If the response is a non-paginated list of this manager's own model,
+          return ``PrimaryBoto3ModelQuerySet`` of that model, matching ``list``.
         * If :py:attr:`ManagerMethodDefinition.response_attr` is set, infer the
           return type from the response attribute.
         * Otherwise, return the response class name
@@ -41,6 +43,8 @@ class GeneralMethodGenerator(ManagerMethodGenerator):
         response_class_name = self.response_class
         if self.method_def.return_type:
             return self.method_def.return_type
+        if (queryset_type := self._own_model_queryset_type()) is not None:
+            return queryset_type
         if self.response_attr is None:
             return f'"{response_class_name}"'
         if self.output_shape is not None:
@@ -67,6 +71,37 @@ class GeneralMethodGenerator(ManagerMethodGenerator):
                     f'"{self.model_name}"', f'"{self.model_def.alternate_name}"'
                 )
         return return_type
+
+    def _own_model_queryset_type(self) -> str | None:
+        """
+        Return a queryset annotation when this method lists the manager's model.
+
+        ``list`` and ``get_many`` return ``PrimaryBoto3ModelQuerySet``. A
+        non-paginated general method whose response attribute is a list of
+        that same model does too, so callers can filter it the same way.
+        Paginated general methods keep the list return they already have.
+
+        Side Effects:
+            May generate the boto response model while resolving the list
+            item type.
+
+        Returns:
+            ``PrimaryBoto3ModelQuerySet["Model"]``, or ``None`` when this
+            method should not return a queryset.
+
+        """
+        if self.method_def.return_type or self.response_attr is None:
+            return None
+        if self.output_shape is None:
+            return None
+        if self.response_attr not in self.output_shape.members:
+            return None
+        if self.client.can_paginate(self.boto3_name):
+            return None
+        item = self.queryset_item_type
+        if item != self.real_model_name:
+            return None
+        return f'PrimaryBoto3ModelQuerySet["{item}"]'
 
     @property
     def body(self) -> str:
@@ -135,6 +170,17 @@ class GeneralMethodGenerator(ManagerMethodGenerator):
             results = response
 """
             return code
+
+        if self._own_model_queryset_type() is not None:
+            self.imports.add("from .abstract import PrimaryBoto3ModelQuerySet")
+            return f"""
+        {self.operation_args}
+        {self.operation_call}
+        if response and response.{self.response_attr}:
+            self.sessionize(response.{self.response_attr})
+            return PrimaryBoto3ModelQuerySet(response.{self.response_attr})
+        return PrimaryBoto3ModelQuerySet([])
+"""
 
         if self.client.can_paginate(self.boto3_name) and self.response_attr is not None:
             code = generate_paginator_code()

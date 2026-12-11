@@ -28,6 +28,13 @@ def bucket_list_names_to_buckets(
     """
     Wraps a boto3 method that returns a list of S3 bucket names to return a list
     of :py:class:`Bucket` objects instead.
+
+    Args:
+        func: The manager method that returns bucket name mappings.
+
+    Returns:
+        The wrapped method.
+
     """
 
     @wraps(func)
@@ -141,7 +148,14 @@ def bucket_update_safe_get_lifecycle(
     func: Callable[..., "GetBucketLifecycleConfigurationOutput"],
 ) -> Callable[..., "GetBucketLifecycleConfigurationOutput | None"]:
     """
-    Wraps a boto3 method that returns an object to add the lifecycle to the object.
+    Wraps a lifecycle lookup so a missing configuration returns ``None``.
+
+    Args:
+        func: The manager method that loads the bucket lifecycle.
+
+    Returns:
+        The wrapped method.
+
     """
 
     @wraps(func)
@@ -181,6 +195,13 @@ class BucketManagerMixin:
     ) -> "BucketLoggingConfiguration | None":
         """
         Get the logging configuration for a bucket.
+
+        Args:
+            bucket_name: The name of the bucket to inspect.
+
+        Returns:
+            The logging configuration, or ``None`` when logging is disabled.
+
         """
         from botocraft.services import (
             BucketLoggingConfiguration,
@@ -455,6 +476,21 @@ class BucketManagerMixin:
     ) -> "Bucket":
         """
         Update a bucket.
+
+        Args:
+            model: The bucket to update.
+            ACL: The canned ACL to apply, if any.
+            ChecksumAlgorithm: The checksum algorithm for the update calls.
+            VersioningMFAIdentifier: The MFA serial and token, required when
+                enabling MFA delete.
+
+        Raises:
+            ValueError: If MFA delete is enabled without
+                ``VersioningMFAIdentifier``.
+
+        Returns:
+            The updated bucket.
+
         """
         from botocraft.services import S3Tagging
 
@@ -565,10 +601,28 @@ class GetObjectOutputMixin:
     """
     Adds some convenience methods to the
     :py:class:`~botocraft.services.s3.GetObjectOutput` class.
+
+    Args:
+        *args: Positional arguments passed to the next class in the MRO.
+
+    Keyword Args:
+        **kwargs: Keyword arguments passed to the next class in the MRO.
+
     """
 
     def __init__(self, *args, **kwargs) -> None:
+        """
+        Initialize the output and an empty body cache.
+
+        Args:
+            *args: Positional arguments passed to the next class in the MRO.
+
+        Keyword Args:
+            **kwargs: Keyword arguments passed to the next class in the MRO.
+
+        """
         super().__init__(*args, **kwargs)
+        #: Bytes already read from ``Body``, decompressed when gzipped.
         self._body_cache: bytes | None = None
 
     @property

@@ -95,6 +95,10 @@ class CodeTransformerDefinition(BaseModel):
 
 
 class AttributeTransformerDefinition(BaseModel):
+    """
+    How a generated model property is derived from an attribute.
+    """
+
     #: If specified, use this regular expression to build the
     #: property output
     regex: RegexTransformer | None = None
@@ -262,6 +266,10 @@ class ModelRelationshipDefinition(BaseModel):
 
 
 class ModelManagerMethodArgDefinition(BaseModel):
+    """
+    A positional argument for a method generated on a model.
+    """
+
     #: The name of the argument
     name: str
     #: The value of the argument.  If ``None``, we'll use the value of the
@@ -272,6 +280,10 @@ class ModelManagerMethodArgDefinition(BaseModel):
 
 
 class ModelManagerMethodKwargDefinition(BaseModel):
+    """
+    A keyword argument for a method generated on a model.
+    """
+
     #: The name of the argument
     name: str
     #: The value of the argument.  if ``None``, we'll use the value of the
@@ -289,7 +301,7 @@ class ModelManagerMethodDefinition(BaseModel):
     model.
     """
 
-    # The name of the method on the manager
+    #: The name of the method on the manager
     manager_method: str
     #: If ``True``, make this result from this cached
     cached: bool = False

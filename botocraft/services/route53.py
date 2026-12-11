@@ -240,7 +240,7 @@ class HostedZoneManager(Boto3ModelManager):
         DNSName: "str | None" = None,
         HostedZoneId: "str | None" = None,
         MaxItems: "str | None" = None,
-    ) -> "builtins.list[HostedZone]":
+    ) -> PrimaryBoto3ModelQuerySet["HostedZone"]:
         """
         Retrieves a list of your hosted zones in lexicographic order.
 
@@ -278,13 +278,10 @@ class HostedZoneManager(Boto3ModelManager):
             **{k: v for k, v in args.items() if v is not None}
         )
         response = ListHostedZonesByNameResponse(**_response)
-
-        results: "builtins.list[HostedZone]" = None
-        if response is not None:
-            results = response.HostedZones
-
-        self.sessionize(results)
-        return cast("builtins.list[HostedZone]", results)
+        if response and response.HostedZones:
+            self.sessionize(response.HostedZones)
+            return PrimaryBoto3ModelQuerySet(response.HostedZones)
+        return PrimaryBoto3ModelQuerySet([])
 
     def list_by_vpc(
         self,
@@ -292,7 +289,7 @@ class HostedZoneManager(Boto3ModelManager):
         DNSName: "str | None" = None,
         HostedZoneId: "str | None" = None,
         MaxItems: "str | None" = None,
-    ) -> "builtins.list[HostedZone]":
+    ) -> PrimaryBoto3ModelQuerySet["HostedZone"]:
         """
         Retrieves a list of your hosted zones in lexicographic order.
 
@@ -330,13 +327,10 @@ class HostedZoneManager(Boto3ModelManager):
             **{k: v for k, v in args.items() if v is not None}
         )
         response = ListHostedZonesByNameResponse(**_response)
-
-        results: "builtins.list[HostedZone]" = None
-        if response is not None:
-            results = response.HostedZones
-
-        self.sessionize(results)
-        return cast("builtins.list[HostedZone]", results)
+        if response and response.HostedZones:
+            self.sessionize(response.HostedZones)
+            return PrimaryBoto3ModelQuerySet(response.HostedZones)
+        return PrimaryBoto3ModelQuerySet([])
 
     def update_comment(self, Id: str, Comment: str) -> "HostedZone":
         """

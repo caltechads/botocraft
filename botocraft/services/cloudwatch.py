@@ -418,6 +418,57 @@ class MetricAlarmManager(Boto3ModelManager):
         self.sessionize(results)
         return cast("builtins.list[AlarmHistoryItem]", results)
 
+    def list_for_metric(
+        self,
+        MetricName: str,
+        Namespace: str,
+        *,
+        Statistic: "Literal['SampleCount', 'Average', 'Sum', 'Minimum', 'Maximum'] | None" = None,
+        ExtendedStatistic: "str | None" = None,
+        Dimensions: "builtins.list[CloudWatchDimension] | None" = None,
+        Period: "int | None" = None,
+        Unit: "Literal['Seconds', 'Microseconds', 'Milliseconds', 'Bytes', 'Kilobytes', 'Megabytes', 'Gigabytes', 'Terabytes', 'Bits', 'Kilobits', 'Megabits', 'Gigabits', 'Terabits', 'Percent', 'Count', 'Bytes/Second', 'Kilobytes/Second', 'Megabytes/Second', 'Gigabytes/Second', 'Terabytes/Second', 'Bits/Second', 'Kilobits/Second', 'Megabits/Second', 'Gigabits/Second', 'Terabits/Second', 'Count/Second', 'None'] | None" = None,
+    ) -> PrimaryBoto3ModelQuerySet["MetricAlarm"]:
+        """
+        Retrieves metric alarms for the specified metric.
+
+        The IAM action needed is cloudwatch:DescribeAlarmsForMetric. Returns metric
+        alarms only (no composite alarms) and matches the dimension set exactly.
+
+        Args:
+            MetricName: The name of the metric.
+            Namespace: The namespace of the metric.
+
+        Keyword Args:
+            Statistic: The statistic for the metric, other than percentiles. For
+                percentile statistics, use
+                ``ExtendedStatistics``.
+            ExtendedStatistic: The percentile statistic for the metric. Specify a value
+                between p0.0 and p100.
+            Dimensions: The dimensions associated with the metric. If the metric has any
+                associated dimensions, you must specify
+                them in order for the call to succeed.
+            Period: The period, in seconds, over which the statistic is applied.
+            Unit: The unit for the metric.
+        """
+        args: dict[str, Any] = dict(
+            MetricName=self.serialize(MetricName),
+            Namespace=self.serialize(Namespace),
+            Statistic=self.serialize(Statistic),
+            ExtendedStatistic=self.serialize(ExtendedStatistic),
+            Dimensions=self.serialize(Dimensions),
+            Period=self.serialize(Period),
+            Unit=self.serialize(Unit),
+        )
+        _response = self.client.describe_alarms_for_metric(
+            **{k: v for k, v in args.items() if v is not None}
+        )
+        response = DescribeAlarmsForMetricOutput(**_response)
+        if response and response.MetricAlarms:
+            self.sessionize(response.MetricAlarms)
+            return PrimaryBoto3ModelQuerySet(response.MetricAlarms)
+        return PrimaryBoto3ModelQuerySet([])
+
 
 class CompositeAlarmManager(Boto3ModelManager):
     service_name: str = "cloudwatch"
@@ -3846,14 +3897,17 @@ class DescribeAlarmsOutput(Boto3Model):
     """
     The information about any log alarms returned by the operation.
     """
+
     NextToken: "str | None" = None
     """
     The token that marks the start of the next batch of returned results.
     """
+
 class AlarmHistoryItem(Boto3Model):
     """
     Represents the history of a specific alarm.
     """
+
     AlarmName: "str | None" = None
     """
     The descriptive name for the alarm.
@@ -3869,6 +3923,7 @@ class AlarmHistoryItem(Boto3Model):
     """
     The type of alarm, either metric alarm or composite alarm.
     """
+
     Timestamp: "datetime | None" = None
     """
     The time stamp for the alarm history item.
@@ -3878,7 +3933,6 @@ class AlarmHistoryItem(Boto3Model):
     """
     The type of alarm history item.
     """
-
     HistorySummary: "str | None" = None
     """
     A summary of the alarm history, in text format.
@@ -3888,14 +3942,12 @@ class AlarmHistoryItem(Boto3Model):
     """
     Data about the alarm, in JSON format.
     """
-
     AlarmContributorAttributes: "dict[str, str] | None" = Field(default_factory=dict)
     """
     A map of attributes that describe the alarm contributor associated with this history
     item, providing context about the contributor's characteristics at the time of the
     event.
     """
-
 class DescribeAlarmHistoryOutput(Boto3Model):
     AlarmHistoryItems: "builtins.list[AlarmHistoryItem] | None" = Field(
         default_factory=list
@@ -3909,6 +3961,11 @@ class DescribeAlarmHistoryOutput(Boto3Model):
     The token that marks the start of the next batch of returned results.
     """
 
+class DescribeAlarmsForMetricOutput(Boto3Model):
+    MetricAlarms: "builtins.list[MetricAlarm] | None" = Field(default_factory=list)
+    """
+    The information for each alarm with the specified metric.
+    """
 class CloudWatchMetricStreamFilter(Boto3Model):
     """
     This structure contains a metric namespace and optionally, a list of metric names,
@@ -3978,6 +4035,7 @@ class GetMetricStreamOutput(Boto3Model):
     """
     The ARN of the metric stream.
     """
+
     Name: "str | None" = None
     """
     The name of the metric stream.
@@ -4018,7 +4076,6 @@ class GetMetricStreamOutput(Boto3Model):
 
     The possible values are ``running`` and ``stopped``.
     """
-
     CreationDate: "datetime | None" = None
     """
     The date that the metric stream was created.
@@ -4090,6 +4147,7 @@ class GetDashboardOutput(Boto3Model):
     """
     The Amazon Resource Name (ARN) of the dashboard.
     """
+
     DashboardBody: "str | None" = None
     """
     The detailed information about the dashboard, including what widgets are included
@@ -4116,7 +4174,6 @@ class ListDashboardsOutput(Boto3Model):
     """
     The token that marks the start of the next batch of returned results.
     """
-
 class DeleteDashboardsOutput(Boto3Model):
     pass
 
@@ -4134,6 +4191,7 @@ class PartialFailure(Boto3Model):
     """
     The specified rule that could not be deleted.
     """
+
     ExceptionType: "str | None" = None
     """
     The type of error.
@@ -4171,6 +4229,7 @@ class DisableInsightRulesOutput(Boto3Model):
 
     You cannot disable built-in rules.
     """
+
 class DescribeAnomalyDetectorsOutput(Boto3Model):
     AnomalyDetectors: "builtins.list[CloudWatchAnomalyDetector] | None" = Field(
         default_factory=list
@@ -4183,7 +4242,6 @@ class DescribeAnomalyDetectorsOutput(Boto3Model):
     A token that you can use in a subsequent operation to retrieve the next set of
     results.
     """
-
 class DimensionFilter(Boto3Model):
     """
     Represents filters for a dimension.

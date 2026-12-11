@@ -2032,7 +2032,7 @@ class CodeBuildEnvironmentPlatformManager(Boto3ModelManager):
 
     def list_curated(
         self,
-    ) -> "builtins.list[CodeBuildEnvironmentPlatform]":
+    ) -> PrimaryBoto3ModelQuerySet["CodeBuildEnvironmentPlatform"]:
         """
         Gets information about Docker images that are managed by CodeBuild.
         """
@@ -2041,13 +2041,10 @@ class CodeBuildEnvironmentPlatformManager(Boto3ModelManager):
             **{k: v for k, v in args.items() if v is not None}
         )
         response = ListCuratedEnvironmentImagesOutput(**_response)
-
-        results: "builtins.list[CodeBuildEnvironmentPlatform]" = None
-        if response is not None:
-            results = response.platforms
-
-        self.sessionize(results)
-        return cast("builtins.list[CodeBuildEnvironmentPlatform]", results)
+        if response and response.platforms:
+            self.sessionize(response.platforms)
+            return PrimaryBoto3ModelQuerySet(response.platforms)
+        return PrimaryBoto3ModelQuerySet([])
 
 
 # ==============

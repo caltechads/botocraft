@@ -73,6 +73,13 @@ MetricAlarm:
           required: true
         AlarmTypes:
           value: '["MetricAlarm"]'
+    list_for_metric:
+      boto3_name: describe_alarms_for_metric
+      response_attr: MetricAlarms
+      docstring: >-
+        Retrieves metric alarms for the specified metric. The IAM action needed
+        is cloudwatch:DescribeAlarmsForMetric. Returns metric alarms only (no
+        composite alarms) and matches the dimension set exactly.
 CompositeAlarm:
   methods:
     create:

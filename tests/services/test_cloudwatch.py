@@ -1,6 +1,6 @@
 from datetime import UTC, datetime
 from typing import cast
-from unittest.mock import MagicMock, patch
+from unittest.mock import MagicMock, call, patch
 
 from botocraft.services.abstract import PrimaryBoto3ModelQuerySet
 from botocraft.services.cloudwatch import (
@@ -10,6 +10,7 @@ from botocraft.services.cloudwatch import (
     CloudWatchAnomalyDetectorManager,
     CloudWatchDashboard,
     CloudWatchDashboardManager,
+    CloudWatchDimension,
     CloudWatchInsightRule,
     CloudWatchInsightRuleManager,
     CloudWatchMetric,
@@ -223,6 +224,92 @@ class TestMetricAlarmManager:
         )
         assert len(history) == 1
         assert history[0].AlarmName == "cpu-high"
+
+    @patch("boto3.client")
+    def test_list_for_metric_returns_matching_alarms(
+        self,
+        mock_boto3_client: MagicMock,
+    ) -> None:
+        mock_client = MagicMock()
+        mock_client.describe_alarms_for_metric.return_value = {
+            "MetricAlarms": [_metric_alarm_payload("alias-errors")],
+        }
+        mock_boto3_client.return_value = mock_client
+        dimensions = [
+            CloudWatchDimension(Name="FunctionName", Value="fn"),
+            CloudWatchDimension(Name="Resource", Value="fn:live"),
+        ]
+
+        manager = MetricAlarm.objects
+        alarms = manager.list_for_metric(
+            "Errors",
+            "AWS/Lambda",
+            Dimensions=dimensions,
+        )
+
+        assert mock_client.method_calls == [
+            call.describe_alarms_for_metric(
+                MetricName="Errors",
+                Namespace="AWS/Lambda",
+                Dimensions=[
+                    {"Name": "FunctionName", "Value": "fn"},
+                    {"Name": "Resource", "Value": "fn:live"},
+                ],
+            )
+        ]
+        mock_client.get_paginator.assert_not_called()
+        mock_client.list_tags_for_resource.assert_not_called()
+        assert isinstance(alarms, PrimaryBoto3ModelQuerySet)
+        assert len(alarms) == 1
+        assert isinstance(alarms[0], MetricAlarm)
+        assert alarms[0].AlarmName == "alias-errors"
+        assert alarms[0].session is manager.session
+        assert alarms.filter(AlarmName="alias-errors")[0] is alarms[0]
+
+    @patch("boto3.client")
+    def test_list_for_metric_returns_empty_list_when_no_match(
+        self,
+        mock_boto3_client: MagicMock,
+    ) -> None:
+        mock_client = MagicMock()
+        mock_client.describe_alarms_for_metric.return_value = {}
+        mock_boto3_client.return_value = mock_client
+
+        alarms = MetricAlarm.objects.list_for_metric("Errors", "AWS/Lambda")
+
+        assert isinstance(alarms, PrimaryBoto3ModelQuerySet)
+        assert len(alarms) == 0
+        mock_client.describe_alarms_for_metric.assert_called_once_with(
+            MetricName="Errors",
+            Namespace="AWS/Lambda",
+        )
+        mock_client.list_tags_for_resource.assert_not_called()
+
+    @patch("boto3.client")
+    def test_list_for_metric_passes_period_and_statistic_only_when_given(
+        self,
+        mock_boto3_client: MagicMock,
+    ) -> None:
+        mock_client = MagicMock()
+        mock_client.describe_alarms_for_metric.return_value = {"MetricAlarms": []}
+        mock_boto3_client.return_value = mock_client
+
+        manager = MetricAlarmManager()
+        manager.list_for_metric("Errors", "AWS/Lambda", Period=60, Statistic="Sum")
+        manager.list_for_metric("Errors", "AWS/Lambda")
+
+        assert mock_client.describe_alarms_for_metric.call_args_list == [
+            call(
+                MetricName="Errors",
+                Namespace="AWS/Lambda",
+                Period=60,
+                Statistic="Sum",
+            ),
+            call(MetricName="Errors", Namespace="AWS/Lambda"),
+        ]
+        assert mock_client.describe_alarms_for_metric.call_count == 2
+        mock_client.get_paginator.assert_not_called()
+        mock_client.list_tags_for_resource.assert_not_called()
 
 
 class TestMetricAlarmInstanceMethods:
