@@ -1,6 +1,19 @@
 CHANGELOG
 =========
 
+0.37.5 (2026-12-11)
+-------------------
+
+Breaking changes
+^^^^^^^^^^^^^^^^
+
+- ``HostedZoneManager.list_by_name()``, ``HostedZoneManager.list_by_vpc()``, and ``CodeBuildEnvironmentPlatformManager.list_curated()`` return a ``PrimaryBoto3ModelQuerySet`` instead of a list. Any non-paginated manager method whose response is a list of that manager's own model now does the same. An empty result is an empty queryset. Paginated methods, including ``MetricAlarmManager.describe_history()``, still return a list. Code that checked ``isinstance(result, list)`` or compared the result to ``[]`` needs to treat the result as a queryset.
+
+Enhancements
+^^^^^^^^^^^^
+
+- Added ``MetricAlarmManager.list_for_metric(MetricName, Namespace, ...)``, also available as ``MetricAlarm.objects.list_for_metric()``. It calls CloudWatch ``DescribeAlarmsForMetric`` once and returns a queryset of metric alarms for that metric. ``Dimensions``, ``Statistic``, ``ExtendedStatistic``, ``Period``, and ``Unit`` are optional. ``Dimensions`` are sent as name/value pairs, and the dimension set must match exactly. The IAM action is ``cloudwatch:DescribeAlarmsForMetric``. The call returns metric alarms only, not composite alarms. No match is an empty queryset.
+
 0.37.4 (2026-12-10)
 -------------------
 
