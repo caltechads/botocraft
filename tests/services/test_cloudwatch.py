@@ -312,6 +312,87 @@ class TestMetricAlarmManager:
         mock_client.list_tags_for_resource.assert_not_called()
 
 
+class TestMetricAlarmPutPayload:
+    """``put_metric_alarm`` must never receive ``Metrics=[]``."""
+
+    @staticmethod
+    def _plain_alarm() -> MetricAlarm:
+        return MetricAlarm(
+            AlarmName="x-errors",
+            Namespace="AWS/Lambda",
+            MetricName="Errors",
+            Dimensions=[CloudWatchDimension(Name="FunctionName", Value="fn")],
+            Statistic="Sum",
+            Period=60,
+            EvaluationPeriods=1,
+            Threshold=1.0,
+            ComparisonOperator="GreaterThanOrEqualToThreshold",
+        )
+
+    @patch("boto3.client")
+    def test_create_and_update_omit_empty_metrics(
+        self, mock_boto3_client: MagicMock
+    ) -> None:
+        mock_client = MagicMock()
+        mock_boto3_client.return_value = mock_client
+        manager = MetricAlarmManager()
+
+        manager.create(self._plain_alarm())
+        manager.update(self._plain_alarm())
+
+        assert mock_client.put_metric_alarm.call_count == 2
+        for c in mock_client.put_metric_alarm.call_args_list:
+            assert "Metrics" not in c.kwargs
+            assert c.kwargs["MetricName"] == "Errors"
+
+    @patch("boto3.client")
+    def test_metric_math_alarm_keeps_metrics(
+        self, mock_boto3_client: MagicMock
+    ) -> None:
+        mock_client = MagicMock()
+        mock_boto3_client.return_value = mock_client
+        queries = [{"Id": "e1", "Expression": "m1*2", "ReturnData": True}]
+        alarm = MetricAlarm(
+            AlarmName="math",
+            EvaluationPeriods=1,
+            Threshold=1.0,
+            ComparisonOperator="GreaterThanOrEqualToThreshold",
+            Metrics=queries,
+        )
+
+        MetricAlarmManager().create(alarm)
+
+        sent = mock_client.put_metric_alarm.call_args.kwargs["Metrics"]
+        assert sent == queries
+        assert "MetricName" not in mock_client.put_metric_alarm.call_args.kwargs
+
+    @patch("boto3.client")
+    def test_get_then_update_round_trip(self, mock_boto3_client: MagicMock) -> None:
+        mock_client = MagicMock()
+        mock_client.describe_alarms.return_value = {
+            "MetricAlarms": [
+                {
+                    **_metric_alarm_payload("x-errors"),
+                    "Namespace": "AWS/Lambda",
+                    "MetricName": "Errors",
+                    "Period": 60,
+                    "EvaluationPeriods": 1,
+                    "Threshold": 1.0,
+                    "ComparisonOperator": "GreaterThanOrEqualToThreshold",
+                }
+            ],
+            "CompositeAlarms": [],
+        }
+        mock_boto3_client.return_value = mock_client
+        manager = MetricAlarmManager()
+
+        alarm = manager.get("x-errors")
+        assert alarm is not None
+        manager.update(alarm)
+
+        assert "Metrics" not in mock_client.put_metric_alarm.call_args.kwargs
+
+
 class TestMetricAlarmInstanceMethods:
     @patch.object(MetricAlarmManager, "set_state")
     def test_set_state_delegates_to_manager_with_alarm_name(

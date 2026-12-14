@@ -1,6 +1,14 @@
 CHANGELOG
 =========
 
+0.37.6 (2026-12-14)
+-------------------
+
+Bugfixes
+^^^^^^^^
+
+- ``MetricAlarm.objects.create()`` and ``update()`` no longer send ``Metrics=[]`` to ``PutMetricAlarm``, which rejected single-metric alarms with ``Metrics list must contain at least one metric or expression``. An empty ``Metrics`` is now left out of ``MetricAlarm.model_dump()``, so a plain alarm that sets ``MetricName`` works, and so does a ``get()`` then ``update()`` round trip. Metric-math alarms with a non-empty ``Metrics`` are sent unchanged. ``Metrics`` still defaults to ``[]`` on the model, and ``OKActions``, ``AlarmActions`` and ``InsufficientDataActions`` are still sent as ``[]``, which AWS accepts.
+
 0.37.5 (2026-12-11)
 -------------------
 

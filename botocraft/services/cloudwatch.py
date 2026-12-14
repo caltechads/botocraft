@@ -18,6 +18,7 @@ from botocraft.mixins.cloudwatch import (
 from botocraft.mixins.cloudwatch import CloudWatchInsightRuleManagerMixin
 from botocraft.mixins.cloudwatch import CloudWatchMetricManagerMixin
 from botocraft.mixins.cloudwatch import CloudWatchMetricModelMixin
+from botocraft.mixins.cloudwatch import MetricAlarmModelMixin
 from botocraft.mixins.tags import TagsDictMixin
 from datetime import datetime
 from pydantic import Field
@@ -2038,7 +2039,7 @@ class CloudWatchActionConfiguration(Boto3Model):
     events.
     """
 
-class MetricAlarm(PrimaryBoto3Model):
+class MetricAlarm(MetricAlarmModelMixin, PrimaryBoto3Model):
     """
     The details about a metric alarm.
     """

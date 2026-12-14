@@ -923,3 +923,36 @@ class CloudWatchMetricManagerMixin:
                     continue
                 matches.append(CloudWatchMetric(**payload))
         return matches
+
+
+class MetricAlarmModelMixin:
+    """
+    Keep ``MetricAlarm.Metrics`` absent from API payloads when it is empty.
+
+    ``Metrics`` is generated with ``default_factory=list`` so an unset value is
+    ``[]``. ``PutMetricAlarm`` treats a present-but-empty ``Metrics`` as the
+    metric-math form and rejects it alongside ``MetricName``, so the empty list
+    must never reach the wire.
+    """
+
+    def model_dump(self, *args: Any, **kwargs: Any) -> dict[str, Any]:
+        """
+        Dump the model, omitting ``Metrics`` (by name or alias) when empty.
+
+        Args:
+            *args: Forwarded to :py:meth:`pydantic.BaseModel.model_dump`.
+
+        Keyword Args:
+            **kwargs: Forwarded to :py:meth:`pydantic.BaseModel.model_dump`.
+
+        Returns:
+            The dumped model data.
+
+        """
+        # ponytail: Metrics only; other [] defaults (e.g. AlarmActions) are
+        # accepted by AWS, and a generic empty-list filter in botocraft.sync
+        # could break clear-with-[] semantics on other put_*/update_* calls.
+        data = super().model_dump(*args, **kwargs)  # type: ignore[misc]
+        if not data.get("Metrics", True):
+            data.pop("Metrics")
+        return data

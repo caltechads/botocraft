@@ -8,6 +8,9 @@ primary:
       - PutMetricAlarmInput
     imports:
       - from typing import Literal, cast
+    mixins:
+      - name: MetricAlarmModelMixin
+        import_path: botocraft.mixins.cloudwatch
     manager_methods:
       set_state:
         manager_method: set_state
