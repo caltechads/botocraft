@@ -12,7 +12,13 @@ Breaking changes
 Enhancements
 ^^^^^^^^^^^^
 
+- Rebuilt the generated services against boto3 and botocore 1.45.0.
 - Added ``LambdaFunctionManager.get_function_configuration(FunctionName, *, Qualifier=None)``. It is the old ``get()``: it calls ``GetFunctionConfiguration`` and returns a ``LambdaFunction`` with ``Tags`` as ``list[Tag]``, listed with ``ListTags``. Use it to read a function, change it, and pass it back to ``update()``.
+
+Bugfixes
+^^^^^^^^
+
+- ``Route53VPCManager.list_hosted_zones()`` now uses the ``list_hosted_zones_by_vpc`` paginator and returns every ``HostedZoneSummary``, not only the first page. It no longer takes a ``NextToken`` argument, and returns an empty list instead of ``None`` when there are none.
 
 0.37.6 (2026-12-14)
 -------------------
