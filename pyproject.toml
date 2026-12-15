@@ -7,7 +7,7 @@ authors = [
 maintainers = [
     {name = "Chris Malek", email = "cmalek@caltech.edu"},
 ]
-requires-python = ">= 3.10"
+requires-python = ">= 3.11"
 description = "An opinionated boto3 wrapper for AWS"
 readme = "README.md"
 keywords = ["aws"]
@@ -20,7 +20,6 @@ classifiers = [
     "Framework :: Pydantic :: 2",
     "Programming Language :: Python",
     "Programming Language :: Python :: 3",
-    "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
@@ -44,7 +43,6 @@ dependencies = [
   "markdownify >= 1.2.3",
   "pyyaml >= 6.0.2",
   "pydantic-settings>=2.14.1",
-  "tomli>=2.4.1 ; python_full_version < '3.11'",
 ]
 
 [dependency-groups]
@@ -148,7 +146,7 @@ ignore_missing_imports = true
 # Same as Black.
 line-length = 88
 indent-width = 4
-target-version = "py310"
+target-version = "py311"
 
 [tool.ruff.lint]
 select = ["ALL"]

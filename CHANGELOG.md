@@ -1,5 +1,13 @@
 # Changelog
 
+## [Unreleased]
+
+### Changed
+
+- **Python 3.10 is no longer supported.** botocraft now requires Python 3.11 or newer; the CI matrix is 3.11 through 3.14. The `tomli` backport dependency is dropped.
+- Docs: the Sphinx build is about six times faster (24m to under 4m) so it fits within Read the Docs' time limit. The sidebar no longer lists every class, field and method.
+- Tests set a default AWS region so they pass without `AWS_PROFILE` or `AWS_REGION`.
+
 ## [0.37.1] - 2026-12-04
 
 ### Changed

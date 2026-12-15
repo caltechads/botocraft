@@ -17,7 +17,7 @@
         <img src="https://img.shields.io/badge/botocore-1.45.0-orange" alt="botocore 1.45.0">
     </a>
     <a href="https://pypi.org/project/botocraft/">
-        <img src="https://img.shields.io/badge/python-3.10%20|%203.11%20|%203.12%20|%203.13%20|%203.14-blue" alt="Python">
+        <img src="https://img.shields.io/badge/python-3.11%20|%203.12%20|%203.13%20|%203.14-blue" alt="Python">
     </a>
 </p>
 
@@ -97,7 +97,7 @@ You get `Instance` objects back, not nested dicts, and they know how to
 pip install botocraft
 ```
 
-Python 3.10 or newer. botocraft uses your normal boto3 credentials and region
+Python 3.11 or newer. botocraft uses your normal boto3 credentials and region
 configuration.
 
 #### Example: ECS
@@ -183,7 +183,7 @@ to [add a service](https://botocraft.readthedocs.io/en/latest/runbook/authoring.
 
 ### 📌 Compatibility
 
-- Python 3.10, 3.11, 3.12, 3.13 and 3.14
+- Python 3.11, 3.12, 3.13 and 3.14
 - `boto3` and `botocore` 1.35.58 or newer. The generated services are built
   against botocore 1.45.0.
 
