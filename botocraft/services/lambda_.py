@@ -39,8 +39,38 @@ import builtins
 class LambdaFunctionManager(LambdaFunctionManagerMixin, Boto3ModelManager):
     service_name: str = "lambda"
 
-    @function_include_tags
     def get(
+        self, FunctionName: str, *, Qualifier: "str | None" = None
+    ) -> "LambdaGetFunctionResponse | None":
+        """
+        Returns information about a Lambda Event Function or function version, with a
+        link to download the deployment package that's valid for 10 minutes. If you
+        specify a function version, only details that are specific to that version are
+        returned.
+
+        Args:
+            FunctionName: The name or ARN of the Lambda function, version, or alias.
+
+        Keyword Args:
+            Qualifier: Specify a version or alias to get details about a published
+                version of the function.
+        """
+        args: dict[str, Any] = dict(
+            FunctionName=self.serialize(FunctionName),
+            Qualifier=self.serialize(Qualifier),
+        )
+        _response = self.client.get_function(
+            **{k: v for k, v in args.items() if v is not None}
+        )
+        response = LambdaGetFunctionResponse(**_response)
+
+        if response:
+            self.sessionize(response)
+            return response
+        return None
+
+    @function_include_tags
+    def get_function_configuration(
         self, FunctionName: str, *, Qualifier: "str | None" = None
     ) -> "LambdaFunction | None":
         """
@@ -65,10 +95,12 @@ class LambdaFunctionManager(LambdaFunctionManagerMixin, Boto3ModelManager):
         )
         response = LambdaFunction(**_response)
 
-        if response:
-            self.sessionize(response)
-            return response
-        return None
+        results: "LambdaFunction | None" = None
+        if response is not None:
+            results = response
+
+        self.sessionize(results)
+        return cast("LambdaFunction | None", results)
 
     @functions_include_tags
     def list(
@@ -2145,7 +2177,6 @@ class LambdaSnapStart(Boto3Model):
     Set to ``PublishedVersions`` to create a snapshot of the initialized execution
     environment when you publish a function version.
     """
-
 class LambdaFunctionVpcConfig(Boto3Model):
     """
     The VPC security groups and subnets that are attached to a Lambda function.
@@ -2158,6 +2189,7 @@ class LambdaFunctionVpcConfig(Boto3Model):
     """
     A list of VPC subnet IDs.
     """
+
     SecurityGroupIds: "builtins.list[str] | None" = Field(default_factory=list)
     """
     A list of VPC security group IDs.
@@ -2173,6 +2205,136 @@ class LambdaFunctionVpcConfig(Boto3Model):
 # =======================
 
 
+class LambdaResolvedS3Object(Boto3Model):
+    """
+    Details about the resolved Amazon S3 object that contains a function's deployment
+    package.
+    """
+
+    S3Bucket: "str | None" = None
+    """
+    The Amazon S3 bucket that contains the deployment package.
+    """
+
+    S3Key: "str | None" = None
+    """
+    The Amazon S3 key of the deployment package.
+    """
+
+    S3ObjectVersion: "str | None" = None
+    """
+    The version of the deployment package object.
+    """
+
+class FunctionCodeLocationError(Boto3Model):
+    """
+    Contains details about an error that occurred when Lambda attempted to retrieve a
+    function's deployment package.
+    """
+    ErrorCode: "str | None" = None
+    """
+    The error code that identifies why Lambda failed to retrieve the deployment package.
+    """
+
+    Message: "str | None" = None
+    """
+    The human-readable message that describes why Lambda failed to retrieve the
+    deployment package.
+    """
+
+class LambdaFunctionCodeLocation(Boto3Model):
+    """
+    Details about a function's deployment package.
+    """
+
+    RepositoryType: "str | None" = None
+    """
+    The service that's hosting the file.
+    """
+
+    Location: "str | None" = None
+    """
+    A presigned URL that you can use to download the deployment package.
+    """
+
+    ImageUri: "str | None" = None
+    """
+    URI of a container image in the Amazon ECR registry.
+    """
+
+    ResolvedImageUri: "str | None" = None
+    """
+    The resolved URI for the image.
+    """
+
+    ResolvedS3Object: "LambdaResolvedS3Object | None" = None
+    """
+    The resolved Amazon S3 object that contains the deployment package.
+    """
+
+    SourceKMSKeyArn: "str | None" = None
+    """
+    The ARN of the Key Management Service (KMS) customer managed key that's used to
+    encrypt your function's .zip deployment package.
+
+    If you don't provide a customer managed key, Lambda uses an
+    `Amazon Web Services owned key <https://docs.aws.amazon.com/kms/latest/developerguide/concepts.html#aws-owned-cmk>`_.
+    """
+    Error: "FunctionCodeLocationError | None" = None
+    """
+    An object that contains details about an error related to function deployment
+    package retrieval.
+    """
+class LambdaTagsError(Boto3Model):
+    """
+    An object that contains details about an error related to retrieving tags.
+    """
+
+    ErrorCode: str
+    """
+    The error code.
+    """
+
+    Message: str
+    """
+    The error message.
+    """
+
+
+class LambdaConcurrency(Boto3Model):
+    ReservedConcurrentExecutions: "int | None" = None
+    """
+    The number of concurrent executions that are reserved for this function.
+
+    For more information, see
+    `Managing Lambda reserved concurrency <https://docs.aws.amazon.com/lambda/latest/dg/configuration-concurrency.html>`_.
+    """
+
+class LambdaGetFunctionResponse(Boto3Model):
+    Configuration: "LambdaFunction | None" = None
+    """
+    The configuration of the function or version.
+    """
+
+    Code: "LambdaFunctionCodeLocation | None" = None
+    """
+    The deployment package of the function or version.
+    """
+    Tags: "dict[str, str] | None" = Field(default_factory=dict)
+    """
+The function's `tags <https://docs.aws.amazon.com/lambda/latest/dg/tagging.html>`_. Lambda returns tag data only if you
+have explicit allow permissions for `lambda:ListTags <https://docs.aws.amazon.com/lambda/latest/api/API_ListTags.html>`_.
+    """
+
+    TagsError: "LambdaTagsError | None" = None
+    """
+    An object that contains details about an error related to retrieving tags.
+    """
+
+    Concurrency: "LambdaConcurrency | None" = None
+    """
+The function's `reserved concurrency <https://docs.aws.amazon.com/lambda/latest/dg/concurrent-executions.html>`_.
+    """
 class ListFunctionsResponse(Boto3Model):
     """
     A list of Lambda functions.
@@ -2182,7 +2344,6 @@ class ListFunctionsResponse(Boto3Model):
     """
     The pagination token that's included if more results are available.
     """
-
     Functions: "builtins.list[LambdaFunction] | None" = Field(default_factory=list)
     """
     A list of Lambda functions.
@@ -2231,7 +2392,6 @@ class FunctionCode(Boto3Model):
     """
 URI of a `container image <https://docs.aws.amazon.com/lambda/latest/dg/lambda-images.html>`_ in the Amazon ECR registry.
     """
-
     SourceKMSKeyArn: "str | None" = None
     """
     The ARN of the Key Management Service (KMS) customer managed key that's used to
@@ -2240,6 +2400,7 @@ URI of a `container image <https://docs.aws.amazon.com/lambda/latest/dg/lambda-i
     If you don't provide a customer managed key, Lambda uses an
     `Amazon Web Services owned key <https://docs.aws.amazon.com/kms/latest/developerguide/concepts.html#aws-owned-cmk>`_.
     """
+
 class LambdaTracingConfig(Boto3Model):
     """The function's `X-Ray <https://docs.aws.amazon.com/lambda/latest/dg/services-xray.html>`_ tracing configuration. To sample
     and record incoming requests, set ``Mode`` to ``Active``.

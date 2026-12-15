@@ -118,6 +118,16 @@ primary:
             FunctionName: FunctionName
             Name: Name
 secondary:
+  GetFunctionResponse:
+    alternate_name: LambdaGetFunctionResponse
+  FunctionCodeLocation:
+    alternate_name: LambdaFunctionCodeLocation
+  Concurrency:
+    alternate_name: LambdaConcurrency
+  TagsError:
+    alternate_name: LambdaTagsError
+  ResolvedS3Object:
+    alternate_name: LambdaResolvedS3Object
   AcceleratorConfig:
     alternate_name: LambdaAcceleratorConfig
   AliasRoutingConfiguration:
