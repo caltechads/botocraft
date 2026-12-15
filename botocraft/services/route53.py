@@ -598,7 +598,6 @@ class Route53VPCManager(Boto3ModelManager):
         ],
         *,
         MaxItems: "str | None" = None,
-        NextToken: "str | None" = None,
     ) -> "builtins.list[HostedZoneSummary]":
         """
         Lists all the private hosted zones that a specified VPC is associated with,
@@ -621,26 +620,26 @@ class Route53VPCManager(Boto3ModelManager):
                 ``NextToken`` contains an encrypted token that identifies the first
                 hosted zone that Route 53 will return if you
                 submit another request.
-            NextToken: If the previous response included a ``NextToken`` element, the
-                specified VPC is associated with more
-                hosted zones. To get more hosted zones, submit another
-                ``ListHostedZonesByVPC`` request.
 
         """
+        paginator = self.client.get_paginator("list_hosted_zones_by_vpc")
         args: dict[str, Any] = dict(
             VPCId=self.serialize(VPCId),
             VPCRegion=self.serialize(VPCRegion),
             MaxItems=self.serialize(MaxItems),
-            NextToken=self.serialize(NextToken),
         )
-        _response = self.client.list_hosted_zones_by_vpc(
+        response_iterator = paginator.paginate(
             **{k: v for k, v in args.items() if v is not None}
         )
-        response = ListHostedZonesByVPCResponse(**_response)
 
-        results: "builtins.list[HostedZoneSummary]" = None
-        if response is not None:
-            results = response.HostedZoneSummaries
+        results: "builtins.list[HostedZoneSummary]" = []
+
+        for _response in response_iterator:
+            response = ListHostedZonesByVPCResponse(**_response)
+            if response.HostedZoneSummaries is not None:
+                results.extend(response.HostedZoneSummaries)
+            else:
+                break
 
         self.sessionize(results)
         return cast("builtins.list[HostedZoneSummary]", results)
