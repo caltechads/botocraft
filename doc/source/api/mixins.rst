@@ -31,6 +31,31 @@ Models
    :show-inheritance:
    :exclude-members: update_forward_refs, model_extra, model_fields_set, validate, schema_json, model_rebuild, model_post_init, model_parametrized_name, model_json_schema, copy, from_orm, dict, json, schema, schema_json
 
+Base classes
+------------
+
+Every generated model and manager inherits from the classes below.  The
+``Bases:`` line on each generated class links here, so this is where to find
+the methods and attributes that the generated classes inherit.
+
+.. autoclass:: botocraft.services.abstract.TransformMixin
+   :members:
+
+.. autopydantic_model:: botocraft.services.abstract.Boto3Model
+   :members:
+   :show-inheritance:
+
+.. autopydantic_model:: botocraft.services.abstract.PrimaryBoto3Model
+   :members:
+   :show-inheritance:
+
+.. autopydantic_model:: botocraft.services.abstract.ReadonlyPrimaryBoto3Model
+   :members:
+   :show-inheritance:
+
+.. autoclass:: botocraft.services.abstract.Boto3ModelManager
+   :members:
+   :show-inheritance:
 
 Decorators
 ----------

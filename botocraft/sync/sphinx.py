@@ -103,8 +103,6 @@ class ServiceSphinxDocBuilder:
 
 .. autopydantic_model:: botocraft.services.{self.generator.safe_service_name}.{class_name}
     :show-inheritance:
-    :inherited-members:
-    :exclude-members: update_forward_refs, model_extra, model_fields_set, validate, schema_json, model_rebuild, model_post_init, model_parametrized_name, model_json_schema, copy, from_orm, dict, json, schema, schema_json, model_dump, construct, model_copy, model_validate, model_validate_json, model_validate_dict, model_validate_json_schema, model_validate_python, model_dump_json, model_dump_json_schema, model_dump_dict, parse_file, parse_obj, parse_raw, parse_json, parse_file_json, parse_file_dict, parse_file_json_schema, parse_file_python
 """  # noqa: E501
         return f"""
 .. autoclass:: botocraft.services.{self.generator.safe_service_name}.{class_name}
@@ -114,7 +112,17 @@ class ServiceSphinxDocBuilder:
 
     def classes(self, names: list[str], pydantic: bool = True) -> str:
         """
-        The Sphinx documentation for the managers.
+        Build the Sphinx documentation for a set of classes.
+
+        Args:
+            names: The names of the classes to document
+
+        Keyword Args:
+            pydantic: Whether to document the classes as pydantic models
+
+        Returns:
+            The reStructuredText documenting the classes, sorted by name.
+
         """
         names.sort()
         code = ""
@@ -126,7 +134,12 @@ class ServiceSphinxDocBuilder:
     @property
     def body(self) -> str:
         """
-        The body of the documentation. for the service.
+        The body of the documentation for the service.
+
+        Returns:
+            The reStructuredText for the managers, primary models and
+            secondary models of the service.
+
         """
         managers = list(self.generator.manager_classes.keys())
         managers_doc = self.classes(managers, pydantic=False)

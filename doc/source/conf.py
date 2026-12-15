@@ -59,8 +59,13 @@ add_function_parentheses: bool = False
 add_module_names: bool = True
 
 autodoc_member_order: str = "groupwise"
+#: Do not list every class, field and method in the TOC.  With ~100k documented
+#: objects the sidebar toctree rebuilt for every page dominated the build time.
+toc_object_entries: bool = False
+#: Show "Bases: ..." (linked to the base class docs) on every documented class.
+autodoc_default_options: dict[str, bool | str] = {"show-inheritance": True}
 autodoc_type_aliases: dict[str, str] = {}
-autodoc_model_show_json: bool = False
+autodoc_pydantic_model_show_json: bool = False
 
 
 # the locations and names of other projects that should be linked to this one
