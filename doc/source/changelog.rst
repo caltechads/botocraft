@@ -1,6 +1,14 @@
 CHANGELOG
 =========
 
+0.38.1 (2026-12-15)
+-------------------
+
+Bugfixes
+^^^^^^^^
+
+- Updated ``bumpversion.cfg`` to bump the PyPI badge in ``README.md``.
+
 0.38.0 (2026-12-15)
 -------------------
 
