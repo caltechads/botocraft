@@ -1,4 +1,15 @@
 {
     "url": "https://context7.com/caltechads/botocraft",
-    "public_key": "pk_2QuvBYrGNtJBMPxceu1Bv"
-  }
+    "public_key": "pk_2QuvBYrGNtJBMPxceu1Bv",
+    "excludeFolders": [
+        "doc/source/api/services",
+        "doc/build",
+        "doc/quality",
+        "graphify-out",
+        "tests",
+        "docs/superpowers",
+        ".skills",
+        "botocraft/services",
+        "botocraft/data"
+    ]
+}
