@@ -11,7 +11,7 @@
     </a>
     <!-- ponytail: static badges, bump with each release; switch to img.shields.io/pypi/v/botocraft for auto -->
     <a href="https://pypi.org/project/botocraft/">
-        <img src="https://img.shields.io/badge/pypi-0.38.0-blue" alt="PyPI">
+        <img src="https://img.shields.io/badge/pypi-0.38.1-blue" alt="PyPI">
     </a>
     <a href="https://botocore.amazonaws.com/v1/documentation/api/latest/index.html">
         <img src="https://img.shields.io/badge/botocore-1.45.0-orange" alt="botocore 1.45.0">
