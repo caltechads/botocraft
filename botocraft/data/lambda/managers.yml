@@ -4,9 +4,17 @@ FunctionConfiguration:
     - name: LambdaFunctionManagerMixin
       import_path: botocraft.mixins.lambda_
   methods:
+    # GetFunction returns the whole body (Configuration, Code, Tags,
+    # TagsError, Concurrency). Tags arrive in the body as a string map, so no
+    # tag decorator here; the generated sessionize reaches Configuration.
     get:
+      boto3_name: get_function
+      response_attr: None
+      return_type: '"LambdaGetFunctionResponse | None"'
+    get_function_configuration:
       boto3_name: get_function_configuration
       response_attr: None
+      return_type: '"LambdaFunction | None"'
       decorators:
         - name: function_include_tags
           import_path: botocraft.mixins.lambda_

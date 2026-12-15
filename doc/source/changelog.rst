@@ -1,6 +1,19 @@
 CHANGELOG
 =========
 
+Unreleased
+----------
+
+Breaking changes
+^^^^^^^^^^^^^^^^
+
+- ``LambdaFunctionManager.get(FunctionName, *, Qualifier=None)`` now calls ``GetFunction`` and returns a ``LambdaGetFunctionResponse``, not a ``LambdaFunction``. The response has ``Configuration`` (the ``LambdaFunction``, with its session set, so ``wait_until_updated()`` and ``wait_until_version_active()`` still work), ``Code`` (``LambdaFunctionCodeLocation``: ``ImageUri``, ``ResolvedImageUri``, ``RepositoryType``, ``Location``, ``SourceKMSKeyArn``, ``Error``, ``ResolvedS3Object``), ``Concurrency``, ``Tags`` (the API's string map), and ``TagsError``. Without ``lambda:ListTags`` the call still succeeds and sets ``TagsError``. ``Configuration.Tags`` is not filled from the ``Tags`` map and ``get()`` no longer calls ``ListTags``. Code that used ``get()`` as a ``LambdaFunction`` must read ``.Configuration``, and a caller that needs the image digest reads ``.Code.ResolvedImageUri``. ``Code.Location`` is a presigned download URL, so do not log it.
+
+Enhancements
+^^^^^^^^^^^^
+
+- Added ``LambdaFunctionManager.get_function_configuration(FunctionName, *, Qualifier=None)``. It is the old ``get()``: it calls ``GetFunctionConfiguration`` and returns a ``LambdaFunction`` with ``Tags`` as ``list[Tag]``, listed with ``ListTags``. Use it to read a function, change it, and pass it back to ``update()``.
+
 0.37.6 (2026-12-14)
 -------------------
 

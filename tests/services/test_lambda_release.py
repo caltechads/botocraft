@@ -96,7 +96,7 @@ def image_function(manager: Any, role_arn: str) -> LambdaFunction:
 
 def test_moto_creates_image_function(manager: Any, image_function: LambdaFunction):
     assert image_function.FunctionName == "demo"
-    fetched = manager(LambdaFunctionManager).get("demo")
+    fetched = manager(LambdaFunctionManager).get_function_configuration("demo")
     assert fetched is not None
     assert fetched.PackageType == "Image"
 
@@ -194,7 +194,7 @@ def test_create_with_default_architectures_sends_none() -> None:
 
 def test_get_fills_image_config_from_response() -> None:
     mgr, _ = image_manager(ImageConfigResponse={"ImageConfig": IMAGE_CONFIG})
-    fn = mgr.get("demo")
+    fn = mgr.get_function_configuration("demo")
     assert fn.ImageConfig is not None
     assert fn.ImageConfig.Command == ["a.h"]
     assert fn.ImageConfig.EntryPoint == ["/e"]
@@ -204,12 +204,12 @@ def test_get_fills_image_config_from_response() -> None:
 def test_response_with_only_error_leaves_image_config_none() -> None:
     error = {"ErrorCode": "Failed", "Message": "boom"}
     mgr, _ = image_manager(ImageConfigResponse={"Error": error})
-    assert mgr.get("demo").ImageConfig is None
+    assert mgr.get_function_configuration("demo").ImageConfig is None
 
 
 def test_update_sends_only_set_image_members() -> None:
     mgr, client = image_manager()
-    fn = mgr.get("demo")
+    fn = mgr.get_function_configuration("demo")
     fn.ImageConfig = LambdaImageConfig(Command=["b.h"])
     mgr.update(fn)
     sent = client.update_function_configuration.call_args.kwargs
@@ -219,7 +219,7 @@ def test_update_sends_only_set_image_members() -> None:
 
 def test_update_round_trips_read_image_config() -> None:
     mgr, client = image_manager(ImageConfigResponse={"ImageConfig": IMAGE_CONFIG})
-    mgr.update(mgr.get("demo"))
+    mgr.update(mgr.get_function_configuration("demo"))
     sent = client.update_function_configuration.call_args.kwargs
     assert sent["ImageConfig"] == IMAGE_CONFIG
     assert "ImageConfigResponse" not in sent
@@ -227,7 +227,7 @@ def test_update_round_trips_read_image_config() -> None:
 
 def test_empty_command_is_sent_and_none_is_not() -> None:
     mgr, client = image_manager()
-    fn = mgr.get("demo")
+    fn = mgr.get_function_configuration("demo")
     fn.ImageConfig = LambdaImageConfig(Command=[])
     mgr.update(fn)
     sent = client.update_function_configuration.call_args.kwargs
@@ -240,7 +240,7 @@ def test_empty_command_is_sent_and_none_is_not() -> None:
 
 def test_assignment_is_not_clobbered() -> None:
     mgr, _ = image_manager(ImageConfigResponse={"ImageConfig": IMAGE_CONFIG})
-    fn = mgr.get("demo")
+    fn = mgr.get_function_configuration("demo")
     assert fn.ImageConfig is not None
     fn.ImageConfig = None
     assert fn.ImageConfig is None
@@ -277,7 +277,7 @@ def test_create_sends_image_config_in_moto(manager: Any, role_arn: str) -> None:
         ImageConfig=LambdaImageConfig(**IMAGE_CONFIG),
     )
     mgr.create(model, Code=FunctionCode(ImageUri=IMAGE_URI))
-    fetched = mgr.get("img")
+    fetched = mgr.get_function_configuration("img")
     assert fetched is not None
     assert fetched.ImageConfig is not None
     assert fetched.ImageConfig.model_dump(exclude_none=True) == IMAGE_CONFIG
@@ -686,7 +686,7 @@ def test_wait_not_found_has_no_reason(manager: Any) -> None:
 @pytest.mark.usefixtures("image_function")
 def test_waiters_pass_in_moto(manager: Any) -> None:
     mgr = manager(LambdaFunctionManager)
-    model = mgr.get("demo")
+    model = mgr.get_function_configuration("demo")
     assert model is not None
     assert run_wait(model, mgr, "wait_until_updated", delay=0) is None
     assert run_wait(model, mgr, "wait_until_active", delay=0) is None
@@ -825,7 +825,7 @@ def test_full_release_cycle_in_moto(  # noqa: PLR0915
         assert run_wait(model, fn_mgr, method, delay=0, **kwargs) is None
 
     def fresh() -> LambdaFunction:
-        model = fn_mgr.get("demo")
+        model = fn_mgr.get_function_configuration("demo")
         assert model is not None
         return model
 
@@ -1044,7 +1044,7 @@ def test_update_without_layers_sends_no_layers_key() -> None:
 def test_layers_read_back_round_trip_through_update() -> None:
     layer = f"arn:aws:lambda:us-east-1:{ACCOUNT}:layer:l:1"
     mgr, client = image_manager(Layers=[{"Arn": layer}])
-    fn = mgr.get("demo")
+    fn = mgr.get_function_configuration("demo")
     mgr.update(fn)
     sent = client.update_function_configuration.call_args.kwargs
     assert sent["Layers"] == [layer]
@@ -1056,7 +1056,7 @@ EMPTY_IMAGE_CONFIG = {"EntryPoint": [], "Command": []}
 def test_read_with_empty_image_config_response_leaves_image_config_unset() -> None:
     # moto reports ``{"EntryPoint": [], "Command": []}`` for every function.
     mgr, client = image_manager(ImageConfigResponse={"ImageConfig": EMPTY_IMAGE_CONFIG})
-    fn = mgr.get("demo")
+    fn = mgr.get_function_configuration("demo")
     assert fn.ImageConfig is None
     mgr.update(fn)
     assert "ImageConfig" not in client.update_function_configuration.call_args.kwargs
@@ -1065,7 +1065,7 @@ def test_read_with_empty_image_config_response_leaves_image_config_unset() -> No
 def test_read_drops_only_empty_image_config_members() -> None:
     config = {"EntryPoint": [], "Command": ["a.h"], "WorkingDirectory": ""}
     mgr, client = image_manager(ImageConfigResponse={"ImageConfig": config})
-    fn = mgr.get("demo")
+    fn = mgr.get_function_configuration("demo")
     mgr.update(fn)
     sent = client.update_function_configuration.call_args.kwargs
     assert sent["ImageConfig"] == {"Command": ["a.h"]}
@@ -1087,9 +1087,9 @@ def test_versions_items_round_trip_without_empty_image_members() -> None:
 def test_moto_versions_and_get_do_not_expose_empty_image_members(manager: Any) -> None:
     mgr = manager(LambdaFunctionManager)
     mgr.publish_version("demo")
-    for fn in [mgr.get("demo"), *mgr.versions("demo")]:
+    for fn in [mgr.get_function_configuration("demo"), *mgr.versions("demo")]:
         assert fn.ImageConfig is None
-    latest = mgr.get("demo")
+    latest = mgr.get_function_configuration("demo")
     mgr.client = MagicMock(wraps=mgr.client)
     mgr.update(latest)
     assert (

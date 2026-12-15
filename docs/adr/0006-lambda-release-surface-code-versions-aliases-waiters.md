@@ -30,7 +30,8 @@ requires `ImageUri`. It keeps `Architectures`, `Publish`, `DryRun` and
 DryRun=None, RevisionId=None)`. `return_type` is left out, so the generator emits
 the quoted `"LambdaFunction"` itself (an unquoted name would fail at import,
 because the managers are defined before the models). The result carries no `Tags`; `update()` behaves the same way, and
-a caller who needs tags calls `get()`.
+a caller who needs tags calls `get_function_configuration()`, which lists them.
+`get()` is `GetFunction`; it returns the whole body and its own `Tags` map.
 
 If the generator cannot express `hidden` plus `required` on one operation, the
 fallback is a handwritten method on the manager mixin below. That is decided in
@@ -141,7 +142,7 @@ absent, and the message then says why the waiter stopped.
 
 Waiters return `None`, as ECS does. A model held across a wait can be stale in
 `RevisionId`, so the documented release recipe re-reads the function with
-`get()` after each wait and before the next `update()`.
+`get_function_configuration()` after each wait and before the next `update()`.
 
 ## Image command: `ImageConfig` becomes a model field
 
@@ -152,7 +153,7 @@ back and updating it therefore loses the command unless the caller re-supplies
 it. `ImageConfig: LambdaImageConfig | None` becomes an `extra_fields` member of
 `LambdaFunction`, so `create()` and `update()` take it from the model like every
 other setting. A `model_validator(mode="before")` in the model mixin fills it
-from `ImageConfigResponse.ImageConfig` when AWS returns a function, so `get()`
+from `ImageConfigResponse.ImageConfig` when AWS returns a function, so `get_function_configuration()`
 followed by `update()` round-trips `Command`, `EntryPoint` and
 `WorkingDirectory`. `ImageConfigResponse` stays, because it also carries `Error`.
 `Boto3Model` sets `validate_assignment=True`, so the validator also runs on every
